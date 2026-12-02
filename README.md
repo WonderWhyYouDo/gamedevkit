@@ -1,0 +1,60 @@
+# Kitbash
+
+25 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and it works offline once loaded.
+
+The whole app is one self-contained file, `index.html`. Open it in a browser, or host it on any static host.
+
+## Tools
+
+**Sprites and animation**
+- **Sprite sheet studio**: slice a sheet, preview the animation, export frames, a GameMaker strip, a Godot SpriteFrames, a Unity sliced `.meta`, an animated GIF, or files for 13 engines
+- **GIF and video to sprite sheet**: split an animated GIF, WebP or video clip into a sheet, with background keying and trimming
+- **Hitbox and frame data editor**: draw hurtboxes, hitboxes and pushboxes per frame, see startup, active and recovery frames, export JSON plus a Godot or Unity script
+- **Sprite packer**: pack many PNGs into one atlas with a JSON map and Godot AtlasTextures
+- **Sprite effects**: outlines, drop shadows, hit-flash and silhouette versions
+- **Normal map maker**: 2D normal maps with a live lighting preview
+- **Collision shapes**: trace a sprite into simplified collision polygons for Godot, Unity, GameMaker, Defold, Phaser, LÖVE and Bevy
+
+**Pixel art**
+- **Pixel art fixer**: turn AI-generated or resized "fake" pixel art into true 1× pixel art
+- **Pixel art scaler**: nearest neighbour, Scale2x, Scale3x and Scale4x
+- **Pixel art rotation**: RotSprite rotation and 4/8/16/32-direction sheets
+- **Palette studio**: extract and swap colours, export `.gpl`, `.pal` and `.hex`
+- **Colour ramps**: hue-shifted shading ramps
+- **Bitmap font maker**: bake a font into an atlas plus BMFont `.fnt` (text and XML)
+
+**Levels and maps**
+- **Level painter**: paint or generate caves, islands and platformer layouts with your autotiles, export a Godot scene, a Tiled map or a PNG
+- **Autotile builder**: 2×3 RPG Maker A2 autotile to a 47-tile set and a Godot 4 TileSet with terrain bits filled in
+- **Tileset ripper**: map screenshot to unique tiles, CSV and Tiled `.tmj`
+- **Parallax previewer**: layered scrolling backgrounds, export Godot Parallax2D, Unity, Phaser or LÖVE
+- **Seamless checker**: tile and offset a texture to find seams
+
+**Game design**
+- **XP curve designer**: levelling curves with grind time, exported as code in 9 languages
+- **Loot table designer**: drop odds, kills to find each item, and a working loot roller in 9 languages
+
+**UI and audio**
+- **9-slice UI panels**: Godot, Unity, GameMaker, Defold, Phaser, LÖVE, Unreal, Construct 3, GDevelop and CSS
+- **Retro SFX**: 8-bit sound effects as WAV
+- **Music loop maker**: chiptune step sequencer with seamless WAV loops
+
+**Ship it**
+- **Store page art**: Steam capsules, itch.io cover, Google Play feature graphic and icon
+- **Game icon maker**: PNGs from 16 to 1024 px, Windows `.ico` and macOS `.icns`
+
+## Engines
+
+Godot, Unity, GameMaker, Defold, Phaser, LÖVE, Bevy, Unreal, MonoGame, pygame, Construct 3, GDevelop and RPG Maker, plus Tiled. Pick yours on the home screen and every tool defaults to its exports.
+
+## How the exports were tested
+
+- **Godot**: every Godot export was imported into Godot 4.5.1. The generated TileSet painted 884 random terrain cells with no wrong tiles, a painted level matched Godot's own terrain painter exactly, and the hitbox script landed a hit with real physics.
+- **Generated code**: XP and loot code was compiled or parsed and run in GDScript, C#, JavaScript, Python, C++, Rust and Lua.
+- **Bevy**: the animation and collider code compiles against Bevy 0.15 and bevy_rapier2d 0.28.
+- **pygame**: the animation module was run in real pygame.
+- **Not yet tested in the real engine**: Unity `.meta` imports, Defold tile sources and collision shapes, and Unreal Paper2D import.
+
+## Hosting
+
+GitHub Pages works as is: Settings → Pages → Deploy from a branch → `main` / root. The site will be at `https://<user>.github.io/gamedevkit/`.
