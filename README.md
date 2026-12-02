@@ -1,6 +1,6 @@
 # Kitbash
 
-25 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and it works offline once loaded.
+26 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and it works offline once loaded.
 
 The whole app is one self-contained file, `index.html`. Open it in a browser, or host it on any static host.
 
@@ -9,6 +9,7 @@ The whole app is one self-contained file, `index.html`. Open it in a browser, or
 **Sprites and animation**
 - **Sprite sheet studio**: slice a sheet, preview the animation, export frames, a GameMaker strip, a Godot SpriteFrames, a Unity sliced `.meta`, an animated GIF, or files for 13 engines
 - **GIF and video to sprite sheet**: split an animated GIF, WebP or video clip into a sheet, with background keying and trimming
+- **Pixel VFX maker**: bake explosions, hit sparks, smoke, fire, dust, pickups, heals, magic and zaps into pixel-art sprite sheets, as one-shot bursts or seamless loops, with dithered colour ramps and outlines; export a sheet, GIF or frames, or send it to the sprite sheet studio for any engine
 - **Hitbox and frame data editor**: draw hurtboxes, hitboxes and pushboxes per frame, see startup, active and recovery frames, export JSON plus a Godot or Unity script
 - **Sprite packer**: pack many PNGs into one atlas with a JSON map and Godot AtlasTextures
 - **Sprite effects**: outlines, drop shadows, hit-flash and silhouette versions

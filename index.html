@@ -236,6 +236,28 @@ footer b{color:var(--gold);font:600 16px "Pixelify Sans",sans-serif;margin-right
   </div>
 </section>
 
+<section class="tool" id="t-vfx">
+  <header><h2>Pixel VFX maker</h2><p>Bake explosions, hit sparks, smoke, fire and magic into pixel-art sprite sheets. Pick an effect, tweak it, and send it to the sprite sheet studio for any engine.</p></header>
+  <div class="work">
+    <div class="ctl">
+      <div class="sfxp" id="vxPre"></div>
+      <div class="btns"><button class="btn" id="vxMut">Mutate</button><button class="btn" id="vxSeed">New seed</button><button class="btn" id="vxFit">Fit frames</button></div>
+      <div class="row"><label class="f">Frame size<select id="vxSize"><option>16</option><option>24</option><option selected>32</option><option>48</option><option>64</option><option>96</option></select></label><label class="f">Frames<input type="number" id="vxN" value="12" min="2" max="48"></label></div>
+      <div class="row"><label class="f">Play as<select id="vxMode"><option value="burst">Burst (once)</option><option value="loop">Loop</option></select></label><label class="f">Speed<select id="vxFps"><option>8</option><option selected>12</option><option>15</option><option>20</option><option>24</option><option>30</option></select></label></div>
+      <div class="row"><label class="f">Shape<select id="vxShape"><option value="circle">Circle</option><option value="square">Square</option><option value="diamond">Diamond</option><option value="star">Star</option><option value="ring">Ring</option><option value="streak">Streak</option><option value="pixel">Single pixel</option></select></label><label class="f">Palette<select id="vxPal"></select></label></div>
+      <label class="f">Colours, young to old (paste any hex list)<input type="text" id="vxCols" spellcheck="false"></label>
+      <div class="row" style="align-items:end"><label class="ck"><input type="checkbox" id="vxOut">Outline</label><label class="f">Outline colour<input type="color" id="vxOc" value="#1a1326"></label></div>
+      <label class="ck"><input type="checkbox" id="vxDith">Dither colour changes</label>
+      <h3>Particles</h3>
+      <div id="vxSl" style="display:grid;gap:6px"></div>
+      <h3>Export</h3>
+      <div class="btns"><button class="btn pri" id="vxSend">Open in sprite sheet studio</button><button class="btn" id="vxPng">Sheet PNG</button><button class="btn" id="vxGif">Animated GIF</button><button class="btn" id="vxZip">Frames .zip</button></div>
+      <p class="hint">The studio exports the sheet for Godot, Unity, GameMaker and every other engine. Burst effects play once; loops repeat with no seam.</p>
+    </div>
+    <div class="stage"><canvas id="vxPrev"></canvas><div class="cap" id="vxPv"></div><canvas id="vxSheet"></canvas><div class="cap" id="vxInfo"></div></div>
+  </div>
+</section>
+
 <section class="tool" id="t-pack">
   <header><h2>Sprite packer</h2><p>Drop a batch of PNGs and pack them into one atlas with a JSON map and Godot AtlasTextures.</p></header>
   <div class="work">
@@ -671,6 +693,7 @@ const $=id=>document.getElementById(id);
 const TOOLS=[
  ['sheet','Sprite sheet studio','Slice, preview, export'],
  ['anim','GIF to sprite sheet','GIF or video → sheet'],
+ ['vfx','Pixel VFX maker','Explosions, sparks, smoke'],
  ['pack','Sprite packer','Many PNGs → one atlas'],
  ['scale','Pixel art scaler','Crisp upscales'],
  ['fix','Pixel art fixer','Clean up AI pixel art'],
@@ -1557,6 +1580,73 @@ $('stEx').onclick=async()=>{if(!ST.art)return;toast('Rendering full-size images�
  if(ST.logo&&pl==='steam'){const L=ST.logo,s=Math.min(1280/L.width,720/L.height),c=mk(Math.round(L.width*s),Math.round(L.height*s)),g=c.getContext('2d');g.imageSmoothingEnabled=!$('stSharp').checked;g.imageSmoothingQuality='high';g.drawImage(L,0,0,c.width,c.height);files.push({name:`${n}_library_logo.png`,data:await toBlob(c)})}
  save(`${n}_${pl}_assets.zip`,await zip(files))};
 
+/* ---------- pixel VFX maker ---------- */
+const VXP={flame:'#fff2a8 #ffc83f #ff8a2e #e8482e #a02a2a #521a26',fire:'#fff7c2 #ffd23f #ff8a3d #e0402e #7a2230 #3a1a26',smoke:'#f3effd #c4bed4 #8f889f #625b72 #3c3848',magic:'#ffffff #d6c2ff #9b6bff #5a3cc8 #2c1f6b',ice:'#ffffff #c8f4ff #6fd4f0 #3a8fd0 #24508a',toxic:'#f2ffc2 #b8f04c #4cc46e #2a8a4a #174a30',gold:'#ffffff #fff3b0 #ffd23f #d99a1e #8a5a12',blood:'#ff7a6a #d0302e #8a1a22 #4a0e16',dust:'#f4ead2 #cdb48e #a08664 #6e5a44',electric:'#ffffff #f5ff9e #7ff0ff #3d9cff #3a3dc8'};
+const VXS=[['count','Particles',1,120,1],['life','Lifetime (frames)',1,48,1],['emit','Emit over (frames)',1,24,1],['speed','Speed',0,6,.05],['dir','Direction (°)',-180,180,1],['spread','Spread (°)',0,360,1],['grav','Gravity',-.4,.4,.01],['drag','Drag',0,.4,.01],['wob','Wobble',0,2,.05],['size0','Start size',0,10,.1],['size1','End size',0,10,.1],['vary','Size variety',0,1,.05],['emR','Emitter radius',0,24,.5],['emY','Emitter height',0,1,.01]];
+const VXPRE={
+ explosion:{mode:'burst',size:32,n:12,fps:15,shape:'circle',pal:'fire',out:false,dith:true,count:40,life:11,emit:2,speed:1.7,dir:90,spread:360,grav:-.03,drag:.12,wob:0,size0:4.5,size1:.5,vary:.5,emR:3,emY:.55},
+ spark:{mode:'burst',size:32,n:6,fps:20,shape:'streak',pal:'gold',out:false,dith:false,count:9,life:5,emit:1,speed:3.2,dir:90,spread:360,grav:.05,drag:.15,wob:0,size0:1.6,size1:.6,vary:.4,emR:0,emY:.5},
+ smoke:{mode:'burst',size:32,n:16,fps:12,shape:'circle',pal:'smoke',out:false,dith:true,count:14,life:14,emit:4,speed:.45,dir:90,spread:80,grav:-.03,drag:.06,wob:.5,size0:2,size1:6,vary:.4,emR:3,emY:.75},
+ fire:{mode:'loop',size:32,n:12,fps:12,shape:'circle',pal:'flame',out:false,dith:true,count:34,life:10,emit:1,speed:1,dir:90,spread:26,grav:-.08,drag:.03,wob:.6,size0:2.5,size1:.4,vary:.4,emR:4,emY:.8},
+ magic:{mode:'loop',size:32,n:12,fps:12,shape:'star',pal:'magic',out:false,dith:false,count:10,life:9,emit:1,speed:.25,dir:90,spread:360,grav:-.03,drag:0,wob:.3,size0:2.4,size1:0,vary:.5,emR:11,emY:.5},
+ dust:{mode:'burst',size:32,n:10,fps:15,shape:'circle',pal:'dust',out:false,dith:true,count:14,life:9,emit:1,speed:1.5,dir:90,spread:150,grav:.09,drag:.12,wob:0,size0:2.4,size1:1,vary:.5,emR:2,emY:.84},
+ pickup:{mode:'burst',size:32,n:10,fps:15,shape:'diamond',pal:'gold',out:true,dith:false,count:12,life:9,emit:1,speed:1.6,dir:90,spread:360,grav:0,drag:.12,wob:0,size0:2.2,size1:0,vary:.3,emR:1,emY:.5},
+ heal:{mode:'loop',size:32,n:16,fps:12,shape:'star',pal:'toxic',out:false,dith:false,count:8,life:14,emit:1,speed:.9,dir:90,spread:16,grav:0,drag:0,wob:.7,size0:1.8,size1:1,vary:.3,emR:8,emY:.74},
+ zap:{mode:'loop',size:32,n:8,fps:15,shape:'streak',pal:'electric',out:false,dith:false,count:18,life:3,emit:1,speed:2.6,dir:0,spread:360,grav:0,drag:0,wob:1.2,size0:1.5,size1:1,vary:.3,emR:5,emY:.5}};
+const VX={p:null,name:'explosion',seed:7,frames:[],sheet:null,cols:1,rows:1,i:0,t:0,end:0};
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
+$('vxSl').innerHTML=VXS.map(([k,l,a,b,s])=>`<label class="slid">${l}<input type="range" id="vx_${k}" min="${a}" max="${b}" step="${s}"><output id="vxo_${k}"></output></label>`).join('');
+$('vxPre').innerHTML=Object.keys(VXPRE).map(k=>`<button class="btn" data-vx="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('');
+$('vxPal').innerHTML=Object.keys(VXP).map(k=>`<option value="${k}">${k[0].toUpperCase()+k.slice(1)}</option>`).join('')+'<option value="custom">Custom</option>';
+function vxCols(){const m=($('vxCols').value.match(/#?\b[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi)||[]).map(t=>{t=t.replace('#','');if(t.length===3)t=[...t].map(c=>c+c).join('');return parseInt(t,16)});return m.length?m.slice(0,32):[0xffffff]}
+function vxFmt(k,v){return k==='dir'||k==='spread'?Math.round(v)+'°':['count','life','emit'].includes(k)?String(Math.round(v)):(+v).toFixed(2)}
+function vxUI(){const p=VX.p;$('vxSize').value=p.size;$('vxN').value=p.n;$('vxMode').value=p.mode;$('vxFps').value=p.fps;$('vxShape').value=p.shape;$('vxPal').value=p.pal;if(p.pal!=='custom')$('vxCols').value=VXP[p.pal];$('vxOut').checked=p.out;$('vxDith').checked=p.dith;
+ VXS.forEach(([k])=>{$('vx_'+k).value=p[k];$('vxo_'+k).textContent=vxFmt(k,p[k])});$('vx_emit').disabled=p.mode==='loop'}
+function vxRead(){const p=VX.p;p.size=+$('vxSize').value;p.n=Math.max(2,Math.min(48,num('vxN',12)|0));p.mode=$('vxMode').value;p.fps=+$('vxFps').value;p.shape=$('vxShape').value;p.pal=$('vxPal').value;p.out=$('vxOut').checked;p.dith=$('vxDith').checked;
+ VXS.forEach(([k])=>{p[k]=+$('vx_'+k).value;$('vxo_'+k).textContent=vxFmt(k,p[k])});$('vx_emit').disabled=p.mode==='loop'}
+function vxLoad(k){VX.p={...VXPRE[k]};VX.name=k;VX.seed=7;vxUI();vxBuild();if(VX.p.mode==='burst')vxFit()}
+function vxFit(){if(VX.p.mode!=='burst')return toast('Loops already fit their frames');const n=Math.max(2,Math.min(48,VX.end));if(n===VX.p.n)return;VX.p.n=n;$('vxN').value=n;vxBuild()}
+/* closed-form motion with drag and gravity, so fractional ages (loops) stay smooth */
+function vxPos(q,a,p){const k=p.drag>0?-Math.log(1-Math.min(.95,p.drag)):0,g=p.grav;let x,y,vx,vy;
+ if(k<1e-6){x=q.x0+q.vx*a;y=q.y0+q.vy*a+.5*g*a*a;vx=q.vx;vy=q.vy+g*a}
+ else{const e=Math.exp(-k*a),gk=g/k;x=q.x0+q.vx*(1-e)/k;y=q.y0+gk*a+(q.vy-gk)*(1-e)/k;vx=q.vx*e;vy=gk+(q.vy-gk)*e}
+ if(p.wob>0){const w=p.wob*1.6*Math.min(1,a/3);x+=w*Math.sin(q.ph+a*q.wf);vx+=w*q.wf*Math.cos(q.ph+a*q.wf)}
+ return[x,y,vx,vy]}
+function vxBuild(){const p=VX.p,W=p.size,N=p.n,loop=p.mode==='loop',r=rng(VX.seed*7919+13),parts=[],cols=vxCols(),nc=cols.length,oc=parseInt($('vxOc').value.slice(1),16);
+ for(let i=0;i<p.count;i++){const a=(p.dir+(r()-.5)*p.spread)*Math.PI/180,sp=p.speed*(.6+r()*.8),ra=Math.sqrt(r())*p.emR,ta=r()*Math.PI*2;let L=Math.max(1,p.life*(.7+r()*.6));if(loop)L=Math.min(L,N);
+  parts.push({b:loop?(i+r()*.9)*N/p.count:Math.floor(r()*Math.max(1,p.emit)),L,vx:Math.cos(a)*sp,vy:-Math.sin(a)*sp,x0:W/2+Math.cos(ta)*ra,y0:p.emY*W+Math.sin(ta)*ra,s:Math.max(.1,1+(r()*2-1)*p.vary*.7),ph:r()*6.283,wf:.4+r()*.8})}
+ VX.end=0;parts.forEach(q=>{if(!loop)VX.end=Math.max(VX.end,Math.ceil(q.b+q.L))});
+ VX.frames=[];for(let f=0;f<N;f++){const idx=new Int16Array(W*W).fill(-1),live=[];
+  for(const q of parts){const age=loop?(((f-q.b)%N)+N)%N:f-q.b;if(age>=0&&age<q.L)live.push([q,age])}
+  live.sort((a,b)=>b[1]/b[0].L-a[1]/a[0].L);
+  for(const[q,age]of live){const t=age/q.L,[x,y,vx,vy]=vxPos(q,age,p),rr=(p.size0+(p.size1-p.size0)*t)*q.s,
+    put=(X,Y,tt)=>{if(X<0||Y<0||X>=W||Y>=W)return;let c=p.dith?Math.floor(tt*nc-.5+BAYER[(Y&3)*4+(X&3)]):Math.floor(tt*nc);idx[Y*W+X]=Math.max(0,Math.min(nc-1,c))};
+   const cx0=Math.floor(x),cy0=Math.floor(y),mx=cx0+.5,my=cy0+.5;
+   if(p.shape==='pixel'){put(cx0,cy0,t);continue}
+   if(p.shape==='streak'){const v=Math.hypot(vx,vy);if(rr<.2)continue;const len=Math.max(1,Math.round(v*rr*1.3)),ux=v?-vx/v:0,uy=v?-vy/v:0;for(let i=0;i<=len;i++)put(Math.floor(x+ux*i),Math.floor(y+uy*i),Math.min(1,t+i/len*.6));continue}
+   if(rr<.3)continue;if(rr<.8){put(cx0,cy0,t);continue}
+   const R=Math.ceil(rr)+1;for(let Y=cy0-R;Y<=cy0+R;Y++)for(let X=cx0-R;X<=cx0+R;X++){const dx=X+.5-mx,dy=Y+.5-my,ax=Math.abs(dx),ay=Math.abs(dy),d=Math.hypot(dx,dy);let on;
+    switch(p.shape){case'square':on=ax<=rr*.8&&ay<=rr*.8;break;case'diamond':on=ax+ay<=rr*1.15;break;case'star':on=(ax<.6&&ay<=rr)||(ay<.6&&ax<=rr)||(ax<1.2&&ay<1.2&&rr>=2.5);break;case'ring':on=rr<1.6?d<=rr:d<=rr&&d>rr-1.15;break;default:on=d<=rr}
+    if(on)put(X,Y,t)}}
+  const c=mk(W,W),g=cx(c),id=g.createImageData(W,W),D=id.data;
+  for(let i=0;i<W*W;i++){let k=idx[i];if(k<0&&p.out){const X=i%W,Y=(i/W)|0;if((X>0&&idx[i-1]>=0)||(X<W-1&&idx[i+1]>=0)||(Y>0&&idx[i-W]>=0)||(Y<W-1&&idx[i+W]>=0))k=-2}if(k===-1)continue;const col=k===-2?oc:cols[k];D[i*4]=col>>16&255;D[i*4+1]=col>>8&255;D[i*4+2]=col&255;D[i*4+3]=255}
+  g.putImageData(id,0,0);VX.frames.push(c)}
+ let best=Math.min(N,8);if(N>8){let bw=1e9;for(let c=8;c>=4;c--){const w=Math.ceil(N/c)*c-N;if(w<bw){bw=w;best=c}}}
+ VX.cols=best;VX.rows=Math.ceil(N/best);const sh=VX.sheet=mk(W*VX.cols,W*VX.rows),sg=cx(sh);VX.frames.forEach((c,i)=>sg.drawImage(c,(i%VX.cols)*W,((i/VX.cols)|0)*W));
+ const v=$('vxSheet');show(v,sh,fit(sh.width,stageW('vxSheet'),8));VX.i=VX.i%N;vxShow();
+ const left=!loop&&VX.end>N;$('vxInfo').textContent=`${VX.name} · ${N} frames of ${W}×${W} px · sheet ${VX.cols}×${VX.rows} (${sh.width}×${sh.height}) · ${loop?'seamless loop':left?`particles still alive on the last frame (Fit frames adds ${VX.end-N})`:VX.end<N?`the effect ends after ${VX.end} frames (Fit frames trims the rest)`:'every frame used'}`}
+function vxShow(){const W=VX.p.size,v=$('vxPrev'),z=fit(W,Math.min(stageW('vxPrev'),360),10);if(v.width!==W*z){v.width=v.height=W*z}const g=cx(v);g.clearRect(0,0,v.width,v.height);const f=VX.frames[VX.i];if(f)g.drawImage(f,0,0,v.width,v.height);$('vxPv').textContent=`Frame ${VX.i+1} of ${VX.frames.length} · ${VX.p.fps} fps`}
+function vxTick(ts){if(!VX.frames.length||ts-VX.t<1000/VX.p.fps)return;VX.t=ts;VX.i=(VX.i+1)%VX.frames.length;vxShow()}
+$('vxPre').addEventListener('click',e=>{const b=e.target.closest('[data-vx]');if(b)vxLoad(b.dataset.vx)});
+$('t-vfx').querySelector('.ctl').addEventListener('input',e=>{const t=e.target;if(!t.id||!VX.p)return;if(t.id==='vxPal'&&t.value!=='custom')$('vxCols').value=VXP[t.value];if(t.id==='vxCols')$('vxPal').value=Object.keys(VXP).find(k=>VXP[k]===t.value.trim())||'custom';vxRead();vxBuild()});
+$('vxSeed').onclick=()=>{VX.seed=(Math.random()*1e6)|0;vxBuild()};$('vxFit').onclick=vxFit;
+$('vxMut').onclick=()=>{const p=VX.p;VXS.forEach(([k,,a,b,s])=>{if(k==='emY'||Math.random()<.45)return;const v=p[k]+(Math.random()*2-1)*(b-a)*.12;p[k]=Math.max(a,Math.min(b,Math.round(v/s)*s))});VX.name=VX.name.replace(/( mutant)?$/,' mutant');vxUI();vxBuild()};
+const vxBase=()=>'vfx_'+base(VX.name);
+$('vxPng').onclick=async()=>{if(VX.sheet)save(vxBase()+'_sheet.png',await toBlob(VX.sheet))};
+$('vxGif').onclick=()=>{if(!VX.frames.length)return;const W=VX.p.size,sc=Math.max(1,Math.round(128/W)),fs=VX.frames.map(f=>{const c=mk(W*sc,W*sc);cx(c).drawImage(f,0,0,c.width,c.height);return c});save(vxBase()+'.gif',gifEncode(fs,W*sc,W*sc,Math.max(2,Math.round(100/VX.p.fps))))};
+$('vxZip').onclick=async()=>{if(!VX.frames.length)return;const files=[];for(let i=0;i<VX.frames.length;i++)files.push({name:`${vxBase()}_${String(i).padStart(3,'0')}.png`,data:await toBlob(VX.frames[i])});save(vxBase()+'_frames.zip',await zip(files))};
+$('vxSend').onclick=()=>{if(!VX.sheet)return;const N=VX.frames.length;go('sheet',true);$('shMode').value='count';$('shCols').value=VX.cols;$('shRows').value=VX.rows;$('shSkip').checked=false;$('shFps').value=VX.p.fps;$('shFpsV').textContent=VX.p.fps+' fps';$('shPing').checked=false;$('shOx').value=$('shOy').value=$('shGx').value=$('shGy').value=0;setSheetMode();const c=mk(VX.sheet.width,VX.sheet.height);cx(c).drawImage(VX.sheet,0,0);loadSheet(c,vxBase());$('shTo').value=N-1;toast('Sent to sprite sheet studio')};
+
 /* ---------- routing, loading, drop ---------- */
 const PAL={k:'#1a1326',w:'#f3effd',y:'#ffd23f',r:'#ff5a4e',g:'#4cc46e',b:'#4d8bff',p:'#9b6bff',c:'#3fd0e0',s:'#8a8f98',d:'#4a4458',n:'#9b6a45'};
 const ICONS={sheet:`kkkkkkkkkk|kbbbkkbbbk|kbgbkkbggk|kbbbkkbbbk|kkkkkkkkkk|kkkkkkkkkk|kbbbkkbbbk|kggbkkbgbk|kbbbkkbbbk|kkkkkkkkkk`,
@@ -1583,11 +1673,12 @@ loot:`..........|.kkkkkkkk.|knnnnnnnnk|knnnnnnnnk|kkkkyykkkk|knnnyynnnk|knnnnnnn
 level:`bbbbbbbbbb|bbbbbbbbbb|bbbgggbbbb|bbkkkkbbbb|bbbbbbbggg|bbbbbbbkkk|gggbbbbbbb|kkkgggggbb|nnnnnnnnnn|nnnnnnnnnn`,
 music:`...kkkkkk.|...kyyyyk.|...ky..yk.|...ky..yk.|...ky..yk.|.kkky.kkk.|kyyyykyyyk|kyyyykyyyk|.kkkk.kkk.|..........`,
 hit:`.bbbbbb...|.b....b...|.b..rrrrr.|.b..r.b.r.|.b..r.b.r.|.bbbrbb.r.|....r...r.|....rrrrr.|..........|..........`,
+vfx:`..r....r..|...r..r...|.r.yyyy.r.|..yywwyy..|..ywwwwy..|..ywwwwy..|..yywwyy..|.r.yyyy.r.|...r..r...|..r....r..`,
 steam:`kkkkkkkkkk|kbbbbbbbbk|kbbbbbyybk|kbbbbbyybk|kbbpbbbbbk|kbpppbbpbk|kppppppppk|kkkkkkkkkk|..k....k..|.kkk..kkk.`};
 const ICON={};for(const id in ICONS){const c=mk(10,10),g=cx(c);ICONS[id].split('|').forEach((r,y)=>[...r].slice(0,10).forEach((ch,x)=>{if(PAL[ch]){g.fillStyle=PAL[ch];g.fillRect(x,y,1,1)}}));ICON[id]=c.toDataURL()}
-const CATS=[['Sprites and animation','Slice, pack, light and collide your characters.','#ff5a4e',['sheet','anim','hit','pack','fx','normal','coll']],['Pixel art','Clean up, scale, recolour and letter your pixels.','#9b6bff',['fix','scale','rot','palette','ramp','font']],['Levels and maps','Terrain, tiles and backgrounds that scroll and tile cleanly.','#4cc46e',['level','auto','tiles','para','seamless']],['Game design','Balance the numbers behind levelling and loot.','#ff8a3d',['xp','loot']],['UI and audio','Panels, buttons, sound effects and music.','#3fd0e0',['nine','sfx','music']],['Ship it','Everything your store page needs.','#ffd23f',['steam','icon']]];
-const EX={sheet:'Godot · Unity · GameMaker · GIF',pack:'JSON atlas · Godot textures',scale:'Nearest · Scale2x · Scale3x',fix:'AI art → true 1× pixels',palette:'.gpl · .pal · .hex',fx:'Outline · flash · shadow',normal:'Godot and Unity lighting',coll:'Godot scene · Unity C#',tiles:'Tiled .tmj · CSV',auto:'Godot TileSet · RPG Maker A2',seamless:'Find seams before players do',font:'BMFont .fnt for Godot',sfx:'WAV · 7 presets',steam:'Steam · itch.io · Google Play',anim:'GIF · WebP · MP4 → PNG sheet',nine:'Godot · Unity · GameMaker · CSS',ramp:'Hue shifting · .gpl · .hex',rot:'RotSprite · 8/16/32 directions',para:'Godot Parallax2D · Unity',icon:'PNG · Windows .ico · macOS .icns',xp:'GDScript · C# · GML · CSV',loot:'Drop odds · GDScript · C# · GML',level:'Godot TileMapLayer · Tiled',music:'Chiptune · seamless WAV loops',hit:'Startup · active · recovery'};
-const NEW=new Set(['hit','music','level','xp']),FEAT=['sheet','fix','auto','steam'],CATC={},TN=Object.fromEntries(TOOLS.map(t=>[t[0],t]));CATS.forEach(c=>c[3].forEach(t=>CATC[t]=c[2]));
+const CATS=[['Sprites and animation','Slice, pack, light and collide your characters.','#ff5a4e',['sheet','anim','vfx','hit','pack','fx','normal','coll']],['Pixel art','Clean up, scale, recolour and letter your pixels.','#9b6bff',['fix','scale','rot','palette','ramp','font']],['Levels and maps','Terrain, tiles and backgrounds that scroll and tile cleanly.','#4cc46e',['level','auto','tiles','para','seamless']],['Game design','Balance the numbers behind levelling and loot.','#ff8a3d',['xp','loot']],['UI and audio','Panels, buttons, sound effects and music.','#3fd0e0',['nine','sfx','music']],['Ship it','Everything your store page needs.','#ffd23f',['steam','icon']]];
+const EX={sheet:'Godot · Unity · GameMaker · GIF',pack:'JSON atlas · Godot textures',scale:'Nearest · Scale2x · Scale3x',fix:'AI art → true 1× pixels',palette:'.gpl · .pal · .hex',fx:'Outline · flash · shadow',normal:'Godot and Unity lighting',coll:'Godot scene · Unity C#',tiles:'Tiled .tmj · CSV',auto:'Godot TileSet · RPG Maker A2',seamless:'Find seams before players do',font:'BMFont .fnt for Godot',sfx:'WAV · 7 presets',steam:'Steam · itch.io · Google Play',anim:'GIF · WebP · MP4 → PNG sheet',nine:'Godot · Unity · GameMaker · CSS',ramp:'Hue shifting · .gpl · .hex',rot:'RotSprite · 8/16/32 directions',para:'Godot Parallax2D · Unity',icon:'PNG · Windows .ico · macOS .icns',xp:'GDScript · C# · GML · CSV',loot:'Drop odds · GDScript · C# · GML',level:'Godot TileMapLayer · Tiled',music:'Chiptune · seamless WAV loops',hit:'Startup · active · recovery',vfx:'9 effects · sheet · GIF'};
+const NEW=new Set(['vfx','hit','music','level']),FEAT=['sheet','fix','auto','steam'],CATC={},TN=Object.fromEntries(TOOLS.map(t=>[t[0],t]));CATS.forEach(c=>c[3].forEach(t=>CATC[t]=c[2]));
 const ORDER=CATS.flatMap(c=>c[3]);
 const SHORT={'Sprites and animation':'Sprites','Pixel art':'Pixel art','Levels and maps':'Levels','Game design':'Design','UI and audio':'UI & audio','Ship it':'Ship it'},CATI={};CATS.forEach((c,i)=>c[3].forEach(t=>CATI[t]=i));
 $('hot').innerHTML=CATS.map((c,i)=>`<button class="cat" data-c="${i}" aria-haspopup="menu" aria-expanded="false" style="--c:${c[2]}"><span></span>${SHORT[c[0]]||c[0]} <i>${i+1}</i></button>`).join('');
@@ -1638,7 +1729,7 @@ async function renderHome(){atReady();drawScene(sceneF);drawSheetPv(sceneF);
 let sceneF=0,sceneT=0;
 
 const drawn={};
-function render(t){if(t==='home')return renderHome();if(t==='sheet')drawSheet();else if(t==='pack')pack();else if(t==='scale')doScale();else if(t==='palette')plExtract();else if(t==='normal')doNormal();else if(t==='tiles'){RP.src=RP.src||sampleMap();rip()}else if(t==='seamless'){SM.src=SM.src||sampleBrick();doSeam()}else if(t==='font')buildFont();else if(t==='sfx'){sfUI();sfDraw()}else if(t==='auto'){if(!AT.src){AT.src=sampleAuto();atIsland()}atAll()}else if(t==='steam')stInit();else if(t==='fix'){if(!FXX.src){FXX.src=sampleFake();fxApply(fxDetect())}else fxRun()}else if(t==='fx')efRun();else if(t==='coll'){CO.src=CO.src||sampleRock();coRun()}else if(t==='anim'){if(!AN.raw)anSample();anBuild()}else if(t==='ramp')rmRender();else if(t==='rot'){RO.src=RO.src||sampleShip();roRun()}else if(t==='para'){if(!PA.layers.length&&!PA.init){PA.init=1;PA.layers=sampleLayers();paList()}paAll()}else if(t==='icon'){IC.src=IC.src||sampleIcon();icRun()}else if(t==='xp')xpRender();else if(t==='hit'){if(!S.info)drawSheet();if(!HB.init){HB.init=true;hbSample()}hbDraw()}else if(t==='music'){if(!MU.rolled){MU.rolled=1;muRoll('adventure')}else muDraw()}else if(t==='level'){atReady();if(!LV.g){lvResize(false);lvGen('islands');LV.hist=[]}else lvDraw()}else if(t==='loot'){if(!$('ltList').children.length)ltList();ltRender()}else if(t==='nine'){if(!NS.src){NS.src=samplePanel();nsGuess()}else nsRun()}}
+function render(t){if(t==='home')return renderHome();if(t==='sheet')drawSheet();else if(t==='pack')pack();else if(t==='scale')doScale();else if(t==='palette')plExtract();else if(t==='normal')doNormal();else if(t==='tiles'){RP.src=RP.src||sampleMap();rip()}else if(t==='seamless'){SM.src=SM.src||sampleBrick();doSeam()}else if(t==='font')buildFont();else if(t==='sfx'){sfUI();sfDraw()}else if(t==='auto'){if(!AT.src){AT.src=sampleAuto();atIsland()}atAll()}else if(t==='steam')stInit();else if(t==='fix'){if(!FXX.src){FXX.src=sampleFake();fxApply(fxDetect())}else fxRun()}else if(t==='fx')efRun();else if(t==='coll'){CO.src=CO.src||sampleRock();coRun()}else if(t==='anim'){if(!AN.raw)anSample();anBuild()}else if(t==='ramp')rmRender();else if(t==='vfx'){if(!VX.p)vxLoad('explosion');else vxBuild()}else if(t==='rot'){RO.src=RO.src||sampleShip();roRun()}else if(t==='para'){if(!PA.layers.length&&!PA.init){PA.init=1;PA.layers=sampleLayers();paList()}paAll()}else if(t==='icon'){IC.src=IC.src||sampleIcon();icRun()}else if(t==='xp')xpRender();else if(t==='hit'){if(!S.info)drawSheet();if(!HB.init){HB.init=true;hbSample()}hbDraw()}else if(t==='music'){if(!MU.rolled){MU.rolled=1;muRoll('adventure')}else muDraw()}else if(t==='level'){atReady();if(!LV.g){lvResize(false);lvGen('islands');LV.hist=[]}else lvDraw()}else if(t==='loot'){if(!$('ltList').children.length)ltList();ltRender()}else if(t==='nine'){if(!NS.src){NS.src=samplePanel();nsGuess()}else nsRun()}}
 function go(t,push){if(t!=='home'&&!TOOLS.some(x=>x[0]===t))t='home';cur=t;const home=t==='home';document.body.dataset.v=home?'home':'tool';if(home)renderRecent();else try{localStorage.setItem('kbRecent',JSON.stringify([t,...recents().filter(x=>x!==t)].slice(0,4)))}catch(e){}$('home').hidden=!home;$('tv').hidden=home;
  document.querySelectorAll('.tool').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));document.querySelectorAll('#hot .cat').forEach(b=>b.classList.toggle('on',!home&&+b.dataset.c===CATI[t]));
  if(push&&location.hash!=='#'+t){try{location.hash=t}catch(e){}}if(push&&!home)window.scrollTo(0,0);if(!drawn[t]){drawn[t]=1;render(t)}else if(t==='hit')hbDraw()}
@@ -1660,7 +1751,7 @@ window.addEventListener('dragover',e=>e.preventDefault());
 window.addEventListener('drop',e=>{e.preventDefault();depth=0;document.body.classList.remove('dragging');route([...(e.dataTransfer&&e.dataTransfer.files||[])])});
 let rsT;new ResizeObserver(()=>{clearTimeout(rsT);rsT=setTimeout(()=>{for(const k in drawn)delete drawn[k];drawn[cur]=1;render(cur)},150)}).observe(document.querySelector('main'));
 
-function loop(ts){requestAnimationFrame(loop);if(cur==='home'&&!calm&&AT.tiles&&ts-sceneT>120){sceneT=ts;sceneF++;drawScene(sceneF);drawSheetPv(sceneF)}if(cur==='sheet')tickAnim(ts);if(cur==='anim')anTick(ts);if(cur==='hit')hbTick(ts);if(MU.playing){if(cur!=='music')muStop();else if(ts-(MU.lt||0)>60){MU.lt=ts;muDraw()}}if(cur==='para'&&PA.layers.length)paTick(ts);if(cur==='normal'&&!NM.light&&!calm&&NM.N&&NM.src.width*NM.src.height<200000){NM.auto+=.03;light()}}
+function loop(ts){requestAnimationFrame(loop);if(cur==='home'&&!calm&&AT.tiles&&ts-sceneT>120){sceneT=ts;sceneF++;drawScene(sceneF);drawSheetPv(sceneF)}if(cur==='sheet')tickAnim(ts);if(cur==='anim')anTick(ts);if(cur==='vfx')vxTick(ts);if(cur==='hit')hbTick(ts);if(MU.playing){if(cur!=='music')muStop();else if(ts-(MU.lt||0)>60){MU.lt=ts;muDraw()}}if(cur==='para'&&PA.layers.length)paTick(ts);if(cur==='normal'&&!NM.light&&!calm&&NM.N&&NM.src.width*NM.src.height<200000){NM.auto+=.03;light()}}
 go(location.hash.slice(1)||'home');applyEngine();requestAnimationFrame(loop);
 }
 </script>
