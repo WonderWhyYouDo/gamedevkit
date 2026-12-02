@@ -1,8 +1,8 @@
 # Kitbash
 
-28 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and it works offline once loaded.
+28 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and the page makes no requests to any other site: fonts are bundled, and there are no analytics or trackers.
 
-The whole app is one self-contained file, `index.html`. Open it in a browser, or host it on any static host.
+The whole app is one self-contained file, `index.html`. Open it in a browser, or host it on any static host. When it is hosted, `sw.js` lets it work offline after the first visit.
 
 ## Tools
 
@@ -60,4 +60,19 @@ Godot, Unity, GameMaker, Defold, Phaser, LÖVE, Bevy, Unreal, MonoGame, pygame, 
 
 ## Hosting
 
-GitHub Pages works as is: Settings → Pages → Deploy from a branch → `main` / root. The site will be at `https://<user>.github.io/gamedevkit/`.
+Upload these files to any static host, all in the same folder:
+
+- `index.html`: the app
+- `sw.js`: offline support (optional; the app works without it)
+- `og.png`: the picture shown when someone shares a link
+- `apple-touch-icon.png`: the icon for "Add to Home Screen"
+
+GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root. The site will be at `https://wonderwhyyoudo.github.io/gamedevkit/`. Pages on a private repository needs a paid GitHub plan; on a free plan, make the repository public or use another static host such as Netlify, Cloudflare Pages or itch.io.
+
+If you host anywhere other than that GitHub Pages address, change the two `og.png` addresses near the top of `index.html` (`og:image` and `twitter:image`) to your own. Link previews need the full address.
+
+When you publish a new version, change `kitbash-v1` in `sw.js` to a new name so old offline copies are cleared.
+
+## Licence
+
+The code is under the MIT licence; see `LICENSE`. Everything Kitbash exports for you (images, sounds, maps and code) is yours to use in any project, commercial or not, with no credit needed. The bundled fonts are under the SIL Open Font License 1.1.
