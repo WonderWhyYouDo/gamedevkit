@@ -1,14 +1,15 @@
 # Kitbash
 
-25 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and it works offline once loaded.
+28 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and the page makes no requests to any other site: fonts are bundled, and there are no analytics or trackers.
 
-The whole app is one self-contained file, `index.html`. Open it in a browser, or host it on any static host.
+The whole app is one self-contained file, `index.html`. Open it in a browser, or host it on any static host. When it is hosted, `sw.js` lets it work offline after the first visit.
 
 ## Tools
 
 **Sprites and animation**
 - **Sprite sheet studio**: slice a sheet, preview the animation, export frames, a GameMaker strip, a Godot SpriteFrames, a Unity sliced `.meta`, an animated GIF, or files for 13 engines
 - **GIF and video to sprite sheet**: split an animated GIF, WebP or video clip into a sheet, with background keying and trimming
+- **Pixel VFX maker**: bake explosions, hit sparks, smoke, fire, dust, pickups, heals, magic and zaps into pixel-art sprite sheets, as one-shot bursts or seamless loops, with dithered colour ramps and outlines; export a sheet, GIF or frames, or send it to the sprite sheet studio for any engine
 - **Hitbox and frame data editor**: draw hurtboxes, hitboxes and pushboxes per frame, see startup, active and recovery frames, export JSON plus a Godot or Unity script
 - **Sprite packer**: pack many PNGs into one atlas with a JSON map and Godot AtlasTextures
 - **Sprite effects**: outlines, drop shadows, hit-flash and silhouette versions
@@ -33,6 +34,8 @@ The whole app is one self-contained file, `index.html`. Open it in a browser, or
 **Game design**
 - **XP curve designer**: levelling curves with grind time, exported as code in 9 languages
 - **Loot table designer**: drop odds, kills to find each item, and a working loot roller in 9 languages
+- **Easing curve lab**: 11 easing families in, out and in-out, or a custom Bézier with draggable handles, previewed on a moving sprite, exported as an ease function in 8 languages plus the matching Godot, DOTween, Phaser and CSS built-ins
+- **Screen shake designer**: trauma-based camera shake with smooth noise, 6 presets, a live shaking scene and a timeline, exported as a ready Godot Camera2D script, a Unity camera component, or code for MonoGame, GameMaker, LÖVE, Phaser, pygame, Unreal and Bevy
 
 **UI and audio**
 - **9-slice UI panels**: Godot, Unity, GameMaker, Defold, Phaser, LÖVE, Unreal, Construct 3, GDevelop and CSS
@@ -50,11 +53,26 @@ Godot, Unity, GameMaker, Defold, Phaser, LÖVE, Bevy, Unreal, MonoGame, pygame, 
 ## How the exports were tested
 
 - **Godot**: every Godot export was imported into Godot 4.5.1. The generated TileSet painted 884 random terrain cells with no wrong tiles, a painted level matched Godot's own terrain painter exactly, and the hitbox script landed a hit with real physics.
-- **Generated code**: XP and loot code was compiled or parsed and run in GDScript, C#, JavaScript, Python, C++, Rust and Lua.
+- **Generated code**: XP and loot code was compiled or parsed and run in GDScript, C#, JavaScript, Python, C++, Rust and Lua. Every easing curve (32 variants) was compiled and run in JavaScript, Python, C++ and Rust and matched the in-browser curve; its GDScript, C#, GML and Lua output has not been run yet. The screen shake code for JavaScript, Python, C++ and Rust was run against the in-browser simulation for all 6 presets and matched; the Godot, Unity, MonoGame, GameMaker and Lua versions have not been run yet.
 - **Bevy**: the animation and collider code compiles against Bevy 0.15 and bevy_rapier2d 0.28.
 - **pygame**: the animation module was run in real pygame.
 - **Not yet tested in the real engine**: Unity `.meta` imports, Defold tile sources and collision shapes, and Unreal Paper2D import.
 
 ## Hosting
 
-GitHub Pages works as is: Settings → Pages → Deploy from a branch → `main` / root. The site will be at `https://<user>.github.io/gamedevkit/`.
+Upload these files to any static host, all in the same folder:
+
+- `index.html`: the app
+- `sw.js`: offline support (optional; the app works without it)
+- `og.png`: the picture shown when someone shares a link
+- `apple-touch-icon.png`: the icon for "Add to Home Screen"
+
+GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root. The site will be at `https://wonderwhyyoudo.github.io/gamedevkit/`. Pages on a private repository needs a paid GitHub plan; on a free plan, make the repository public or use another static host such as Netlify, Cloudflare Pages or itch.io.
+
+If you host anywhere other than that GitHub Pages address, change the two `og.png` addresses near the top of `index.html` (`og:image` and `twitter:image`) to your own. Link previews need the full address.
+
+When you publish a new version, change `kitbash-v1` in `sw.js` to a new name so old offline copies are cleared.
+
+## Licence
+
+The code is under the MIT licence; see `LICENSE`. Everything Kitbash exports for you (images, sounds, maps and code) is yours to use in any project, commercial or not, with no credit needed. The bundled fonts are under the SIL Open Font License 1.1.
