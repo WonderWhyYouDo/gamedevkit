@@ -555,6 +555,37 @@ footer b{color:var(--gold);font:600 16px "Pixelify Sans",sans-serif;margin-right
   </div>
 </section>
 
+<section class="tool" id="t-ease">
+  <header><h2>Easing curve lab</h2><p>Tune how things move: pick an easing or drag a custom Bézier, watch it on a sprite, and export a working ease function for your engine plus the built-in tween name if it has one.</p></header>
+  <div class="work">
+    <div class="ctl">
+      <div class="row"><label class="f">Curve<select id="ezF"><option value="linear">Linear</option><option value="sine">Sine</option><option value="quad">Quad</option><option value="cubic">Cubic</option><option value="quart">Quart</option><option value="quint">Quint</option><option value="expo">Expo</option><option value="circ">Circ</option><option value="back" selected>Back (overshoot)</option><option value="elastic">Elastic</option><option value="bounce">Bounce</option><option value="bezier">Custom Bézier</option></select></label><label class="f" id="ezDirL">Direction<select id="ezDir"><option value="in">In</option><option value="out" selected>Out</option><option value="inout">In-out</option></select></label></div>
+      <label class="slid" id="ezSL">Overshoot<input type="range" id="ezS" min="0" max="4" step="0.05" value="1.7"><output id="ezSo"></output></label>
+      <label class="slid" id="ezPL">Period<input type="range" id="ezP" min="0.1" max="1" step="0.01" value="0.3"><output id="ezPo"></output></label>
+      <div id="ezBz" style="display:grid;gap:9px">
+        <div class="row"><label class="f">x1<input type="number" id="ezX1" step="0.01" min="0" max="1" value="0.34"></label><label class="f">y1<input type="number" id="ezY1" step="0.01" value="1.56"></label></div>
+        <div class="row"><label class="f">x2<input type="number" id="ezX2" step="0.01" min="0" max="1" value="0.64"></label><label class="f">y2<input type="number" id="ezY2" step="0.01" value="1"></label></div>
+        <div class="sfxp" id="ezBzPre"></div>
+        <p class="hint">Drag the two handles on the graph.</p>
+      </div>
+      <button class="btn" id="ezToBz">Edit as Bézier</button>
+      <label class="f">Preview duration <span id="ezDv"></span><input type="range" id="ezD" min="0.1" max="2" step="0.05" value="0.6"></label>
+      <h3>Export</h3>
+      <label class="f">Language<select id="ezFmt" data-engsel><option value="gd" data-e="godot">GDScript (Godot)</option><option value="cs" data-e="unity monogame">C# (Unity, MonoGame)</option><option value="gml" data-e="gamemaker">GML (GameMaker)</option><option value="lua" data-e="love defold">Lua (LÖVE, Defold)</option><option value="js" data-e="phaser construct gdevelop">JavaScript (Phaser, Construct, GDevelop)</option><option value="py" data-e="pygame">Python (pygame)</option><option value="cpp" data-e="unreal">C++ (Unreal)</option><option value="rs" data-e="bevy">Rust (Bevy)</option><option value="json" data-e="rpgmaker">JSON samples</option></select></label>
+      <textarea id="ezOut" readonly spellcheck="false" style="min-height:150px;font:13px ui-monospace,Menlo,monospace"></textarea>
+      <div class="btns"><button class="btn" id="ezCopy">Copy</button><button class="btn pri" id="ezDl">Download</button></div>
+      <h3>Built-in equivalents</h3>
+      <textarea id="ezBi" readonly spellcheck="false" style="min-height:120px;font:13px ui-monospace,Menlo,monospace"></textarea>
+    </div>
+    <div class="stage" style="justify-items:stretch">
+      <div class="kpis" id="ezKpi"></div>
+      <canvas id="ezC" style="width:100%;image-rendering:auto;touch-action:none;cursor:default"></canvas>
+      <canvas id="ezLanes" style="width:100%;max-width:920px;justify-self:center;image-rendering:pixelated"></canvas>
+      <div class="cap" id="ezCap"></div>
+    </div>
+  </div>
+</section>
+
 <section class="tool" id="t-ramp">
   <header><h2>Colour ramp generator</h2><p>Build hue-shifted colour ramps the way pixel artists do: shadows drift cool, highlights drift warm and saturation peaks in the midtones.</p></header>
   <div class="work">
@@ -710,6 +741,7 @@ const TOOLS=[
  ['seamless','Seamless checker','Find texture seams'],
  ['xp','XP curve designer','Levelling and grind time'],
  ['loot','Loot table designer','Drop odds and code'],
+ ['ease','Easing curve lab','Tweens with game feel'],
  ['ramp','Colour ramps','Hue-shifted palettes'],
  ['nine','9-slice UI panels','Stretchy UI borders'],
  ['font','Bitmap font maker','TTF → atlas + .fnt'],
@@ -1647,6 +1679,107 @@ $('vxGif').onclick=()=>{if(!VX.frames.length)return;const W=VX.p.size,sc=Math.ma
 $('vxZip').onclick=async()=>{if(!VX.frames.length)return;const files=[];for(let i=0;i<VX.frames.length;i++)files.push({name:`${vxBase()}_${String(i).padStart(3,'0')}.png`,data:await toBlob(VX.frames[i])});save(vxBase()+'_frames.zip',await zip(files))};
 $('vxSend').onclick=()=>{if(!VX.sheet)return;const N=VX.frames.length;go('sheet',true);$('shMode').value='count';$('shCols').value=VX.cols;$('shRows').value=VX.rows;$('shSkip').checked=false;$('shFps').value=VX.p.fps;$('shFpsV').textContent=VX.p.fps+' fps';$('shPing').checked=false;$('shOx').value=$('shOy').value=$('shGx').value=$('shGy').value=0;setSheetMode();const c=mk(VX.sheet.width,VX.sheet.height);cx(c).drawImage(VX.sheet,0,0);loadSheet(c,vxBase());$('shTo').value=N-1;toast('Sent to sprite sheet studio')};
 
+/* ---------- easing curve lab ---------- */
+const EZ={f:'back',dir:'out',s:1.70158,p:.3,bz:[.34,1.56,.64,1],drag:-1,t0:0};
+const EZCSS={linear:[[0,0,1,1],[0,0,1,1],[0,0,1,1]],sine:[[.12,0,.39,0],[.61,1,.88,1],[.37,0,.63,1]],quad:[[.11,0,.5,0],[.5,1,.89,1],[.45,0,.55,1]],cubic:[[.32,0,.67,0],[.33,1,.68,1],[.65,0,.35,1]],quart:[[.5,0,.75,0],[.25,1,.5,1],[.76,0,.24,1]],quint:[[.64,0,.78,0],[.22,1,.36,1],[.83,0,.17,1]],expo:[[.7,0,.84,0],[.16,1,.3,1],[.87,0,.13,1]],circ:[[.55,0,1,.45],[0,.55,.45,1],[.85,0,.15,1]],back:[[.36,0,.66,-.56],[.34,1.56,.64,1],[.68,-.6,.32,1.6]]};
+const EZDI={in:0,out:1,inout:2},EZBZ={'Ease':[.25,.1,.25,1],'Ease in':[.42,0,1,1],'Ease out':[0,0,.58,1],'In-out':[.42,0,.58,1],'Snappy':[.15,.85,.1,1],'Anticipate':[.6,-.45,.7,1],'Overshoot':[.3,1.6,.6,1]};
+const ezBounce=x=>{const k=7.5625,d=2.75;return x<1/d?k*x*x:x<2/d?k*(x-1.5/d)**2+.75:x<2.5/d?k*(x-2.25/d)**2+.9375:k*(x-2.625/d)**2+.984375};
+function ezIn(t){const s=EZ.s,p=EZ.p;switch(EZ.f){case'sine':return 1-Math.cos(t*Math.PI/2);case'quad':return t*t;case'cubic':return t**3;case'quart':return t**4;case'quint':return t**5;case'expo':return 2**(10*t-10);case'circ':return 1-Math.sqrt(Math.max(0,1-t*t));case'back':return(s+1)*t**3-s*t*t;case'elastic':return-(2**(10*(t-1)))*Math.sin((t-1-p/4)*2*Math.PI/p);case'bounce':return 1-ezBounce(1-t);default:return t}}
+function ezBzY(t){const[x1,y1,x2,y2]=EZ.bz,B=(a,b,u)=>3*(1-u)*(1-u)*u*a+3*(1-u)*u*u*b+u*u*u;let lo=0,hi=1;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(B(x1,x2,m)<t)lo=m;else hi=m}return B(y1,y2,(lo+hi)/2)}
+function ezVal(t){if(t<=0)return 0;if(t>=1)return 1;if(EZ.f==='bezier')return ezBzY(t);if(EZ.f==='linear')return t;return EZ.dir==='in'?ezIn(t):EZ.dir==='out'?1-ezIn(1-t):t<.5?ezIn(2*t)/2:1-ezIn(2-2*t)/2}
+const ezCap=w=>w[0].toUpperCase()+w.slice(1),ezFl=v=>{const s=String(+(+v).toFixed(6));return/[.e]/.test(s)?s:s+'.0'},ezPl=v=>String(+(+v).toFixed(6));
+const ind=(a,p)=>a.map(l=>p+l);
+const EZC=(o)=>({pow:(a,b)=>`pow(${a}, ${b})`,sin:a=>`sin(${a})`,cos:a=>`cos(${a})`,sqrt:a=>`sqrt(${a})`,max:(a,b)=>`max(${a}, ${b})`,min:(a,b)=>`min(${a}, ${b})`,n:ezPl,
+ ret:e=>`return ${e};`,iff:(c,e)=>`if (${c}) return ${e};`,set:(v,e)=>`${v} = ${e};`,nm:w=>w[0]+w.slice(1).map(ezCap).join(''),...o});
+const EZL={
+ gd:EZC({n:ezFl,max:(a,b)=>`maxf(${a}, ${b})`,min:(a,b)=>`minf(${a}, ${b})`,PI:'PI',ret:e=>`return ${e}`,iff:(c,e)=>`if ${c}: return ${e}`,let:(v,e)=>`var ${v} := ${e}`,set:(v,e)=>`${v} = ${e}`,loop:(n,b)=>[`for _i in ${n}:`,...ind(b,'\t')],nm:w=>w.join('_'),
+  fn:(nm,b)=>[`static func ${nm}(t: float) -> float:`,...ind(b,'\t')],
+  file:(fs,m)=>`# Easing: ${ezLabel()}. Pass t from 0 to 1, get the eased progress back.\n# Save as kb_easing.gd, then call KbEasing.${m}(t) from any script, for example:\n# create_tween().tween_method(func(v): sprite.position = start.lerp(goal, KbEasing.${m}(v)), 0.0, 1.0, ${EZ.dur||.6})\nclass_name KbEasing\nextends RefCounted\n\n${fs.join('\n\n')}\n`}),
+ cs:EZC({n:v=>ezFl(v)+'f',pow:(a,b)=>`MathF.Pow(${a}, ${b})`,sin:a=>`MathF.Sin(${a})`,cos:a=>`MathF.Cos(${a})`,sqrt:a=>`MathF.Sqrt(${a})`,max:(a,b)=>`MathF.Max(${a}, ${b})`,min:(a,b)=>`MathF.Min(${a}, ${b})`,PI:'MathF.PI',let:(v,e)=>`float ${v} = ${e};`,loop:(n,b)=>[`for (int i = 0; i < ${n}; i++)`,'{',...ind(b,'    '),'}'],nm:w=>w.map(ezCap).join(''),
+  fn:(nm,b,pub)=>[`${pub?'public':'private'} static float ${nm}(float t)`,'{',...ind(b,'    '),'}'],
+  file:(fs,m)=>`// Easing: ${ezLabel()}. Pass t from 0 to 1, get the eased progress back.\n// Usage: transform.position = Vector3.LerpUnclamped(start, goal, KbEasing.${m}(t));\n// Needs System.MathF (Unity 2021.2+, any modern .NET).\nusing System;\n\npublic static class KbEasing\n{\n${fs.map(f=>f.split('\n').map(l=>l&&'    '+l).join('\n')).join('\n\n')}\n}\n`}),
+ gml:EZC({pow:(a,b)=>`power(${a}, ${b})`,PI:'pi',let:(v,e)=>`var ${v} = ${e};`,loop:(n,b)=>[`repeat (${n}) {`,...ind(b,'    '),'}'],nm:w=>w.join('_'),
+  fn:(nm,b)=>[`function ${nm}(t) {`,...ind(b,'    '),'}'],
+  file:(fs,m)=>`/// Easing: ${ezLabel()}. Pass t from 0 to 1, get the eased progress back.\n/// Put this in a script asset, then: x = lerp(start_x, goal_x, ${m}(t));\n\n${fs.join('\n\n')}\n`}),
+ lua:EZC({pow:(a,b)=>`(${a})^(${b})`,sin:a=>`math.sin(${a})`,cos:a=>`math.cos(${a})`,sqrt:a=>`math.sqrt(${a})`,max:(a,b)=>`math.max(${a}, ${b})`,min:(a,b)=>`math.min(${a}, ${b})`,PI:'math.pi',ret:e=>`return ${e}`,iff:(c,e)=>`if ${c} then return ${e} end`,let:(v,e)=>`local ${v} = ${e}`,set:(v,e)=>`${v} = ${e}`,loop:(n,b)=>[`for _ = 1, ${n} do`,...ind(b,'  '),'end'],nm:w=>w.join('_'),
+  fn:(nm,b)=>[`local function ${nm}(t)`,...ind(b,'  '),'end'],
+  file:(fs,m)=>`-- Easing: ${ezLabel()}. Pass t from 0 to 1, get the eased progress back.\n-- local easing = require("kb_easing")  then  x = a + (b - a) * easing.${m}(t)\n\n${fs.join('\n\n')}\n\nreturn { ${m} = ${m} }\n`}),
+ js:EZC({pow:(a,b)=>`Math.pow(${a}, ${b})`,sin:a=>`Math.sin(${a})`,cos:a=>`Math.cos(${a})`,sqrt:a=>`Math.sqrt(${a})`,max:(a,b)=>`Math.max(${a}, ${b})`,min:(a,b)=>`Math.min(${a}, ${b})`,PI:'Math.PI',let:(v,e)=>`let ${v} = ${e};`,loop:(n,b)=>[`for (let i = 0; i < ${n}; i++) {`,...ind(b,'  '),'}'],
+  fn:(nm,b)=>[`function ${nm}(t) {`,...ind(b,'  '),'}'],
+  file:(fs,m)=>`// Easing: ${ezLabel()}. Pass t from 0 to 1, get the eased progress back.\n// Phaser takes it directly: this.tweens.add({ targets: sprite, x: 400, duration: 600, ease: ${m} });\n// Add "export" in front of ${m} if you use ES modules.\n\n${fs.join('\n\n')}\n`}),
+ py:EZC({n:ezFl,pow:(a,b)=>`(${a}) ** (${b})`,sin:a=>`math.sin(${a})`,cos:a=>`math.cos(${a})`,sqrt:a=>`math.sqrt(${a})`,PI:'math.pi',ret:e=>`return ${e}`,iff:(c,e)=>`if ${c}:\n    return ${e}`,let:(v,e)=>`${v} = ${e}`,set:(v,e)=>`${v} = ${e}`,loop:(n,b)=>[`for _ in range(${n}):`,...ind(b,'    ')],nm:w=>w.join('_'),
+  fn:(nm,b)=>[`def ${nm}(t: float) -> float:`,...ind(b.flatMap(l=>l.split('\n')),'    ')],
+  file:(fs,m)=>`"""Easing: ${ezLabel()}. Pass t from 0 to 1, get the eased progress back.\n\nfrom kb_easing import ${m}\nx = start_x + (goal_x - start_x) * ${m}(t)\n"""\nimport math\n\n\n${fs.join('\n\n\n')}\n`}),
+ cpp:EZC({n:v=>ezFl(v)+'f',pow:(a,b)=>`std::pow(${a}, ${b})`,sin:a=>`std::sin(${a})`,cos:a=>`std::cos(${a})`,sqrt:a=>`std::sqrt(${a})`,max:(a,b)=>`std::max(${a}, ${b})`,min:(a,b)=>`std::min(${a}, ${b})`,PI:'3.14159265f',let:(v,e)=>`float ${v} = ${e};`,loop:(n,b)=>[`for (int i = 0; i < ${n}; ++i)`,'{',...ind(b,'    '),'}'],nm:w=>w.map(ezCap).join(''),
+  fn:(nm,b)=>[`inline float ${nm}(float t)`,'{',...ind(b,'    '),'}'],
+  file:(fs,m)=>`// KbEasing.h. Easing: ${ezLabel()}. Pass t from 0 to 1, get the eased progress back.\n// Unreal: FMath::Lerp(Start, Goal, KbEasing::${m}(Alpha))\n#pragma once\n#include <algorithm>\n#include <cmath>\n\nnamespace KbEasing\n{\n${fs.map(f=>f.split('\n').map(l=>l&&'    '+l).join('\n')).join('\n\n')}\n}\n`}),
+ rs:EZC({n:ezFl,pow:(a,b)=>`f32::powf(${a}, ${b})`,sin:a=>`f32::sin(${a})`,cos:a=>`f32::cos(${a})`,sqrt:a=>`f32::sqrt(${a})`,max:(a,b)=>`f32::max(${a}, ${b})`,min:(a,b)=>`f32::min(${a}, ${b})`,PI:'std::f32::consts::PI',iff:(c,e)=>`if ${c} {\n    return ${e};\n}`,let:(v,e)=>`let mut ${v} = ${e};`,loop:(n,b)=>[`for _ in 0..${n} {`,...ind(b,'    '),'}'],nm:w=>w.join('_'),
+  fn:(nm,b,pub)=>[`${pub?'pub ':''}fn ${nm}(t: f32) -> f32 {`,...ind(b.flatMap(l=>l.split('\n')),'    '),'}'],
+  file:(fs,m)=>`// Easing: ${ezLabel()}. Pass t from 0 to 1, get the eased progress back.\n// Bevy: transform.translation = start.lerp(goal, ${m}(t));\n\n${fs.join('\n\n')}\n`})};
+function ezWords(){const f=EZ.f;return f==='bezier'||f==='linear'?['ease',f]:['ease',...(EZ.dir==='inout'?['in','out']:[EZ.dir]),f]}
+function ezLabel(){const f=EZ.f;if(f==='bezier')return`cubic Bézier (${EZ.bz.map(v=>+v.toFixed(3)).join(', ')})`;if(f==='linear')return'linear';return`${{in:'in',out:'out',inout:'in-out'}[EZ.dir]} ${f}`+(f==='back'?` (overshoot ${+EZ.s.toFixed(3)})`:f==='elastic'?` (period ${+EZ.p.toFixed(3)})`:'')}
+function ezCode(fmt){
+ if(fmt==='json')return JSON.stringify({curve:ezLabel(),note:'65 evenly spaced samples of the eased value for t = 0, 1/64, ... 1',samples:Array.from({length:65},(_,i)=>+ezVal(i/64).toFixed(5))},null,1)+'\n';
+ const L=EZL[fmt],n=L.n,f=EZ.f,main=L.nm(ezWords()),fs=[],edge=[L.iff(`t <= ${n(0)}`,n(0)),L.iff(`t >= ${n(1)}`,n(1))];
+ if(f==='linear')fs.push(L.fn(main,[...edge,L.ret('t')],1));
+ else if(f==='bezier'){const[x1,y1,x2,y2]=EZ.bz,cx=3*x1,bx=3*(x2-x1)-cx,ax=1-cx-bx,cy=3*y1,by=3*(y2-y1)-cy,ay=1-cy-by;
+  fs.push(L.fn(main,[...edge,L.let('u','t'),...L.loop(8,[L.set('u',L.min(n(1),L.max(n(0),`u - (((${n(ax)} * u + ${n(bx)}) * u + ${n(cx)}) * u - t) / ${L.max(`(${n(3*ax)} * u + ${n(2*bx)}) * u + ${n(cx)}`,n(1e-5))}`)))]),L.ret(`((${n(ay)} * u + ${n(by)}) * u + ${n(cy)}) * u`)],1))}
+ else{const raw=L.nm(['ease','in',f,'raw']),s=EZ.s,p=EZ.p,d=2.75,k=7.5625;let body;
+  if(f==='bounce'){const bo=L.nm(['bounce','out']),q=(o,a)=>`${n(k)} * (t - ${n(o/d)}) * (t - ${n(o/d)}) + ${n(a)}`;
+   fs.push(L.fn(bo,[L.iff(`t < ${n(1/d)}`,`${n(k)} * t * t`),L.iff(`t < ${n(2/d)}`,q(1.5,.75)),L.iff(`t < ${n(2.5/d)}`,q(2.25,.9375)),L.ret(q(2.625,.984375))]));body=[L.ret(`${n(1)} - ${bo}(${n(1)} - t)`)]}
+  else body=[L.ret({sine:`${n(1)} - ${L.cos(`t * ${L.PI} / ${n(2)}`)}`,quad:'t * t',cubic:'t * t * t',quart:'t * t * t * t',quint:'t * t * t * t * t',expo:L.pow(n(2),`${n(10)} * t - ${n(10)}`),circ:`${n(1)} - ${L.sqrt(`${n(1)} - t * t`)}`,
+   back:`${n(s+1)} * t * t * t - ${n(s)} * t * t`,elastic:`-${L.pow(n(2),`${n(10)} * (t - ${n(1)})`)} * ${L.sin(`(t - ${n(1+p/4)}) * ${n(2*Math.PI/p)}`)}`}[f])];
+  fs.push(L.fn(raw,body));
+  fs.push(L.fn(main,[...edge,...(EZ.dir==='in'?[L.ret(`${raw}(t)`)]:EZ.dir==='out'?[L.ret(`${n(1)} - ${raw}(${n(1)} - t)`)]:[L.iff(`t < ${n(.5)}`,`${raw}(${n(2)} * t) / ${n(2)}`),L.ret(`${n(1)} - ${raw}(${n(2)} - ${n(2)} * t) / ${n(2)}`)])],1))}
+ return L.file(fs.map(a=>a.join('\n').replace(/ \+ -(?=[\d(])/g,' - ').replace(/ - -(?=[\d(])/g,' + ')),main)}
+function ezBuiltins(){const f=EZ.f,d=EZ.dur||.6,ms=Math.round(d*1000),D={in:['IN','In','easeIn'],out:['OUT','Out','easeOut'],inout:['IN_OUT','InOut','easeInOut']}[EZ.dir],lines=[];
+ const css=f==='bezier'?EZ.bz:EZCSS[f]?EZCSS[f][EZDI[EZ.dir]]:null,cssTxt=css?`cubic-bezier(${css.map(v=>+v.toFixed(3)).join(', ')})`:`linear(${Array.from({length:41},(_,i)=>+ezVal(i/40).toFixed(3)).join(', ')})`;
+ if(f==='bezier'){lines.push('Godot, Unity and Phaser have no built-in custom Bézier ease: use the exported function.',`Phaser 3:  this.tweens.add({ targets: sprite, x: 400, duration: ${ms}, ease: easeBezier });`,`CSS:  transition-timing-function: ${cssTxt};  /* exact */`);return lines.join('\n\n')}
+ const G=f==='linear'?'Tween.TRANS_LINEAR':`Tween.TRANS_${f.toUpperCase()}).set_ease(Tween.EASE_${D[0]}`,U=f==='linear'?'Ease.Linear':`Ease.${D[1]}${ezCap(f)}`,P=f==='linear'?'Linear':`${ezCap(f)}.${D[2]}`,dflt=f==='back'&&Math.abs(EZ.s-1.70158)>.02||f==='elastic'&&Math.abs(EZ.p-.3)>.005;
+ lines.push(`Godot 4:  create_tween().tween_property(node, "position", goal, ${d}).set_trans(${G})`);
+ lines.push(`Unity (DOTween):  transform.DOMove(goal, ${d}f).SetEase(${U}${f==='back'?`, ${+EZ.s.toFixed(5)}f`:''});`);
+ lines.push(`Phaser 3:  this.tweens.add({ targets: sprite, x: 400, duration: ${ms}, ease: '${P}' });`);
+ lines.push(`CSS:  transition-timing-function: ${cssTxt};  /* ${f==='linear'?'exact':css?'close match':'sampled, needs a 2023+ browser'} */`);
+ if(dflt)lines.push(`Note: Godot and Phaser use the default ${f==='back'?'overshoot of 1.70158':'period of 0.3'}. Use the exported function for your exact curve.`);
+ if(EZ.dir==='inout'&&(f==='back'||f==='elastic'))lines.push('Note: built-in in-out '+f+' curves are tuned slightly differently from this symmetric version.');
+ return lines.join('\n\n')}
+function ezStats(){let mx=-1e9,mn=1e9,settle=0;const N=400;for(let i=0;i<=N;i++){const v=ezVal(i/N);mx=Math.max(mx,v);mn=Math.min(mn,v);if(Math.abs(v-1)>.02)settle=i/N}return{mx,mn,settle,half:ezVal(.5)}}
+function ezUI(){const f=EZ.f;$('ezSL').hidden=f!=='back';$('ezPL').hidden=f!=='elastic';$('ezBz').hidden=f!=='bezier';$('ezDirL').hidden=f==='bezier'||f==='linear';$('ezToBz').hidden=!EZCSS[f]||f==='linear';
+ $('ezSo').textContent=EZ.s.toFixed(2);$('ezPo').textContent=EZ.p.toFixed(2);['ezX1','ezY1','ezX2','ezY2'].forEach((id,i)=>{if(document.activeElement!==$(id))$(id).value=+EZ.bz[i].toFixed(3)});$('ezDv').textContent=EZ.dur.toFixed(2)+' s'}
+function ezRender(){EZ.dur=num('ezD',.6);ezUI();const st=ezStats(),pct=v=>Math.round(v*100)+'%';
+ $('ezKpi').innerHTML=`<div>Overshoot<b>${st.mx>1.001?'+'+pct(st.mx-1):'none'}</b></div><div>Pulls back<b>${st.mn<-.001?pct(-st.mn):'none'}</b></div><div>Halfway through<b>${pct(st.half)}</b></div><div>Settles by<b>${Math.round(st.settle*EZ.dur*1000)} ms</b></div>`;
+ $('ezOut').value=ezCode($('ezFmt').value);$('ezBi').value=ezBuiltins();$('ezCap').textContent=`${ezLabel()} · ${EZ.dur.toFixed(2)} s · move, pop in, spin and fill a bar (faint marker = linear)`;ezGraph()}
+function ezBox(){const c=$('ezC'),W=c.clientWidth||600,H=Math.round(Math.min(420,Math.max(240,W*.55)));let lo=0,hi=1;for(let i=0;i<=200;i++){const v=ezVal(i/200);lo=Math.min(lo,v);hi=Math.max(hi,v)}if(EZ.f==='bezier'){lo=Math.min(lo,EZ.bz[1],EZ.bz[3]);hi=Math.max(hi,EZ.bz[1],EZ.bz[3])}
+ const pad=(hi-lo)*.08+.04;lo-=pad;hi+=pad;const pl=46,pr=18,pt=12,pb=26;return{W,H,X:t=>pl+t*(W-pl-pr),Y:v=>pt+(hi-v)/(hi-lo)*(H-pt-pb),iX:x=>(x-pl)/(W-pl-pr),iY:y=>hi-(y-pt)/(H-pt-pb)*(hi-lo),pt,pb,pl,pr}}
+function ezGraph(now){const c=$('ezC'),b=ezBox(),dpr=devicePixelRatio||1;if(c.width!==Math.round(b.W*dpr)||c.height!==Math.round(b.H*dpr)){c.width=Math.round(b.W*dpr);c.height=Math.round(b.H*dpr)}c.style.height=b.H+'px';const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,b.W,b.H);g.fillStyle='#0c0917';g.fillRect(0,0,b.W,b.H);
+ g.font='12px Inter,sans-serif';g.textAlign='right';g.textBaseline='middle';[[0,'0'],[1,'1']].forEach(([v,l])=>{g.strokeStyle='#3a3160';g.lineWidth=1;g.beginPath();g.moveTo(b.pl,Math.round(b.Y(v))+.5);g.lineTo(b.W-b.pr,Math.round(b.Y(v))+.5);g.stroke();g.fillStyle='#aaa3c8';g.fillText(l,b.pl-8,b.Y(v))});
+ g.textAlign='center';g.textBaseline='top';[0,.25,.5,.75,1].forEach(t=>{g.strokeStyle='#211b3c';g.beginPath();g.moveTo(Math.round(b.X(t))+.5,b.pt);g.lineTo(Math.round(b.X(t))+.5,b.H-b.pb);g.stroke();g.fillStyle='#aaa3c8';g.fillText(t===0?'0':t===1?'1':t,b.X(t),b.H-b.pb+7)});
+ g.setLineDash([4,5]);g.strokeStyle='#4a4458';g.beginPath();g.moveTo(b.X(0),b.Y(0));g.lineTo(b.X(1),b.Y(1));g.stroke();g.setLineDash([]);
+ if(EZ.f==='bezier'){const[x1,y1,x2,y2]=EZ.bz;g.strokeStyle='#ff5a4e';g.lineWidth=2;g.beginPath();g.moveTo(b.X(0),b.Y(0));g.lineTo(b.X(x1),b.Y(y1));g.moveTo(b.X(1),b.Y(1));g.lineTo(b.X(x2),b.Y(y2));g.stroke()}
+ g.strokeStyle='#ffd23f';g.lineWidth=3;g.lineJoin='round';g.beginPath();for(let i=0;i<=300;i++){const t=i/300,x=b.X(t),y=b.Y(ezVal(t));i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+ if(EZ.f==='bezier')[[EZ.bz[0],EZ.bz[1]],[EZ.bz[2],EZ.bz[3]]].forEach(([x,y],i)=>{g.fillStyle=EZ.drag===i?'#ffd23f':'#ff5a4e';g.beginPath();g.arc(b.X(x),b.Y(y),8,0,7);g.fill();g.strokeStyle='#0c0917';g.lineWidth=2;g.stroke()});
+ if(now!=null){g.fillStyle='#f3effd';g.beginPath();g.arc(b.X(now),b.Y(ezVal(now)),5,0,7);g.fill()}}
+function ezLanes(t){const c=$('ezLanes'),W=Math.max(240,Math.min(460,Math.round(($('ezC').clientWidth||600)/2))),LH=30,H=LH*4,v=ezVal(t),lin=t;if(c.width!==W){c.width=W;c.height=H}const g=cx(c);g.clearRect(0,0,W,H);
+ for(let i=0;i<4;i++){g.fillStyle=i%2?'#191430':'#1d1830';g.fillRect(0,i*LH,W,LH)}g.font='8px "Press Start 2P",monospace';g.fillStyle='#6a6290';['MOVE','POP','SPIN','FILL'].forEach((l,i)=>g.fillText(l,4,i*LH+11));
+ const sl=SLF[0],x0=46,x1=W-24;g.fillStyle='rgba(255,210,63,.35)';g.fillRect(Math.round(x0+(x1-x0)*lin)+8,LH-5,2,3);g.drawImage(sl,Math.round(x0+(x1-x0)*v)-8,LH-26,32,32);
+ const s=Math.max(0,v);if(s>.02){const w=Math.round(28*s);g.drawImage(sl,Math.round(W/2+20-w/2),Math.round(LH*2-3-w*.85),w,w)}
+ g.save();g.translate(W/2+20,LH*2+LH/2+2);g.rotate(v*Math.PI);g.fillStyle='#9b6bff';g.fillRect(-12,-3,24,6);g.fillStyle='#ffd23f';g.fillRect(8,-3,4,6);g.restore();
+ const bx=46,bw=W-70,by=LH*3+10;g.fillStyle='#06040c';g.fillRect(bx-2,by-2,bw+4,14);g.fillStyle='#3a1a26';g.fillRect(bx,by,bw,10);g.fillStyle='#4cc46e';g.fillRect(bx,by,Math.max(0,Math.min(bw+10,Math.round(bw*v))),10);g.fillStyle='#b8f5c4';g.fillRect(bx,by,Math.max(0,Math.min(bw+10,Math.round(bw*v))),2)}
+function ezTick(ts){if(!EZ.dur)return;const D=EZ.dur*1000,cyc=D+900,tc=(ts-EZ.t0)%cyc,t=tc<250?0:Math.min(1,(tc-250)/D);ezLanes(t);ezGraph(t)}
+$('ezBzPre').innerHTML=Object.keys(EZBZ).map(k=>`<button class="btn" data-bz="${k}">${k}</button>`).join('');
+$('ezBzPre').addEventListener('click',e=>{const b=e.target.closest('[data-bz]');if(b){EZ.bz=EZBZ[b.dataset.bz].slice();ezRender()}});
+$('ezF').addEventListener('input',()=>{EZ.f=$('ezF').value;ezRender()});$('ezDir').addEventListener('input',()=>{EZ.dir=$('ezDir').value;ezRender()});
+$('ezS').addEventListener('input',()=>{EZ.s=+$('ezS').value;ezRender()});$('ezP').addEventListener('input',()=>{EZ.p=+$('ezP').value;ezRender()});$('ezD').addEventListener('input',ezRender);
+['ezX1','ezY1','ezX2','ezY2'].forEach((id,i)=>$(id).addEventListener('input',()=>{let v=parseFloat($(id).value);if(!Number.isFinite(v))return;if(i%2===0)v=Math.max(0,Math.min(1,v));EZ.bz[i]=Math.max(-2,Math.min(3,v));ezRender()}));
+$('ezFmt').addEventListener('input',()=>{$('ezOut').value=ezCode($('ezFmt').value)});
+$('ezToBz').onclick=()=>{const c=EZCSS[EZ.f];if(!c)return;EZ.bz=c[EZDI[EZ.dir]].slice();EZ.f='bezier';$('ezF').value='bezier';ezRender();toast('Now a Bézier: drag the handles')};
+$('ezC').addEventListener('pointerdown',e=>{if(EZ.f!=='bezier')return;const r=$('ezC').getBoundingClientRect(),b=ezBox(),px=e.clientX-r.left,py=e.clientY-r.top;let best=-1,bd=22;[[0,1],[2,3]].forEach(([a,c],i)=>{const d=Math.hypot(b.X(EZ.bz[a])-px,b.Y(EZ.bz[c])-py);if(d<bd){bd=d;best=i}});if(best<0)return;EZ.drag=best;EZ.box=b;$('ezC').setPointerCapture(e.pointerId);e.preventDefault()});
+$('ezC').addEventListener('pointermove',e=>{const r=$('ezC').getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;if(EZ.drag<0){if(EZ.f==='bezier'){const b=ezBox();$('ezC').style.cursor=[[0,1],[2,3]].some(([a,c])=>Math.hypot(b.X(EZ.bz[a])-px,b.Y(EZ.bz[c])-py)<22)?'grab':'default'}return}
+ const b=EZ.box,i=EZ.drag*2;EZ.bz[i]=Math.round(Math.max(0,Math.min(1,b.iX(px)))*100)/100;EZ.bz[i+1]=Math.round(Math.max(-1,Math.min(2,b.iY(py)))*100)/100;ezRender()});
+const ezUp=()=>{if(EZ.drag>=0){EZ.drag=-1;ezRender()}};$('ezC').addEventListener('pointerup',ezUp);$('ezC').addEventListener('pointercancel',ezUp);
+$('ezCopy').onclick=async()=>{const t=$('ezOut');try{await navigator.clipboard.writeText(t.value);toast('Copied')}catch(e){t.focus();t.select();toast('Press Ctrl+C or ⌘C to copy')}};
+$('ezDl').onclick=()=>{const f=$('ezFmt').value;save({gd:'kb_easing.gd',cs:'KbEasing.cs',gml:'kb_easing.gml',lua:'kb_easing.lua',js:'kb_easing.js',py:'kb_easing.py',cpp:'KbEasing.h',rs:'kb_easing.rs',json:'easing_samples.json'}[f],ezCode(f))};
+
 /* ---------- routing, loading, drop ---------- */
 const PAL={k:'#1a1326',w:'#f3effd',y:'#ffd23f',r:'#ff5a4e',g:'#4cc46e',b:'#4d8bff',p:'#9b6bff',c:'#3fd0e0',s:'#8a8f98',d:'#4a4458',n:'#9b6a45'};
 const ICONS={sheet:`kkkkkkkkkk|kbbbkkbbbk|kbgbkkbggk|kbbbkkbbbk|kkkkkkkkkk|kkkkkkkkkk|kbbbkkbbbk|kggbkkbgbk|kbbbkkbbbk|kkkkkkkkkk`,
@@ -1673,12 +1806,13 @@ loot:`..........|.kkkkkkkk.|knnnnnnnnk|knnnnnnnnk|kkkkyykkkk|knnnyynnnk|knnnnnnn
 level:`bbbbbbbbbb|bbbbbbbbbb|bbbgggbbbb|bbkkkkbbbb|bbbbbbbggg|bbbbbbbkkk|gggbbbbbbb|kkkgggggbb|nnnnnnnnnn|nnnnnnnnnn`,
 music:`...kkkkkk.|...kyyyyk.|...ky..yk.|...ky..yk.|...ky..yk.|.kkky.kkk.|kyyyykyyyk|kyyyykyyyk|.kkkk.kkk.|..........`,
 hit:`.bbbbbb...|.b....b...|.b..rrrrr.|.b..r.b.r.|.b..r.b.r.|.bbbrbb.r.|....r...r.|....rrrrr.|..........|..........`,
+ease:`..........|.......yyy|......y...|.....y....|....y.....|....y.....|...y......|..y.......|yyy.......|..........`,
 vfx:`..r....r..|...r..r...|.r.yyyy.r.|..yywwyy..|..ywwwwy..|..ywwwwy..|..yywwyy..|.r.yyyy.r.|...r..r...|..r....r..`,
 steam:`kkkkkkkkkk|kbbbbbbbbk|kbbbbbyybk|kbbbbbyybk|kbbpbbbbbk|kbpppbbpbk|kppppppppk|kkkkkkkkkk|..k....k..|.kkk..kkk.`};
 const ICON={};for(const id in ICONS){const c=mk(10,10),g=cx(c);ICONS[id].split('|').forEach((r,y)=>[...r].slice(0,10).forEach((ch,x)=>{if(PAL[ch]){g.fillStyle=PAL[ch];g.fillRect(x,y,1,1)}}));ICON[id]=c.toDataURL()}
-const CATS=[['Sprites and animation','Slice, pack, light and collide your characters.','#ff5a4e',['sheet','anim','vfx','hit','pack','fx','normal','coll']],['Pixel art','Clean up, scale, recolour and letter your pixels.','#9b6bff',['fix','scale','rot','palette','ramp','font']],['Levels and maps','Terrain, tiles and backgrounds that scroll and tile cleanly.','#4cc46e',['level','auto','tiles','para','seamless']],['Game design','Balance the numbers behind levelling and loot.','#ff8a3d',['xp','loot']],['UI and audio','Panels, buttons, sound effects and music.','#3fd0e0',['nine','sfx','music']],['Ship it','Everything your store page needs.','#ffd23f',['steam','icon']]];
-const EX={sheet:'Godot · Unity · GameMaker · GIF',pack:'JSON atlas · Godot textures',scale:'Nearest · Scale2x · Scale3x',fix:'AI art → true 1× pixels',palette:'.gpl · .pal · .hex',fx:'Outline · flash · shadow',normal:'Godot and Unity lighting',coll:'Godot scene · Unity C#',tiles:'Tiled .tmj · CSV',auto:'Godot TileSet · RPG Maker A2',seamless:'Find seams before players do',font:'BMFont .fnt for Godot',sfx:'WAV · 7 presets',steam:'Steam · itch.io · Google Play',anim:'GIF · WebP · MP4 → PNG sheet',nine:'Godot · Unity · GameMaker · CSS',ramp:'Hue shifting · .gpl · .hex',rot:'RotSprite · 8/16/32 directions',para:'Godot Parallax2D · Unity',icon:'PNG · Windows .ico · macOS .icns',xp:'GDScript · C# · GML · CSV',loot:'Drop odds · GDScript · C# · GML',level:'Godot TileMapLayer · Tiled',music:'Chiptune · seamless WAV loops',hit:'Startup · active · recovery',vfx:'9 effects · sheet · GIF'};
-const NEW=new Set(['vfx','hit','music','level']),FEAT=['sheet','fix','auto','steam'],CATC={},TN=Object.fromEntries(TOOLS.map(t=>[t[0],t]));CATS.forEach(c=>c[3].forEach(t=>CATC[t]=c[2]));
+const CATS=[['Sprites and animation','Slice, pack, light and collide your characters.','#ff5a4e',['sheet','anim','vfx','hit','pack','fx','normal','coll']],['Pixel art','Clean up, scale, recolour and letter your pixels.','#9b6bff',['fix','scale','rot','palette','ramp','font']],['Levels and maps','Terrain, tiles and backgrounds that scroll and tile cleanly.','#4cc46e',['level','auto','tiles','para','seamless']],['Game design','Balance the numbers behind levelling and loot, and tune how things move.','#ff8a3d',['xp','loot','ease']],['UI and audio','Panels, buttons, sound effects and music.','#3fd0e0',['nine','sfx','music']],['Ship it','Everything your store page needs.','#ffd23f',['steam','icon']]];
+const EX={sheet:'Godot · Unity · GameMaker · GIF',pack:'JSON atlas · Godot textures',scale:'Nearest · Scale2x · Scale3x',fix:'AI art → true 1× pixels',palette:'.gpl · .pal · .hex',fx:'Outline · flash · shadow',normal:'Godot and Unity lighting',coll:'Godot scene · Unity C#',tiles:'Tiled .tmj · CSV',auto:'Godot TileSet · RPG Maker A2',seamless:'Find seams before players do',font:'BMFont .fnt for Godot',sfx:'WAV · 7 presets',steam:'Steam · itch.io · Google Play',anim:'GIF · WebP · MP4 → PNG sheet',nine:'Godot · Unity · GameMaker · CSS',ramp:'Hue shifting · .gpl · .hex',rot:'RotSprite · 8/16/32 directions',para:'Godot Parallax2D · Unity',icon:'PNG · Windows .ico · macOS .icns',xp:'GDScript · C# · GML · CSV',loot:'Drop odds · GDScript · C# · GML',level:'Godot TileMapLayer · Tiled',music:'Chiptune · seamless WAV loops',hit:'Startup · active · recovery',vfx:'9 effects · sheet · GIF',ease:'Bézier · GDScript · C# · CSS'};
+const NEW=new Set(['vfx','ease','hit','music']),FEAT=['sheet','fix','auto','steam'],CATC={},TN=Object.fromEntries(TOOLS.map(t=>[t[0],t]));CATS.forEach(c=>c[3].forEach(t=>CATC[t]=c[2]));
 const ORDER=CATS.flatMap(c=>c[3]);
 const SHORT={'Sprites and animation':'Sprites','Pixel art':'Pixel art','Levels and maps':'Levels','Game design':'Design','UI and audio':'UI & audio','Ship it':'Ship it'},CATI={};CATS.forEach((c,i)=>c[3].forEach(t=>CATI[t]=i));
 $('hot').innerHTML=CATS.map((c,i)=>`<button class="cat" data-c="${i}" aria-haspopup="menu" aria-expanded="false" style="--c:${c[2]}"><span></span>${SHORT[c[0]]||c[0]} <i>${i+1}</i></button>`).join('');
@@ -1729,7 +1863,7 @@ async function renderHome(){atReady();drawScene(sceneF);drawSheetPv(sceneF);
 let sceneF=0,sceneT=0;
 
 const drawn={};
-function render(t){if(t==='home')return renderHome();if(t==='sheet')drawSheet();else if(t==='pack')pack();else if(t==='scale')doScale();else if(t==='palette')plExtract();else if(t==='normal')doNormal();else if(t==='tiles'){RP.src=RP.src||sampleMap();rip()}else if(t==='seamless'){SM.src=SM.src||sampleBrick();doSeam()}else if(t==='font')buildFont();else if(t==='sfx'){sfUI();sfDraw()}else if(t==='auto'){if(!AT.src){AT.src=sampleAuto();atIsland()}atAll()}else if(t==='steam')stInit();else if(t==='fix'){if(!FXX.src){FXX.src=sampleFake();fxApply(fxDetect())}else fxRun()}else if(t==='fx')efRun();else if(t==='coll'){CO.src=CO.src||sampleRock();coRun()}else if(t==='anim'){if(!AN.raw)anSample();anBuild()}else if(t==='ramp')rmRender();else if(t==='vfx'){if(!VX.p)vxLoad('explosion');else vxBuild()}else if(t==='rot'){RO.src=RO.src||sampleShip();roRun()}else if(t==='para'){if(!PA.layers.length&&!PA.init){PA.init=1;PA.layers=sampleLayers();paList()}paAll()}else if(t==='icon'){IC.src=IC.src||sampleIcon();icRun()}else if(t==='xp')xpRender();else if(t==='hit'){if(!S.info)drawSheet();if(!HB.init){HB.init=true;hbSample()}hbDraw()}else if(t==='music'){if(!MU.rolled){MU.rolled=1;muRoll('adventure')}else muDraw()}else if(t==='level'){atReady();if(!LV.g){lvResize(false);lvGen('islands');LV.hist=[]}else lvDraw()}else if(t==='loot'){if(!$('ltList').children.length)ltList();ltRender()}else if(t==='nine'){if(!NS.src){NS.src=samplePanel();nsGuess()}else nsRun()}}
+function render(t){if(t==='home')return renderHome();if(t==='sheet')drawSheet();else if(t==='pack')pack();else if(t==='scale')doScale();else if(t==='palette')plExtract();else if(t==='normal')doNormal();else if(t==='tiles'){RP.src=RP.src||sampleMap();rip()}else if(t==='seamless'){SM.src=SM.src||sampleBrick();doSeam()}else if(t==='font')buildFont();else if(t==='sfx'){sfUI();sfDraw()}else if(t==='auto'){if(!AT.src){AT.src=sampleAuto();atIsland()}atAll()}else if(t==='steam')stInit();else if(t==='fix'){if(!FXX.src){FXX.src=sampleFake();fxApply(fxDetect())}else fxRun()}else if(t==='fx')efRun();else if(t==='coll'){CO.src=CO.src||sampleRock();coRun()}else if(t==='anim'){if(!AN.raw)anSample();anBuild()}else if(t==='ramp')rmRender();else if(t==='ease'){EZ.t0=performance.now();ezRender()}else if(t==='vfx'){if(!VX.p)vxLoad('explosion');else vxBuild()}else if(t==='rot'){RO.src=RO.src||sampleShip();roRun()}else if(t==='para'){if(!PA.layers.length&&!PA.init){PA.init=1;PA.layers=sampleLayers();paList()}paAll()}else if(t==='icon'){IC.src=IC.src||sampleIcon();icRun()}else if(t==='xp')xpRender();else if(t==='hit'){if(!S.info)drawSheet();if(!HB.init){HB.init=true;hbSample()}hbDraw()}else if(t==='music'){if(!MU.rolled){MU.rolled=1;muRoll('adventure')}else muDraw()}else if(t==='level'){atReady();if(!LV.g){lvResize(false);lvGen('islands');LV.hist=[]}else lvDraw()}else if(t==='loot'){if(!$('ltList').children.length)ltList();ltRender()}else if(t==='nine'){if(!NS.src){NS.src=samplePanel();nsGuess()}else nsRun()}}
 function go(t,push){if(t!=='home'&&!TOOLS.some(x=>x[0]===t))t='home';cur=t;const home=t==='home';document.body.dataset.v=home?'home':'tool';if(home)renderRecent();else try{localStorage.setItem('kbRecent',JSON.stringify([t,...recents().filter(x=>x!==t)].slice(0,4)))}catch(e){}$('home').hidden=!home;$('tv').hidden=home;
  document.querySelectorAll('.tool').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));document.querySelectorAll('#hot .cat').forEach(b=>b.classList.toggle('on',!home&&+b.dataset.c===CATI[t]));
  if(push&&location.hash!=='#'+t){try{location.hash=t}catch(e){}}if(push&&!home)window.scrollTo(0,0);if(!drawn[t]){drawn[t]=1;render(t)}else if(t==='hit')hbDraw()}
@@ -1751,7 +1885,7 @@ window.addEventListener('dragover',e=>e.preventDefault());
 window.addEventListener('drop',e=>{e.preventDefault();depth=0;document.body.classList.remove('dragging');route([...(e.dataTransfer&&e.dataTransfer.files||[])])});
 let rsT;new ResizeObserver(()=>{clearTimeout(rsT);rsT=setTimeout(()=>{for(const k in drawn)delete drawn[k];drawn[cur]=1;render(cur)},150)}).observe(document.querySelector('main'));
 
-function loop(ts){requestAnimationFrame(loop);if(cur==='home'&&!calm&&AT.tiles&&ts-sceneT>120){sceneT=ts;sceneF++;drawScene(sceneF);drawSheetPv(sceneF)}if(cur==='sheet')tickAnim(ts);if(cur==='anim')anTick(ts);if(cur==='vfx')vxTick(ts);if(cur==='hit')hbTick(ts);if(MU.playing){if(cur!=='music')muStop();else if(ts-(MU.lt||0)>60){MU.lt=ts;muDraw()}}if(cur==='para'&&PA.layers.length)paTick(ts);if(cur==='normal'&&!NM.light&&!calm&&NM.N&&NM.src.width*NM.src.height<200000){NM.auto+=.03;light()}}
+function loop(ts){requestAnimationFrame(loop);if(cur==='home'&&!calm&&AT.tiles&&ts-sceneT>120){sceneT=ts;sceneF++;drawScene(sceneF);drawSheetPv(sceneF)}if(cur==='sheet')tickAnim(ts);if(cur==='anim')anTick(ts);if(cur==='vfx')vxTick(ts);if(cur==='ease')ezTick(ts);if(cur==='hit')hbTick(ts);if(MU.playing){if(cur!=='music')muStop();else if(ts-(MU.lt||0)>60){MU.lt=ts;muDraw()}}if(cur==='para'&&PA.layers.length)paTick(ts);if(cur==='normal'&&!NM.light&&!calm&&NM.N&&NM.src.width*NM.src.height<200000){NM.auto+=.03;light()}}
 go(location.hash.slice(1)||'home');applyEngine();requestAnimationFrame(loop);
 }
 </script>
