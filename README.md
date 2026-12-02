@@ -1,6 +1,6 @@
 # Kitbash
 
-27 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and it works offline once loaded.
+28 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and it works offline once loaded.
 
 The whole app is one self-contained file, `index.html`. Open it in a browser, or host it on any static host.
 
@@ -35,6 +35,7 @@ The whole app is one self-contained file, `index.html`. Open it in a browser, or
 - **XP curve designer**: levelling curves with grind time, exported as code in 9 languages
 - **Loot table designer**: drop odds, kills to find each item, and a working loot roller in 9 languages
 - **Easing curve lab**: 11 easing families in, out and in-out, or a custom Bézier with draggable handles, previewed on a moving sprite, exported as an ease function in 8 languages plus the matching Godot, DOTween, Phaser and CSS built-ins
+- **Screen shake designer**: trauma-based camera shake with smooth noise, 6 presets, a live shaking scene and a timeline, exported as a ready Godot Camera2D script, a Unity camera component, or code for MonoGame, GameMaker, LÖVE, Phaser, pygame, Unreal and Bevy
 
 **UI and audio**
 - **9-slice UI panels**: Godot, Unity, GameMaker, Defold, Phaser, LÖVE, Unreal, Construct 3, GDevelop and CSS
@@ -52,7 +53,7 @@ Godot, Unity, GameMaker, Defold, Phaser, LÖVE, Bevy, Unreal, MonoGame, pygame, 
 ## How the exports were tested
 
 - **Godot**: every Godot export was imported into Godot 4.5.1. The generated TileSet painted 884 random terrain cells with no wrong tiles, a painted level matched Godot's own terrain painter exactly, and the hitbox script landed a hit with real physics.
-- **Generated code**: XP and loot code was compiled or parsed and run in GDScript, C#, JavaScript, Python, C++, Rust and Lua. Every easing curve (32 variants) was compiled and run in JavaScript, Python, C++ and Rust and matched the in-browser curve; its GDScript, C#, GML and Lua output has not been run yet.
+- **Generated code**: XP and loot code was compiled or parsed and run in GDScript, C#, JavaScript, Python, C++, Rust and Lua. Every easing curve (32 variants) was compiled and run in JavaScript, Python, C++ and Rust and matched the in-browser curve; its GDScript, C#, GML and Lua output has not been run yet. The screen shake code for JavaScript, Python, C++ and Rust was run against the in-browser simulation for all 6 presets and matched; the Godot, Unity, MonoGame, GameMaker and Lua versions have not been run yet.
 - **Bevy**: the animation and collider code compiles against Bevy 0.15 and bevy_rapier2d 0.28.
 - **pygame**: the animation module was run in real pygame.
 - **Not yet tested in the real engine**: Unity `.meta` imports, Defold tile sources and collision shapes, and Unreal Paper2D import.

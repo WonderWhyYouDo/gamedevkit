@@ -586,6 +586,28 @@ footer b{color:var(--gold);font:600 16px "Pixelify Sans",sans-serif;margin-right
   </div>
 </section>
 
+<section class="tool" id="t-shake">
+  <header><h2>Screen shake designer</h2><p>Design camera shake that feels good: hits add trauma, trauma fades, and the shake follows smooth noise instead of random jitter. Feel it on a live scene, then drop the code into your camera.</p></header>
+  <div class="work">
+    <div class="ctl">
+      <div class="sfxp" id="skPre"></div>
+      <div class="btns"><button class="btn pri" id="skHit">Hit! (Space)</button></div>
+      <label class="ck"><input type="checkbox" id="skAuto">Hit every 1.5 seconds</label>
+      <div id="skSl" style="display:grid;gap:6px"></div>
+      <h3>Export</h3>
+      <label class="f">Language<select id="skFmt" data-engsel><option value="gd" data-e="godot">GDScript (Godot Camera2D)</option><option value="cs" data-e="unity">C# (Unity camera)</option><option value="mg" data-e="monogame">C# (MonoGame, plain class)</option><option value="gml" data-e="gamemaker">GML (GameMaker)</option><option value="lua" data-e="love defold">Lua (LÖVE, Defold)</option><option value="js" data-e="phaser construct gdevelop">JavaScript (Phaser)</option><option value="py" data-e="pygame">Python (pygame)</option><option value="cpp" data-e="unreal">C++ (Unreal, any C++)</option><option value="rs" data-e="bevy">Rust (Bevy)</option><option value="json" data-e="rpgmaker">JSON keyframes</option></select></label>
+      <textarea id="skOut" readonly spellcheck="false" style="min-height:150px;font:13px ui-monospace,Menlo,monospace"></textarea>
+      <div class="btns"><button class="btn" id="skCopy">Copy</button><button class="btn pri" id="skDl">Download</button></div>
+    </div>
+    <div class="stage" style="justify-items:stretch">
+      <div class="kpis" id="skKpi"></div>
+      <canvas id="skView" width="320" height="180" style="width:100%;max-width:960px;justify-self:center;aspect-ratio:16/9;image-rendering:pixelated;cursor:pointer;background:#06040c"></canvas>
+      <canvas id="skG" style="width:100%;image-rendering:auto"></canvas>
+      <div class="cap" id="skCap">One hit over time: trauma (gold), sideways (coral), up and down (cyan), rotation (purple). Click the scene or press Space to hit.</div>
+    </div>
+  </div>
+</section>
+
 <section class="tool" id="t-ramp">
   <header><h2>Colour ramp generator</h2><p>Build hue-shifted colour ramps the way pixel artists do: shadows drift cool, highlights drift warm and saturation peaks in the midtones.</p></header>
   <div class="work">
@@ -742,6 +764,7 @@ const TOOLS=[
  ['xp','XP curve designer','Levelling and grind time'],
  ['loot','Loot table designer','Drop odds and code'],
  ['ease','Easing curve lab','Tweens with game feel'],
+ ['shake','Screen shake designer','Trauma-based camera shake'],
  ['ramp','Colour ramps','Hue-shifted palettes'],
  ['nine','9-slice UI panels','Stretchy UI borders'],
  ['font','Bitmap font maker','TTF → atlas + .fnt'],
@@ -1780,6 +1803,412 @@ const ezUp=()=>{if(EZ.drag>=0){EZ.drag=-1;ezRender()}};$('ezC').addEventListener
 $('ezCopy').onclick=async()=>{const t=$('ezOut');try{await navigator.clipboard.writeText(t.value);toast('Copied')}catch(e){t.focus();t.select();toast('Press Ctrl+C or ⌘C to copy')}};
 $('ezDl').onclick=()=>{const f=$('ezFmt').value;save({gd:'kb_easing.gd',cs:'KbEasing.cs',gml:'kb_easing.gml',lua:'kb_easing.lua',js:'kb_easing.js',py:'kb_easing.py',cpp:'KbEasing.h',rs:'kb_easing.rs',json:'easing_samples.json'}[f],ezCode(f))};
 
+/* ---------- screen shake designer ---------- */
+const SKS=[['amt','Trauma per hit',.05,1,.05],['decay','Decay (per s)',.1,4,.05],['pow','Power',1,4,.1],['freq','Frequency (Hz)',1,40,.5],['mx','Sideways (px)',0,48,.5],['my','Up/down (px)',0,48,.5],['ma','Rotation (°)',0,20,.1],['mz','Zoom punch',0,.3,.01]];
+const SKPRE={'Light hit':{amt:.4,decay:1.5,pow:1.5,freq:18,mx:14,my:14,ma:1.5,mz:0},'Heavy hit':{amt:.7,decay:1.3,pow:2,freq:15,mx:16,my:16,ma:3,mz:.03},'Explosion':{amt:1,decay:.9,pow:2,freq:12,mx:18,my:18,ma:4,mz:.06},'Gunshot':{amt:.35,decay:2.5,pow:1.5,freq:30,mx:16,my:10,ma:.5,mz:.02},'Landing':{amt:.6,decay:2,pow:1.5,freq:10,mx:0,my:12,ma:0,mz:0},'Earthquake':{amt:1,decay:.35,pow:1.5,freq:4,mx:10,my:4,ma:1.5,mz:0}};
+const SK={p:{...SKPRE['Heavy hit']},name:'Heavy hit',trauma:0,time:0,x:0,y:0,a:0,z:1,last:0,lastHit:0,f:0,ft:0};
+const skWave=(t,k)=>.55*Math.sin(t+k*1.7)+.3*Math.sin(t*2.13+k*3.1+1)+.15*Math.sin(t*4.37+k*5.3+2);
+function skStep(o,p,dt){o.time+=dt;o.trauma=Math.max(0,o.trauma-p.decay*dt);const s=Math.pow(o.trauma,p.pow),t=o.time*2*Math.PI*p.freq;o.x=p.mx*s*skWave(t,0);o.y=p.my*s*skWave(t,1);o.a=p.ma*s*skWave(t,2);o.z=1+p.mz*s}
+function skSim(fps=60){const p=SK.p,o={trauma:Math.min(1,p.amt),time:0},out=[],dt=1/fps;for(let i=1;i<=fps*10;i++){skStep(o,p,dt);out.push({t:i*dt,trauma:o.trauma,x:o.x,y:o.y,a:o.a,z:o.z});if(o.trauma<=0)break}return out}
+$('skSl').innerHTML=SKS.map(([k,l,a,b,s])=>`<label class="slid">${l}<input type="range" id="sk_${k}" min="${a}" max="${b}" step="${s}"><output id="sko_${k}"></output></label>`).join('');
+$('skPre').innerHTML=Object.keys(SKPRE).map(k=>`<button class="btn" data-sk="${k}">${k}</button>`).join('');
+function skUI(){SKS.forEach(([k])=>{$('sk_'+k).value=SK.p[k];$('sko_'+k).textContent=(+SK.p[k]).toFixed(k==='mz'?2:k==='amt'||k==='decay'?2:1)})}
+function skRender(){skUI();const sim=SK.sim=skSim(),p=SK.p;let px=0,pa=0,end=0;sim.forEach(r=>{px=Math.max(px,Math.hypot(r.x,r.y));pa=Math.max(pa,Math.abs(r.a));if(Math.max(Math.abs(r.x),Math.abs(r.y))>=.5||Math.abs(r.a)>=.1)end=r.t});
+ $('skKpi').innerHTML=`<div>Peak offset<b>${px.toFixed(1)} px</b></div><div>Peak rotation<b>${pa.toFixed(1)}°</b></div><div>Visible for<b>${end.toFixed(2)} s</b></div><div>Hits to max out<b>${Math.ceil(1/p.amt-1e-9)}</b></div>`;
+ $('skOut').value=skCode($('skFmt').value);skGraph()}
+function skGraph(){const c=$('skG'),W=c.clientWidth||600,H=Math.round(Math.min(260,Math.max(160,W*.3))),dpr=devicePixelRatio||1;c.width=W*dpr;c.height=H*dpr;c.style.height=H+'px';const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#0c0917';g.fillRect(0,0,W,H);
+ const sim=skSim(240),T=Math.max(.5,sim.length/240),pl=40,pr=12,pt=10,pb=24,X=t=>pl+t/T*(W-pl-pr),Y=v=>pt+(1-v)/2*(H-pt-pb),p=SK.p,M=Math.max(p.mx,p.my,1e-9);
+ g.font='12px Inter,sans-serif';g.fillStyle='#aaa3c8';g.textAlign='right';g.textBaseline='middle';[[1,'1'],[0,'0'],[-1,'-1']].forEach(([v,l])=>{g.strokeStyle=v?'#211b3c':'#3a3160';g.beginPath();g.moveTo(pl,Math.round(Y(v))+.5);g.lineTo(W-pr,Math.round(Y(v))+.5);g.stroke();g.fillText(l,pl-8,Y(v))});
+ g.textAlign='center';g.textBaseline='top';const st=T>4?1:T>2?.5:.25;for(let t=0;t<=T+1e-9;t+=st)g.fillText(+t.toFixed(2)+' s',X(t),H-pb+6);
+ const line=(col,f,w)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(X(0),Y(f({trauma:Math.min(1,p.amt),x:0,y:0,a:0})));sim.forEach(r=>g.lineTo(X(r.t),Y(f(r))));g.stroke()};
+ if(p.ma)line('#9b6bff',r=>r.a/Math.max(p.ma,1e-9),1.5);if(p.my)line('#3fd0e0',r=>r.y/M,1.5);if(p.mx)line('#ff5a4e',r=>r.x/M,1.5);line('#ffd23f',r=>r.trauma,2.5)}
+function skHit(){SK.trauma=Math.min(1,SK.trauma+SK.p.amt);SK.lastHit=performance.now()}
+function skTick(ts){const dt=Math.min(.05,(ts-(SK.last||ts))/1000);SK.last=ts;if($('skAuto').checked&&ts-SK.lastHit>1500)skHit();skStep(SK,SK.p,dt);
+ if(ts-SK.ft>110){SK.ft=ts;SK.f++}atReady();drawScene(SK.f);const v=$('skView'),g=cx(v);g.setTransform(1,0,0,1,0,0);g.fillStyle='#06040c';g.fillRect(0,0,320,180);
+ g.translate(160+SK.x,90+SK.y);g.rotate(SK.a*Math.PI/180);g.scale(SK.z,SK.z);g.drawImage($('scene'),-160,-90);g.setTransform(1,0,0,1,0,0);
+ g.fillStyle='#06040c';g.fillRect(4,4,62,9);g.fillStyle='#3a3160';g.fillRect(5,5,60,7);g.fillStyle='#ffd23f';g.fillRect(5,5,Math.round(60*SK.trauma),7)}
+$('skPre').addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(!b)return;SK.p={...SKPRE[b.dataset.sk]};SK.name=b.dataset.sk;skRender();skHit()});
+$('skSl').addEventListener('input',e=>{const k=e.target.id.slice(3);if(k in SK.p){SK.p[k]=+e.target.value;SK.name='Custom';skRender()}});
+$('skHit').onclick=skHit;$('skView').addEventListener('click',skHit);
+window.addEventListener('keydown',e=>{if(cur==='shake'&&e.key===' '&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();skHit()}});
+$('skFmt').addEventListener('input',()=>{$('skOut').value=skCode($('skFmt').value)});
+$('skCopy').onclick=async()=>{const t=$('skOut');try{await navigator.clipboard.writeText(t.value);toast('Copied')}catch(e){t.focus();t.select();toast('Press Ctrl+C or ⌘C to copy')}};
+$('skDl').onclick=()=>{const f=$('skFmt').value;save({gd:'screen_shake.gd',cs:'ScreenShake.cs',mg:'ScreenShake.cs',gml:'ScreenShake.gml',lua:'screen_shake.lua',js:'screen_shake.js',py:'screen_shake.py',cpp:'KbScreenShake.h',rs:'screen_shake.rs',json:'screen_shake.json'}[f],skCode(f))};
+function skCode(fmt){const p=SK.p,F=ezFl,f=v=>ezFl(v)+'f',P=ezPl,hd=c=>`${c} Trauma screen shake (${SK.name}): hits add trauma, trauma fades at ${P(p.decay)} per second,\n${c} and the shake is trauma^${P(p.pow)} times smooth noise at ${P(p.freq)} Hz. Made with Kitbash.\n`;
+ if(fmt==='json'){return JSON.stringify({preset:SK.name,params:{traumaPerHit:p.amt,decayPerSecond:p.decay,power:p.pow,frequencyHz:p.freq,maxOffsetX:p.mx,maxOffsetY:p.my,maxAngleDeg:p.ma,maxZoom:p.mz},note:'One hit at 60 fps. x and y in pixels, angle in degrees, zoom is a multiplier.',frames:SK.sim.map(r=>({t:+r.t.toFixed(4),trauma:+r.trauma.toFixed(4),x:+r.x.toFixed(3),y:+r.y.toFixed(3),angle:+r.a.toFixed(3),zoom:+r.z.toFixed(4)}))},null,1)+'\n'}
+ if(fmt==='gd')return hd('#')+`# Attach to your Camera2D, then call add_trauma() when something hits:  $Camera2D.add_trauma()
+extends Camera2D
+
+@export var trauma_per_hit := ${F(p.amt)}
+@export var decay := ${F(p.decay)}  # trauma lost per second
+@export var shake_power := ${F(p.pow)}
+@export var frequency := ${F(p.freq)}  # Hz
+@export var max_offset := Vector2(${F(p.mx)}, ${F(p.my)})  # pixels
+@export var max_angle := ${F(p.ma)}  # degrees
+@export var max_zoom := ${F(p.mz)}  # extra zoom at full trauma
+
+var trauma := 0.0
+var shake_offset := Vector2.ZERO
+var shake_angle := 0.0
+var shake_zoom := 1.0
+var _time := 0.0
+var _base_zoom := Vector2.ONE
+
+func _ready() -> void:
+	_base_zoom = zoom
+	ignore_rotation = false
+
+func add_trauma(amount: float = -1.0) -> void:
+	trauma = minf(1.0, trauma + (trauma_per_hit if amount < 0.0 else amount))
+
+static func _wave(t: float, k: float) -> float:
+	return 0.55 * sin(t + k * 1.7) + 0.3 * sin(t * 2.13 + k * 3.1 + 1.0) + 0.15 * sin(t * 4.37 + k * 5.3 + 2.0)
+
+func step(dt: float) -> void:
+	_time += dt
+	trauma = maxf(0.0, trauma - decay * dt)
+	var s := pow(trauma, shake_power)
+	var t := _time * TAU * frequency
+	shake_offset = Vector2(max_offset.x * s * _wave(t, 0.0), max_offset.y * s * _wave(t, 1.0))
+	shake_angle = max_angle * s * _wave(t, 2.0)
+	shake_zoom = 1.0 + max_zoom * s
+
+func _process(delta: float) -> void:
+	step(delta)
+	offset = shake_offset
+	rotation_degrees = shake_angle
+	zoom = _base_zoom * shake_zoom
+`;
+ if(fmt==='cs')return hd('//')+`// Add to your camera, then call GetComponent<ScreenShake>().AddTrauma() when something hits.
+// It moves the camera by the shake each frame and undoes it the next, so it works with follow scripts.
+using UnityEngine;
+
+public class ScreenShake : MonoBehaviour
+{
+    public float traumaPerHit = ${f(p.amt)};
+    public float decay = ${f(p.decay)};        // trauma lost per second
+    public float power = ${f(p.pow)};
+    public float frequency = ${f(p.freq)};    // Hz
+    public Vector2 maxOffset = new Vector2(${f(p.mx)}, ${f(p.my)}); // pixels
+    public float pixelsPerUnit = 16f;
+    public float maxAngle = ${f(p.ma)};        // degrees
+    public float maxZoom = ${f(p.mz)};         // extra zoom at full trauma
+
+    public float Trauma { get; private set; }
+    float time;
+    Vector3 lastOffset;
+    float lastAngle, lastZoom = 1f;
+    Camera cam;
+
+    void Awake() { cam = GetComponent<Camera>(); }
+
+    public void AddTrauma(float amount = -1f)
+    {
+        Trauma = Mathf.Min(1f, Trauma + (amount < 0f ? traumaPerHit : amount));
+    }
+
+    static float Wave(float t, float k)
+    {
+        return 0.55f * Mathf.Sin(t + k * 1.7f) + 0.3f * Mathf.Sin(t * 2.13f + k * 3.1f + 1f) + 0.15f * Mathf.Sin(t * 4.37f + k * 5.3f + 2f);
+    }
+
+    void LateUpdate()
+    {
+        time += Time.deltaTime;
+        Trauma = Mathf.Max(0f, Trauma - decay * Time.deltaTime);
+        float s = Mathf.Pow(Trauma, power), t = time * 2f * Mathf.PI * frequency;
+        var offset = new Vector3(maxOffset.x * s * Wave(t, 0f), maxOffset.y * s * Wave(t, 1f), 0f) / pixelsPerUnit;
+        float angle = maxAngle * s * Wave(t, 2f), zoom = 1f + maxZoom * s;
+        transform.localPosition += offset - lastOffset;
+        transform.Rotate(0f, 0f, angle - lastAngle);
+        if (cam != null && cam.orthographic) cam.orthographicSize *= lastZoom / zoom;
+        lastOffset = offset; lastAngle = angle; lastZoom = zoom;
+    }
+}
+`;
+ const core={
+ mg:()=>hd('//')+`// Plain C# class: call Update(dt) every frame and AddTrauma() on hits, then build your camera
+// matrix from X, Y (pixels), Angle (degrees) and Zoom.
+using System;
+
+public class ScreenShake
+{
+    public float TraumaPerHit = ${f(p.amt)}, Decay = ${f(p.decay)}, Power = ${f(p.pow)}, Frequency = ${f(p.freq)};
+    public float MaxX = ${f(p.mx)}, MaxY = ${f(p.my)}, MaxAngle = ${f(p.ma)}, MaxZoom = ${f(p.mz)};
+    public float Trauma, X, Y, Angle, Zoom = 1f;
+    float time;
+
+    public void AddTrauma(float amount = -1f) { Trauma = MathF.Min(1f, Trauma + (amount < 0f ? TraumaPerHit : amount)); }
+
+    static float Wave(float t, float k) =>
+        0.55f * MathF.Sin(t + k * 1.7f) + 0.3f * MathF.Sin(t * 2.13f + k * 3.1f + 1f) + 0.15f * MathF.Sin(t * 4.37f + k * 5.3f + 2f);
+
+    public void Update(float dt)
+    {
+        time += dt;
+        Trauma = MathF.Max(0f, Trauma - Decay * dt);
+        float s = MathF.Pow(Trauma, Power), t = time * 2f * MathF.PI * Frequency;
+        X = MaxX * s * Wave(t, 0f); Y = MaxY * s * Wave(t, 1f); Angle = MaxAngle * s * Wave(t, 2f); Zoom = 1f + MaxZoom * s;
+    }
+}
+// Example: Matrix.CreateTranslation(-camX - shake.X, -camY - shake.Y, 0) * Matrix.CreateRotationZ(MathHelper.ToRadians(shake.Angle)) * Matrix.CreateScale(shake.Zoom)
+`,
+ gml:()=>hd('///')+`/// Put this in a script asset. In your camera object's Create event:  shake = new ScreenShake();
+/// On a hit:  shake.add_trauma();
+/// In its Step event:
+///   shake.step(delta_time / 1000000);
+///   camera_set_view_pos(view_camera[0], cam_x + shake.x, cam_y + shake.y);
+///   camera_set_view_angle(view_camera[0], shake.angle);
+
+function ScreenShake() constructor {
+    trauma_per_hit = ${P(p.amt)};
+    decay = ${P(p.decay)};
+    exponent = ${P(p.pow)};
+    frequency = ${P(p.freq)};
+    max_x = ${P(p.mx)};
+    max_y = ${P(p.my)};
+    max_angle = ${P(p.ma)};
+    max_zoom = ${P(p.mz)};
+    trauma = 0;
+    time = 0;
+    x = 0;
+    y = 0;
+    angle = 0;
+    zoom = 1;
+
+    static add_trauma = function(_amount = -1) {
+        trauma = min(1, trauma + (_amount < 0 ? trauma_per_hit : _amount));
+    }
+
+    static wave = function(_t, _k) {
+        return 0.55 * sin(_t + _k * 1.7) + 0.3 * sin(_t * 2.13 + _k * 3.1 + 1) + 0.15 * sin(_t * 4.37 + _k * 5.3 + 2);
+    }
+
+    static step = function(_dt) {
+        time += _dt;
+        trauma = max(0, trauma - decay * _dt);
+        var _s = power(trauma, exponent);
+        var _t = time * 2 * pi * frequency;
+        x = max_x * _s * wave(_t, 0);
+        y = max_y * _s * wave(_t, 1);
+        angle = max_angle * _s * wave(_t, 2);
+        zoom = 1 + max_zoom * _s;
+    }
+}
+`,
+ lua:()=>hd('--')+`-- local Shake = require("screen_shake")
+-- local shake = Shake.new()          on a hit: shake:add_trauma()
+-- love.update(dt): shake:update(dt)
+-- love.draw():  love.graphics.push()
+--   love.graphics.translate(w / 2 + shake.x, h / 2 + shake.y)
+--   love.graphics.rotate(math.rad(shake.angle)); love.graphics.scale(shake.zoom)
+--   love.graphics.translate(-w / 2, -h / 2)  ... draw the world ...  love.graphics.pop()
+
+local Shake = {}
+Shake.__index = Shake
+
+function Shake.new()
+  return setmetatable({
+    trauma_per_hit = ${P(p.amt)}, decay = ${P(p.decay)}, power = ${P(p.pow)}, frequency = ${P(p.freq)},
+    max_x = ${P(p.mx)}, max_y = ${P(p.my)}, max_angle = ${P(p.ma)}, max_zoom = ${P(p.mz)},
+    trauma = 0, time = 0, x = 0, y = 0, angle = 0, zoom = 1,
+  }, Shake)
+end
+
+function Shake:add_trauma(amount)
+  self.trauma = math.min(1, self.trauma + (amount or self.trauma_per_hit))
+end
+
+local function wave(t, k)
+  return 0.55 * math.sin(t + k * 1.7) + 0.3 * math.sin(t * 2.13 + k * 3.1 + 1) + 0.15 * math.sin(t * 4.37 + k * 5.3 + 2)
+end
+
+function Shake:update(dt)
+  self.time = self.time + dt
+  self.trauma = math.max(0, self.trauma - self.decay * dt)
+  local s = self.trauma ^ self.power
+  local t = self.time * 2 * math.pi * self.frequency
+  self.x = self.max_x * s * wave(t, 0)
+  self.y = self.max_y * s * wave(t, 1)
+  self.angle = self.max_angle * s * wave(t, 2)
+  self.zoom = 1 + self.max_zoom * s
+end
+
+return Shake
+`,
+ js:()=>hd('//')+`// Phaser 3: const shake = new ScreenShake();   on a hit: shake.addTrauma();
+// In update(time, delta): shake.update(delta / 1000);
+//   const cam = this.cameras.main;
+//   cam.setFollowOffset(-shake.x, -shake.y).setRotation(shake.angle * Math.PI / 180).setZoom(shake.zoom);
+// Add "export" in front of the class if you use ES modules.
+
+class ScreenShake {
+  constructor() {
+    this.traumaPerHit = ${P(p.amt)}; this.decay = ${P(p.decay)}; this.power = ${P(p.pow)}; this.frequency = ${P(p.freq)};
+    this.maxX = ${P(p.mx)}; this.maxY = ${P(p.my)}; this.maxAngle = ${P(p.ma)}; this.maxZoom = ${P(p.mz)};
+    this.trauma = 0; this.time = 0; this.x = 0; this.y = 0; this.angle = 0; this.zoom = 1;
+  }
+
+  addTrauma(amount = this.traumaPerHit) {
+    this.trauma = Math.min(1, this.trauma + amount);
+  }
+
+  static wave(t, k) {
+    return 0.55 * Math.sin(t + k * 1.7) + 0.3 * Math.sin(t * 2.13 + k * 3.1 + 1) + 0.15 * Math.sin(t * 4.37 + k * 5.3 + 2);
+  }
+
+  update(dt) {
+    this.time += dt;
+    this.trauma = Math.max(0, this.trauma - this.decay * dt);
+    const s = Math.pow(this.trauma, this.power), t = this.time * 2 * Math.PI * this.frequency;
+    this.x = this.maxX * s * ScreenShake.wave(t, 0);
+    this.y = this.maxY * s * ScreenShake.wave(t, 1);
+    this.angle = this.maxAngle * s * ScreenShake.wave(t, 2);
+    this.zoom = 1 + this.maxZoom * s;
+  }
+}
+`,
+ py:()=>`"""${hd('').replace(/^ /gm,'').trim()}
+
+shake = ScreenShake()       on a hit: shake.add_trauma()
+Each frame:  shake.update(dt)
+             screen.blit(world_surface, (round(shake.x), round(shake.y)))
+pygame has no camera rotation, so angle and zoom are there if you scale or rotate the world yourself.
+"""
+import math
+
+
+class ScreenShake:
+    def __init__(self) -> None:
+        self.trauma_per_hit = ${F(p.amt)}
+        self.decay = ${F(p.decay)}
+        self.power = ${F(p.pow)}
+        self.frequency = ${F(p.freq)}
+        self.max_x = ${F(p.mx)}
+        self.max_y = ${F(p.my)}
+        self.max_angle = ${F(p.ma)}
+        self.max_zoom = ${F(p.mz)}
+        self.trauma = 0.0
+        self.time = 0.0
+        self.x = 0.0
+        self.y = 0.0
+        self.angle = 0.0
+        self.zoom = 1.0
+
+    def add_trauma(self, amount: float = -1.0) -> None:
+        self.trauma = min(1.0, self.trauma + (self.trauma_per_hit if amount < 0.0 else amount))
+
+    @staticmethod
+    def wave(t: float, k: float) -> float:
+        return 0.55 * math.sin(t + k * 1.7) + 0.3 * math.sin(t * 2.13 + k * 3.1 + 1.0) + 0.15 * math.sin(t * 4.37 + k * 5.3 + 2.0)
+
+    def update(self, dt: float) -> None:
+        self.time += dt
+        self.trauma = max(0.0, self.trauma - self.decay * dt)
+        s = self.trauma ** self.power
+        t = self.time * 2.0 * math.pi * self.frequency
+        self.x = self.max_x * s * self.wave(t, 0.0)
+        self.y = self.max_y * s * self.wave(t, 1.0)
+        self.angle = self.max_angle * s * self.wave(t, 2.0)
+        self.zoom = 1.0 + self.max_zoom * s
+`,
+ cpp:()=>hd('//')+`// KbScreenShake.h: call Update(DeltaTime) every tick and AddTrauma() on hits.
+// Unreal: Camera->SetRelativeLocation(FVector(0.f, Shake.X, Shake.Y)); Camera->SetRelativeRotation(FRotator(0.f, 0.f, Shake.Angle));
+// (Unreal also has UCameraShakeBase; this is a small, predictable alternative.)
+#pragma once
+#include <algorithm>
+#include <cmath>
+
+struct FKbScreenShake
+{
+    float TraumaPerHit = ${f(p.amt)}, Decay = ${f(p.decay)}, Power = ${f(p.pow)}, Frequency = ${f(p.freq)};
+    float MaxX = ${f(p.mx)}, MaxY = ${f(p.my)}, MaxAngle = ${f(p.ma)}, MaxZoom = ${f(p.mz)};
+    float Trauma = 0.f, Time = 0.f, X = 0.f, Y = 0.f, Angle = 0.f, Zoom = 1.f;
+
+    void AddTrauma(float Amount = -1.f) { Trauma = std::min(1.f, Trauma + (Amount < 0.f ? TraumaPerHit : Amount)); }
+
+    static float Wave(float T, float K)
+    {
+        return 0.55f * std::sin(T + K * 1.7f) + 0.3f * std::sin(T * 2.13f + K * 3.1f + 1.f) + 0.15f * std::sin(T * 4.37f + K * 5.3f + 2.f);
+    }
+
+    void Update(float Dt)
+    {
+        Time += Dt;
+        Trauma = std::max(0.f, Trauma - Decay * Dt);
+        const float S = std::pow(Trauma, Power), T = Time * 2.f * 3.14159265f * Frequency;
+        X = MaxX * S * Wave(T, 0.f);
+        Y = MaxY * S * Wave(T, 1.f);
+        Angle = MaxAngle * S * Wave(T, 2.f);
+        Zoom = 1.f + MaxZoom * S;
+    }
+};
+`,
+ rs:()=>hd('//')+`// Bevy: add #[derive(Component)] (or Resource) to the struct, call shake.update(time.delta_secs()) each frame, then
+//   transform.translation = base + Vec3::new(shake.x, shake.y, 0.0);
+//   transform.rotation = Quat::from_rotation_z(shake.angle.to_radians());
+
+pub struct ScreenShake {
+    pub trauma_per_hit: f32,
+    pub decay: f32,
+    pub power: f32,
+    pub frequency: f32,
+    pub max_x: f32,
+    pub max_y: f32,
+    pub max_angle: f32,
+    pub max_zoom: f32,
+    pub trauma: f32,
+    pub time: f32,
+    pub x: f32,
+    pub y: f32,
+    pub angle: f32,
+    pub zoom: f32,
+}
+
+impl Default for ScreenShake {
+    fn default() -> Self {
+        Self {
+            trauma_per_hit: ${F(p.amt)},
+            decay: ${F(p.decay)},
+            power: ${F(p.pow)},
+            frequency: ${F(p.freq)},
+            max_x: ${F(p.mx)},
+            max_y: ${F(p.my)},
+            max_angle: ${F(p.ma)},
+            max_zoom: ${F(p.mz)},
+            trauma: 0.0,
+            time: 0.0,
+            x: 0.0,
+            y: 0.0,
+            angle: 0.0,
+            zoom: 1.0,
+        }
+    }
+}
+
+impl ScreenShake {
+    pub fn add_trauma(&mut self, amount: Option<f32>) {
+        self.trauma = (self.trauma + amount.unwrap_or(self.trauma_per_hit)).min(1.0);
+    }
+
+    fn wave(t: f32, k: f32) -> f32 {
+        0.55 * (t + k * 1.7).sin() + 0.3 * (t * 2.13 + k * 3.1 + 1.0).sin() + 0.15 * (t * 4.37 + k * 5.3 + 2.0).sin()
+    }
+
+    pub fn update(&mut self, dt: f32) {
+        self.time += dt;
+        self.trauma = (self.trauma - self.decay * dt).max(0.0);
+        let s = self.trauma.powf(self.power);
+        let t = self.time * std::f32::consts::TAU * self.frequency;
+        self.x = self.max_x * s * Self::wave(t, 0.0);
+        self.y = self.max_y * s * Self::wave(t, 1.0);
+        self.angle = self.max_angle * s * Self::wave(t, 2.0);
+        self.zoom = 1.0 + self.max_zoom * s;
+    }
+}
+`};
+ return core[fmt]()}
+
 /* ---------- routing, loading, drop ---------- */
 const PAL={k:'#1a1326',w:'#f3effd',y:'#ffd23f',r:'#ff5a4e',g:'#4cc46e',b:'#4d8bff',p:'#9b6bff',c:'#3fd0e0',s:'#8a8f98',d:'#4a4458',n:'#9b6a45'};
 const ICONS={sheet:`kkkkkkkkkk|kbbbkkbbbk|kbgbkkbggk|kbbbkkbbbk|kkkkkkkkkk|kkkkkkkkkk|kbbbkkbbbk|kggbkkbgbk|kbbbkkbbbk|kkkkkkkkkk`,
@@ -1806,13 +2235,14 @@ loot:`..........|.kkkkkkkk.|knnnnnnnnk|knnnnnnnnk|kkkkyykkkk|knnnyynnnk|knnnnnnn
 level:`bbbbbbbbbb|bbbbbbbbbb|bbbgggbbbb|bbkkkkbbbb|bbbbbbbggg|bbbbbbbkkk|gggbbbbbbb|kkkgggggbb|nnnnnnnnnn|nnnnnnnnnn`,
 music:`...kkkkkk.|...kyyyyk.|...ky..yk.|...ky..yk.|...ky..yk.|.kkky.kkk.|kyyyykyyyk|kyyyykyyyk|.kkkk.kkk.|..........`,
 hit:`.bbbbbb...|.b....b...|.b..rrrrr.|.b..r.b.r.|.b..r.b.r.|.bbbrbb.r.|....r...r.|....rrrrr.|..........|..........`,
+shake:`..........|.y.kkkkk.y|y.kbbbbbk.|.ykbwbbbky|..kbbbbbk.|.ykbbbgbky|y.kbbbbbk.|.y.kkkkk.y|..........|..........`,
 ease:`..........|.......yyy|......y...|.....y....|....y.....|....y.....|...y......|..y.......|yyy.......|..........`,
 vfx:`..r....r..|...r..r...|.r.yyyy.r.|..yywwyy..|..ywwwwy..|..ywwwwy..|..yywwyy..|.r.yyyy.r.|...r..r...|..r....r..`,
 steam:`kkkkkkkkkk|kbbbbbbbbk|kbbbbbyybk|kbbbbbyybk|kbbpbbbbbk|kbpppbbpbk|kppppppppk|kkkkkkkkkk|..k....k..|.kkk..kkk.`};
 const ICON={};for(const id in ICONS){const c=mk(10,10),g=cx(c);ICONS[id].split('|').forEach((r,y)=>[...r].slice(0,10).forEach((ch,x)=>{if(PAL[ch]){g.fillStyle=PAL[ch];g.fillRect(x,y,1,1)}}));ICON[id]=c.toDataURL()}
-const CATS=[['Sprites and animation','Slice, pack, light and collide your characters.','#ff5a4e',['sheet','anim','vfx','hit','pack','fx','normal','coll']],['Pixel art','Clean up, scale, recolour and letter your pixels.','#9b6bff',['fix','scale','rot','palette','ramp','font']],['Levels and maps','Terrain, tiles and backgrounds that scroll and tile cleanly.','#4cc46e',['level','auto','tiles','para','seamless']],['Game design','Balance the numbers behind levelling and loot, and tune how things move.','#ff8a3d',['xp','loot','ease']],['UI and audio','Panels, buttons, sound effects and music.','#3fd0e0',['nine','sfx','music']],['Ship it','Everything your store page needs.','#ffd23f',['steam','icon']]];
-const EX={sheet:'Godot · Unity · GameMaker · GIF',pack:'JSON atlas · Godot textures',scale:'Nearest · Scale2x · Scale3x',fix:'AI art → true 1× pixels',palette:'.gpl · .pal · .hex',fx:'Outline · flash · shadow',normal:'Godot and Unity lighting',coll:'Godot scene · Unity C#',tiles:'Tiled .tmj · CSV',auto:'Godot TileSet · RPG Maker A2',seamless:'Find seams before players do',font:'BMFont .fnt for Godot',sfx:'WAV · 7 presets',steam:'Steam · itch.io · Google Play',anim:'GIF · WebP · MP4 → PNG sheet',nine:'Godot · Unity · GameMaker · CSS',ramp:'Hue shifting · .gpl · .hex',rot:'RotSprite · 8/16/32 directions',para:'Godot Parallax2D · Unity',icon:'PNG · Windows .ico · macOS .icns',xp:'GDScript · C# · GML · CSV',loot:'Drop odds · GDScript · C# · GML',level:'Godot TileMapLayer · Tiled',music:'Chiptune · seamless WAV loops',hit:'Startup · active · recovery',vfx:'9 effects · sheet · GIF',ease:'Bézier · GDScript · C# · CSS'};
-const NEW=new Set(['vfx','ease','hit','music']),FEAT=['sheet','fix','auto','steam'],CATC={},TN=Object.fromEntries(TOOLS.map(t=>[t[0],t]));CATS.forEach(c=>c[3].forEach(t=>CATC[t]=c[2]));
+const CATS=[['Sprites and animation','Slice, pack, light and collide your characters.','#ff5a4e',['sheet','anim','vfx','hit','pack','fx','normal','coll']],['Pixel art','Clean up, scale, recolour and letter your pixels.','#9b6bff',['fix','scale','rot','palette','ramp','font']],['Levels and maps','Terrain, tiles and backgrounds that scroll and tile cleanly.','#4cc46e',['level','auto','tiles','para','seamless']],['Game design','Balance the numbers behind levelling and loot, and tune how things move.','#ff8a3d',['xp','loot','ease','shake']],['UI and audio','Panels, buttons, sound effects and music.','#3fd0e0',['nine','sfx','music']],['Ship it','Everything your store page needs.','#ffd23f',['steam','icon']]];
+const EX={sheet:'Godot · Unity · GameMaker · GIF',pack:'JSON atlas · Godot textures',scale:'Nearest · Scale2x · Scale3x',fix:'AI art → true 1× pixels',palette:'.gpl · .pal · .hex',fx:'Outline · flash · shadow',normal:'Godot and Unity lighting',coll:'Godot scene · Unity C#',tiles:'Tiled .tmj · CSV',auto:'Godot TileSet · RPG Maker A2',seamless:'Find seams before players do',font:'BMFont .fnt for Godot',sfx:'WAV · 7 presets',steam:'Steam · itch.io · Google Play',anim:'GIF · WebP · MP4 → PNG sheet',nine:'Godot · Unity · GameMaker · CSS',ramp:'Hue shifting · .gpl · .hex',rot:'RotSprite · 8/16/32 directions',para:'Godot Parallax2D · Unity',icon:'PNG · Windows .ico · macOS .icns',xp:'GDScript · C# · GML · CSV',loot:'Drop odds · GDScript · C# · GML',level:'Godot TileMapLayer · Tiled',music:'Chiptune · seamless WAV loops',hit:'Startup · active · recovery',vfx:'9 effects · sheet · GIF',ease:'Bézier · GDScript · C# · CSS',shake:'Godot Camera2D · Unity · 9 languages'};
+const NEW=new Set(['vfx','ease','shake','hit']),FEAT=['sheet','fix','auto','steam'],CATC={},TN=Object.fromEntries(TOOLS.map(t=>[t[0],t]));CATS.forEach(c=>c[3].forEach(t=>CATC[t]=c[2]));
 const ORDER=CATS.flatMap(c=>c[3]);
 const SHORT={'Sprites and animation':'Sprites','Pixel art':'Pixel art','Levels and maps':'Levels','Game design':'Design','UI and audio':'UI & audio','Ship it':'Ship it'},CATI={};CATS.forEach((c,i)=>c[3].forEach(t=>CATI[t]=i));
 $('hot').innerHTML=CATS.map((c,i)=>`<button class="cat" data-c="${i}" aria-haspopup="menu" aria-expanded="false" style="--c:${c[2]}"><span></span>${SHORT[c[0]]||c[0]} <i>${i+1}</i></button>`).join('');
@@ -1863,7 +2293,7 @@ async function renderHome(){atReady();drawScene(sceneF);drawSheetPv(sceneF);
 let sceneF=0,sceneT=0;
 
 const drawn={};
-function render(t){if(t==='home')return renderHome();if(t==='sheet')drawSheet();else if(t==='pack')pack();else if(t==='scale')doScale();else if(t==='palette')plExtract();else if(t==='normal')doNormal();else if(t==='tiles'){RP.src=RP.src||sampleMap();rip()}else if(t==='seamless'){SM.src=SM.src||sampleBrick();doSeam()}else if(t==='font')buildFont();else if(t==='sfx'){sfUI();sfDraw()}else if(t==='auto'){if(!AT.src){AT.src=sampleAuto();atIsland()}atAll()}else if(t==='steam')stInit();else if(t==='fix'){if(!FXX.src){FXX.src=sampleFake();fxApply(fxDetect())}else fxRun()}else if(t==='fx')efRun();else if(t==='coll'){CO.src=CO.src||sampleRock();coRun()}else if(t==='anim'){if(!AN.raw)anSample();anBuild()}else if(t==='ramp')rmRender();else if(t==='ease'){EZ.t0=performance.now();ezRender()}else if(t==='vfx'){if(!VX.p)vxLoad('explosion');else vxBuild()}else if(t==='rot'){RO.src=RO.src||sampleShip();roRun()}else if(t==='para'){if(!PA.layers.length&&!PA.init){PA.init=1;PA.layers=sampleLayers();paList()}paAll()}else if(t==='icon'){IC.src=IC.src||sampleIcon();icRun()}else if(t==='xp')xpRender();else if(t==='hit'){if(!S.info)drawSheet();if(!HB.init){HB.init=true;hbSample()}hbDraw()}else if(t==='music'){if(!MU.rolled){MU.rolled=1;muRoll('adventure')}else muDraw()}else if(t==='level'){atReady();if(!LV.g){lvResize(false);lvGen('islands');LV.hist=[]}else lvDraw()}else if(t==='loot'){if(!$('ltList').children.length)ltList();ltRender()}else if(t==='nine'){if(!NS.src){NS.src=samplePanel();nsGuess()}else nsRun()}}
+function render(t){if(t==='home')return renderHome();if(t==='sheet')drawSheet();else if(t==='pack')pack();else if(t==='scale')doScale();else if(t==='palette')plExtract();else if(t==='normal')doNormal();else if(t==='tiles'){RP.src=RP.src||sampleMap();rip()}else if(t==='seamless'){SM.src=SM.src||sampleBrick();doSeam()}else if(t==='font')buildFont();else if(t==='sfx'){sfUI();sfDraw()}else if(t==='auto'){if(!AT.src){AT.src=sampleAuto();atIsland()}atAll()}else if(t==='steam')stInit();else if(t==='fix'){if(!FXX.src){FXX.src=sampleFake();fxApply(fxDetect())}else fxRun()}else if(t==='fx')efRun();else if(t==='coll'){CO.src=CO.src||sampleRock();coRun()}else if(t==='anim'){if(!AN.raw)anSample();anBuild()}else if(t==='ramp')rmRender();else if(t==='shake')skRender();else if(t==='ease'){EZ.t0=performance.now();ezRender()}else if(t==='vfx'){if(!VX.p)vxLoad('explosion');else vxBuild()}else if(t==='rot'){RO.src=RO.src||sampleShip();roRun()}else if(t==='para'){if(!PA.layers.length&&!PA.init){PA.init=1;PA.layers=sampleLayers();paList()}paAll()}else if(t==='icon'){IC.src=IC.src||sampleIcon();icRun()}else if(t==='xp')xpRender();else if(t==='hit'){if(!S.info)drawSheet();if(!HB.init){HB.init=true;hbSample()}hbDraw()}else if(t==='music'){if(!MU.rolled){MU.rolled=1;muRoll('adventure')}else muDraw()}else if(t==='level'){atReady();if(!LV.g){lvResize(false);lvGen('islands');LV.hist=[]}else lvDraw()}else if(t==='loot'){if(!$('ltList').children.length)ltList();ltRender()}else if(t==='nine'){if(!NS.src){NS.src=samplePanel();nsGuess()}else nsRun()}}
 function go(t,push){if(t!=='home'&&!TOOLS.some(x=>x[0]===t))t='home';cur=t;const home=t==='home';document.body.dataset.v=home?'home':'tool';if(home)renderRecent();else try{localStorage.setItem('kbRecent',JSON.stringify([t,...recents().filter(x=>x!==t)].slice(0,4)))}catch(e){}$('home').hidden=!home;$('tv').hidden=home;
  document.querySelectorAll('.tool').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));document.querySelectorAll('#hot .cat').forEach(b=>b.classList.toggle('on',!home&&+b.dataset.c===CATI[t]));
  if(push&&location.hash!=='#'+t){try{location.hash=t}catch(e){}}if(push&&!home)window.scrollTo(0,0);if(!drawn[t]){drawn[t]=1;render(t)}else if(t==='hit')hbDraw()}
@@ -1885,7 +2315,7 @@ window.addEventListener('dragover',e=>e.preventDefault());
 window.addEventListener('drop',e=>{e.preventDefault();depth=0;document.body.classList.remove('dragging');route([...(e.dataTransfer&&e.dataTransfer.files||[])])});
 let rsT;new ResizeObserver(()=>{clearTimeout(rsT);rsT=setTimeout(()=>{for(const k in drawn)delete drawn[k];drawn[cur]=1;render(cur)},150)}).observe(document.querySelector('main'));
 
-function loop(ts){requestAnimationFrame(loop);if(cur==='home'&&!calm&&AT.tiles&&ts-sceneT>120){sceneT=ts;sceneF++;drawScene(sceneF);drawSheetPv(sceneF)}if(cur==='sheet')tickAnim(ts);if(cur==='anim')anTick(ts);if(cur==='vfx')vxTick(ts);if(cur==='ease')ezTick(ts);if(cur==='hit')hbTick(ts);if(MU.playing){if(cur!=='music')muStop();else if(ts-(MU.lt||0)>60){MU.lt=ts;muDraw()}}if(cur==='para'&&PA.layers.length)paTick(ts);if(cur==='normal'&&!NM.light&&!calm&&NM.N&&NM.src.width*NM.src.height<200000){NM.auto+=.03;light()}}
+function loop(ts){requestAnimationFrame(loop);if(cur==='home'&&!calm&&AT.tiles&&ts-sceneT>120){sceneT=ts;sceneF++;drawScene(sceneF);drawSheetPv(sceneF)}if(cur==='sheet')tickAnim(ts);if(cur==='anim')anTick(ts);if(cur==='vfx')vxTick(ts);if(cur==='ease')ezTick(ts);if(cur==='shake')skTick(ts);else SK.last=0;if(cur==='hit')hbTick(ts);if(MU.playing){if(cur!=='music')muStop();else if(ts-(MU.lt||0)>60){MU.lt=ts;muDraw()}}if(cur==='para'&&PA.layers.length)paTick(ts);if(cur==='normal'&&!NM.light&&!calm&&NM.N&&NM.src.width*NM.src.height<200000){NM.auto+=.03;light()}}
 go(location.hash.slice(1)||'home');applyEngine();requestAnimationFrame(loop);
 }
 </script>
