@@ -81,9 +81,9 @@ Upload these files to any static host, all in the same folder:
 - `og.png`: the picture shown when someone shares a link
 - `apple-touch-icon.png`: the icon for "Add to Home Screen"
 
-GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root. The site will be at `https://wonderwhyyoudo.github.io/gamedevkit/`. Pages on a private repository needs a paid GitHub plan; on a free plan, make the repository public or use another static host such as Netlify, Cloudflare Pages or itch.io.
+Cloudflare Pages (the live site): Workers & Pages → Create → Pages → Connect to Git, pick this repository, set the project name to `gamekit`, framework preset None, no build command, build output directory `/`. The site is at `https://gamekit.pages.dev/` and redeploys on every push to the production branch. Leave Cloudflare Web Analytics and Rocket Loader off: they add scripts to the page.
 
-If you host anywhere other than that GitHub Pages address, change the two `og.png` addresses near the top of `index.html` (`og:image` and `twitter:image`) to your own. Link previews need the full address.
+Any other static host works too (GitHub Pages, Netlify, itch.io). If the site moves to another address, change the two `og.png` addresses near the top of `index.html` (`og:image` and `twitter:image`) to match. Link previews need the full address.
 
 When you publish a new version, change `kitbash-v1` in `sw.js` to a new name so old offline copies are cleared.
 
