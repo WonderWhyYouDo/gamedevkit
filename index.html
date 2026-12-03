@@ -1242,6 +1242,40 @@ body { --hi:rgba(255,255,255,.05) }
 .sidebar .local [data-icon] { color:var(--ok) }
 :is(.btn,.action,.text-button,.segmented button,.card,.pin-tool,#quick-actions-list button,.category-bar .nav-item,.support-link,.follow-x):active:not(:disabled) { transform:translateY(1px) }
 :is(.btn,.action,.text-button,#quick-actions-list button) { box-shadow:inset 0 1px 0 var(--hi) }
+
+/* Polish, step 2: split-pane tool workspace */
+.preview-col { display:flex; flex-direction:column; gap:14px; min-width:0 }
+.ctl-group { min-width:0 }
+.ctl-group + .ctl-group { padding-top:11px; border-top:1px solid var(--line) }
+.ctl-group > summary { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:32px; list-style:none; cursor:pointer; border-radius:6px }
+.ctl-group > summary::-webkit-details-marker { display:none }
+.ctl-group > summary::after { content:""; flex:none; width:7px; height:7px; margin-right:6px; border-right:2px solid var(--mute); border-bottom:2px solid var(--mute); transform:translateY(-2px) rotate(45deg); transition:transform .12s }
+.ctl-group:not([open]) > summary::after { transform:rotate(-45deg) }
+.ctl-group > summary:hover::after { border-color:var(--ink) }
+.ctl-group > summary:focus-visible { outline:2px solid var(--gold); outline-offset:2px }
+.ctl .ctl-group > summary h3 { margin:0; padding:0; border:0 }
+.ctl-body { display:grid; gap:11px; min-width:0; padding-top:10px }
+.export-dock { box-shadow:inset 0 2px 0 var(--c) }
+.theme-simple .export-dock { gap:9px; padding-block:14px }
+.export-dock > h3:first-child { display:flex; align-items:center; gap:8px }
+.export-dock > h3:first-child::before { content:""; width:8px; height:8px; border-radius:2px; background:var(--c) }
+@media(min-width:941px) {
+  .work { grid-template-columns:clamp(290px,30%,340px) minmax(0,1fr) }
+  body.mode-launcher .tool > header { gap:12px; padding:2px 0 12px; margin-bottom:14px; align-items:center }
+  body.mode-launcher .tool > header img.hi { width:44px; height:44px; padding:7px }
+  body.mode-launcher .tool h2,.theme-retro.mode-launcher .tool h2 { font:400 27px/1 "Jersey 15",var(--ui,system-ui),sans-serif }
+  body.mode-launcher .tool > header p { margin-top:4px; font-size:.875rem }
+  body.mode-launcher .work { --pane-h:calc(100dvh - var(--tool-scroll) - 22px) }
+  body.mode-launcher .work > .ctl { max-height:var(--pane-h); overflow-y:auto; scrollbar-width:thin; scrollbar-gutter:stable }
+  body.mode-launcher .work > :is(.preview-col,.viewport) { max-height:var(--pane-h) }
+  body.mode-launcher .work > .viewport { overflow:auto }
+  body.mode-launcher .preview-col > .viewport { flex:1 1 auto; min-height:calc(var(--pane-h) * .42); overflow:auto; scrollbar-width:thin }
+  body.mode-launcher .preview-col > .export-dock { flex:0 0 auto; max-height:calc(var(--pane-h) * .55); overflow-y:auto; scrollbar-width:thin }
+  body.mode-launcher .export-dock > :is(.btn.pri,.btns:has(.btn.pri)) { position:sticky; bottom:-14px; z-index:1; margin-bottom:-14px; padding-block:6px 14px; background:var(--panel) }
+  body.mode-launcher .export-dock > .btn.pri { box-shadow:0 -8px 0 var(--panel),0 14px 0 var(--panel) }
+  body.mode-launcher .work .viewport > h3 { position:sticky; top:0; z-index:2; background:var(--panel) }
+}
+@media(max-width:940px) { .preview-col { display:contents } .work > .ctl { order:0 } .export-dock { order:1 } }
 @media(max-width:850px) { .category-bar { display:none } }
 @media(max-width:560px) {
   .directory-intro h1,.theme-retro .directory-intro h1 { font-size:27px }
@@ -7178,7 +7212,7 @@ function vxBuild(){
 function vxShow(){const W=VX.p.size,v=$('vxPrev'),z=fit(W,Math.min(stageW('vxPrev'),360),10);if(v.width!==W*z){v.width=v.height=W*z}const g=cx(v);g.clearRect(0,0,v.width,v.height);const f=VX.frames[VX.i];if(f)g.drawImage(f,0,0,v.width,v.height);$('vxPv').textContent=`Frame ${VX.i+1} of ${VX.frames.length} · ${VX.p.fps} fps`}
 function vxTick(ts){if(!VX.frames.length||ts-VX.t<1000/VX.p.fps)return;VX.t=ts;VX.i=(VX.i+1)%VX.frames.length;vxShow()}
 $('vxPre').addEventListener('click',e=>{const b=e.target.closest('[data-vx]');if(b)vxLoad(b.dataset.vx)});
-$('t-vfx').querySelector('.ctl').addEventListener('input',e=>{const t=e.target;if(!t.id||!VX.p)return;if(t.id==='vxPal'&&t.value!=='custom')$('vxCols').value=VXP[t.value];if(t.id==='vxCols')$('vxPal').value=Object.keys(VXP).find(k=>VXP[k]===t.value.trim())||'custom';vxRead();vxBuild()});
+onControls($('t-vfx'),'input',e=>{const t=e.target;if(!t.id||!VX.p)return;if(t.id==='vxPal'&&t.value!=='custom')$('vxCols').value=VXP[t.value];if(t.id==='vxCols')$('vxPal').value=Object.keys(VXP).find(k=>VXP[k]===t.value.trim())||'custom';vxRead();vxBuild()});
 $('vxSeed').onclick=()=>{VX.seed=(Math.random()*1e6)|0;vxBuild()};$('vxFit').onclick=vxFit;
 $('vxMut').onclick=()=>{const p=VX.p;VXS.forEach(([k,,a,b,s])=>{if(k==='emY'||Math.random()<.45)return;const v=p[k]+(Math.random()*2-1)*(b-a)*.12;p[k]=Math.max(a,Math.min(b,Math.round(v/s)*s))});VX.name=VX.name.replace(/( mutant)?$/,' mutant');vxUI();vxBuild()};
 const vxBase=()=>'vfx_'+base(VX.name);
@@ -8814,6 +8848,56 @@ function card(id,featured=false){
     <button type="button" class="pin-tool" data-pin="${id}" aria-label="Pin ${TN[id][1]}" title="Pin or unpin tool" aria-pressed="${pinnedTools.has(id)}">${glyph('bookmark')}</button>
   </div>`;
 }
+
+/* Tool workspace: settings groups fold like an inspector, and the export group sits under the preview.
+   Listeners that used to sit on .ctl go through onControls so they also hear the export group. */
+/* Fit both panes to the window so settings and preview scroll on their own and the preview never leaves view */
+function sizePanes(){
+  const work=document.querySelector('#tv .tool.is-active>.work');
+  if(!work)return;
+  const top=work.getBoundingClientRect().top+window.scrollY;
+  work.style.setProperty('--pane-h',Math.max(460,innerHeight-top-16)+'px');
+}
+addEventListener('resize',()=>requestAnimationFrame(sizePanes));
+function onControls(sec,type,fn){
+  sec.querySelector('.work').addEventListener(type,e=>{if(e.target.closest('.ctl'))fn(e);});
+}
+const FOLDED_GROUPS=new Set(['sheet:Every engine','ease:Built-in equivalents']);
+const EXPORT_GROUP=/^(Export|Level bundle|Launch bundle)/;
+function arrangeWorkspace(sec){
+  const work=sec.querySelector(':scope>.work'),ctl=work?.querySelector(':scope>.ctl'),viewport=work?.querySelector(':scope>.viewport');
+  if(!ctl||!viewport||sec.querySelector('[data-start-3d]'))return;
+  const id=sec.id.slice(2),groups=[];
+  for(const node of [...ctl.childNodes]){
+    if(node.nodeName==='H3')groups.push({title:node,nodes:[]});
+    else if(groups.length)groups.at(-1).nodes.push(node);
+  }
+  const column=document.createElement('div');
+  column.className='preview-col';
+  viewport.before(column);
+  column.append(viewport);
+  let docked=false;
+  for(const {title,nodes} of groups){
+    const name=title.textContent.trim();
+    if(!docked&&EXPORT_GROUP.test(name)){
+      const dock=document.createElement('section');
+      dock.className='ctl export-dock';
+      dock.setAttribute('aria-label',name);
+      dock.append(title,...nodes);
+      column.append(dock);
+      docked=true;
+      continue;
+    }
+    const group=document.createElement('details'),summary=document.createElement('summary'),body=document.createElement('div');
+    group.className='ctl-group';
+    group.open=!FOLDED_GROUPS.has(id+':'+name);
+    body.className='ctl-body';
+    title.before(group);
+    summary.append(title);
+    body.append(...nodes);
+    group.append(summary,body);
+  }
+}
 function engineBadges(names,compact=false){
   if(!names.length)return '';
   const badges=names.slice(0,compact?3:names.length).map(name=>`<span data-engine="${name}">${name}</span>`);
@@ -8864,6 +8948,7 @@ document.querySelectorAll('.tool').forEach(sec=>{
   sec.querySelector('.ctl > h3').tabIndex=-1;
   stage.before(viewport);
   viewport.append(previewTitle,stage);
+  arrangeWorkspace(sec);
 });
 $('toolCount').textContent=TOOLS.length;
 $('feat').innerHTML=Object.keys(FEATURED).map(id=>card(id,true)).join('');
@@ -9676,18 +9761,17 @@ for(const id of ['lvC','atPaint']){
     $(id).addEventListener(event,autosaveLevelProject);
   }
 }
-$('t-auto').querySelector('.ctl').addEventListener('input',autosaveLevelProject);
-$('t-auto').querySelector('.ctl').addEventListener('click',e=>{
+onControls($('t-auto'),'input',autosaveLevelProject);
+onControls($('t-auto'),'click',e=>{
   if(e.target.closest('#atClear,#atRand'))autosaveLevelProject();
 });
-const levelControls=$('t-level').querySelector('.ctl');
-levelControls.addEventListener('input',e=>{
+onControls($('t-level'),'input',e=>{
   if(e.target.id!=='lvW'&&e.target.id!=='lvH')autosaveLevelProject();
 });
-levelControls.addEventListener('change',e=>{
+onControls($('t-level'),'change',e=>{
   if(e.target.id==='lvW'||e.target.id==='lvH')autosaveLevelProject();
 });
-levelControls.addEventListener('click',e=>{
+onControls($('t-level'),'click',e=>{
   if(e.target.closest('#lvClear,#lvUndo,[data-lt]'))autosaveLevelProject();
 });
 $('t-level').addEventListener('click',e=>{
@@ -10341,6 +10425,7 @@ function go(t,push,{navigate=push,inPlace=false}={}){
       $('tv').firstElementChild.after($('workflowTrail'),$('editorJumps'));
     }
     $('workspaceToolTitle').textContent=catalogue.get(t).title;
+    requestAnimationFrame(sizePanes);
     updateNav();
     updateWorkspacePin();
     if(navigate){
@@ -10812,7 +10897,7 @@ function drawDice(){
     `<tr data-success="${row.success}"><td>${row.result}</td><td>${row.ways}</td><td>${percentage(row.ways,total)}</td></tr>`).join('');
   dicePlot(rows);
 }
-$('t-dice').querySelector('.ctl').addEventListener('input',drawDice);
+onControls($('t-dice'),'input',drawDice);
 $('dcExport').onclick=()=>{
   const {rows,total}=diceProbability();
   const csv=['total,ways,possible_rolls,meets_condition',...rows.map(row=>`${row.result},${row.ways},${total},${row.success}`)].join('\n')+'\n';
@@ -11069,7 +11154,7 @@ function ptDraw(){const c=ptConfig();PT.cfg=c;const sims={};['true','prd','bag',
 function ptFeel(){const f=PT.feel.slice(-40);let best=0,run=0;PT.feel.forEach(h=>{run=h?0:run+1;best=Math.max(best,run)});
  $('ptFeel').innerHTML=`<div class="pt-strip">${f.map(h=>`<span class="${h?'hit':''}" title="${h?'Hit':'Miss'}"></span>`).join('')}</div><p class="cap">${PT.feel.length?`${PT.feel.length} rolls, ${PT.feel.filter(Boolean).length} hits. Longest dry spell: ${best} misses.`:'Roll to feel the system. Filled squares are hits.'}</p>`}
 function ptRoll(n){if(!PT.gen||PT.sys!==$('ptSys').value){PT.sys=$('ptSys').value;PT.gen=ptMake(PT.sys,PT.cfg||ptConfig(),Math.random)}for(let i=0;i<n;i++)PT.feel.push(PT.gen());if(PT.feel.length>400)PT.feel=PT.feel.slice(-400);ptFeel()}
-$('t-pity').querySelector('.ctl').addEventListener('input',e=>{if(e.target.id==='ptLang')return;PT.gen=null;if(e.target.id==='ptSys')PT.feel=[];ptDraw()});
+onControls($('t-pity'),'input',e=>{if(e.target.id==='ptLang')return;PT.gen=null;if(e.target.id==='ptSys')PT.feel=[];ptDraw()});
 $('ptRoll').onclick=()=>ptRoll(1);$('ptRoll10').onclick=()=>ptRoll(10);$('ptClear').onclick=()=>{PT.feel=[];PT.gen=null;ptFeel()};
 function ptCode(sys,lang){const c=PT.cfg||ptConfig(),pc=(c.p*100).toFixed(0),f=v=>(+v.toFixed(6)).toString(),fl=v=>{const s=f(v);return s.includes('.')?s:s+'.0'},
  head=`${PTNAME[sys]} from Gamekit, tuned for a ${pc}% chance per roll.`;
@@ -11269,7 +11354,7 @@ $('acGlyph').innerHTML=Object.keys(ACG).map(k=>`<option value="${k}">${ACNAME[k]
 $('acList').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)acSel(+b.dataset.i)});
 $('acList').addEventListener('keydown',e=>{const k={ArrowDown:1,ArrowUp:-1}[e.key];if(!k)return;e.preventDefault();acSel(AC.sel+k);$('acList').querySelector(`[data-i="${AC.sel}"]`)?.focus()});
 $('acGrid').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)acSel(+b.dataset.i)});
-$('t-ach').querySelector('.ctl').addEventListener('input',e=>{const a=AC.list[AC.sel],id=e.target.id;if(!a||!id||['acFont','acImg'].includes(id))return;
+onControls($('t-ach'),'input',e=>{const a=AC.list[AC.sel],id=e.target.id;if(!a||!id||['acFont','acImg'].includes(id))return;
  if(id==='acApi'){a.api=acApi($('acApi').value)||a.api;a.apiAuto=false}
  Object.assign(a,{name:$('acName').value.trim()||'Achievement',desc:$('acDesc').value,hidden:$('acHidden').checked,stat:$('acStat').value.trim().replace(/[^\w]/g,'_'),target:Math.max(1,Math.round(num('acTarget',1))),at:Math.round(num('acAt',10)),glyph:$('acGlyph').value,frame:$('acFrame').value,col:$('acCol').value,ink:$('acInk').value});
  if(a.apiAuto&&id==='acName'){a.api=acApi(a.name);$('acApi').value=a.api}
@@ -11451,7 +11536,7 @@ function drawViewport(){
     :plan.mode==='fill'?`Crop · ${pixels(crop)}`:`Letterbox · ${pixels(bars)}`;
   viewportDiagram(plan);
 }
-$('t-viewport').querySelector('.ctl').addEventListener('input',drawViewport);
+onControls($('t-viewport'),'input',drawViewport);
 $('vpExport').onclick=()=>save('pixel-viewport.json',JSON.stringify(viewportPlan(),null,2));
 
 const sparkDemo={
@@ -11688,7 +11773,7 @@ function xsBake(){
   return {sheet,cols,rows,...opt};
 }
 $('xsFile').addEventListener('change',e=>{const file=e.target.files[0];e.target.value='';if(file)xsLoadFile(file)});
-$('t-stack').querySelector('.ctl').addEventListener('input',e=>{
+onControls($('t-stack'),'input',e=>{
   if(e.target.id==='xsAngle')xs.angle=Number(e.target.value);
   if(e.target.id==='xsSlices'&&xs.sheet){
     try {xs.layers=xsSplit(xs.sheet)}catch(error){toast(error.message);return}
