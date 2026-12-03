@@ -1,4 +1,4 @@
-# Kitbash
+# Gamekit
 
 40 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and the page makes no requests to any other site: fonts are bundled, and there are no analytics or trackers.
 
@@ -81,12 +81,12 @@ Upload these files to any static host, all in the same folder:
 - `og.png`: the picture shown when someone shares a link
 - `apple-touch-icon.png`: the icon for "Add to Home Screen"
 
-Cloudflare Pages (the live site): Workers & Pages → Create → Pages → Connect to Git, pick this repository, set the project name to `gamekit-tools`, framework preset None, no build command, build output directory `/`. The site is at `https://gamekit-tools.pages.dev/` and redeploys on every push to the production branch. Leave Cloudflare Web Analytics and Rocket Loader off: they add scripts to the page.
+Cloudflare Pages (the live site): Workers & Pages → Create → Pages → Connect to Git, pick this repository, set the project name to `gamedevkit`, framework preset None, no build command, build output directory `/`. The site is at `https://gamedevkit.pages.dev/` and redeploys on every push to the production branch. Leave Cloudflare Web Analytics and Rocket Loader off: they add scripts to the page.
 
 Any other static host works too (GitHub Pages, Netlify, itch.io). If the site moves to another address, change the two `og.png` addresses near the top of `index.html` (`og:image` and `twitter:image`) to match. Link previews need the full address.
 
-When you publish a new version, change `kitbash-v1` in `sw.js` to a new name so old offline copies are cleared.
+When you publish a new version, change the `CACHE` name in `sw.js` (for example `gamekit-v23` to `gamekit-v24`) so old offline copies are cleared.
 
 ## Licence
 
-The code is under the MIT licence; see `LICENSE`. Everything Kitbash exports for you (images, sounds, maps and code) is yours to use in any project, commercial or not, with no credit needed. The bundled fonts are under the SIL Open Font License 1.1.
+The code is under the MIT licence; see `LICENSE`. Everything Gamekit exports for you (images, sounds, maps and code) is yours to use in any project, commercial or not, with no credit needed. The bundled fonts are under the SIL Open Font License 1.1.
