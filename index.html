@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gamekit game dev tools</title>
-<meta name="description" content="66 free game dev tools in your browser, from sprite sheets and pixel VFX to voxel models, PBR textures, skyboxes, terrain, and more. Exports for Godot, Unity, GameMaker, Phaser, LÖVE, Bevy and more. Nothing uploads.">
+<meta name="description" content="71 free game dev tools in your browser, from sprite sheets and pixel VFX to voxel models, PBR textures, skyboxes, terrain, and more. Exports for Godot, Unity, GameMaker, Phaser, LÖVE, Bevy and more. Nothing uploads.">
 <meta property="og:title" content="Gamekit: free game dev tools in your browser">
-<meta property="og:description" content="66 free game dev tools for pixel art, level design, audio, 3D terrain, voxel models, textures, and more. Exports for Godot, Unity, GameMaker and 10 more engines. Nothing uploads.">
+<meta property="og:description" content="71 free game dev tools for pixel art, level design, audio, 3D terrain, voxel models, textures, and more. Exports for Godot, Unity, GameMaker and 10 more engines. Nothing uploads.">
 <meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <!-- Social preview image: link previews need an absolute URL. Change this if you host somewhere other than GitHub Pages. -->
 <meta property="og:image" content="https://gamedevkit.pages.dev/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Gamekit: free game dev tools in your browser"><meta name="twitter:image" content="https://gamedevkit.pages.dev/og.png">
@@ -1155,6 +1155,21 @@ body.mode-classic .three-start { display:inline-flex }
 #toolPin { white-space:nowrap }
 body[data-v=home] .tool-utilities { display:none }
 #gk-mobile-categories { display:none }
+/* Wave 3 reports share the editor's color and type settings. */
+.g33-report { margin-top:12px; padding:12px; border:1px solid var(--line); border-radius:9px; background:var(--bg2); overflow-x:auto; text-align:left }
+.g33-report table { width:100%; border-collapse:collapse; font-size:.82rem; color:var(--ink) }
+.g33-report caption { text-align:left; color:var(--mute); font-weight:600; margin-bottom:7px }
+.g33-report :is(th,td) { text-align:left; padding:7px 9px; border-bottom:1px solid var(--line) }
+.g33-report thead th { color:var(--mute); white-space:nowrap }
+.g33-report p { margin:6px 0; color:var(--mute) }
+.g33-navmap { display:block; max-width:100%; height:auto; margin:10px auto; border-radius:6px; image-rendering:pixelated; cursor:crosshair }
+.g33-legend { display:flex; flex-wrap:wrap; gap:5px 12px; font-size:.76rem; color:var(--mute) }
+.g33-legend span { display:flex; align-items:center; gap:5px }
+.g33-walk-pad { display:flex; flex-wrap:wrap; justify-content:center; gap:5px; margin:10px 0; touch-action:none }
+.g33-walk-pad .btn { min-height:36px; padding:5px 10px; touch-action:none }
+.g33-legend i { display:block; width:10px; height:10px; border-radius:2px; background:var(--swatch) }
+[data-tool="greybox-level-blocker"] .ctl .row { flex-wrap:wrap }
+[data-tool="greybox-level-blocker"] .ctl .row .f { min-width:66px }
 .turntable-sheet { display:block; max-width:100%; max-height:260px; object-fit:contain; image-rendering:pixelated; background:repeating-conic-gradient(var(--chk1) 0% 25%, var(--chk2) 0% 50%) 0 0 / 16px 16px }
 @media(max-width:1180px) {
   #directory-home #searchResults { grid-template-columns:repeat(2,minmax(0,1fr)) }
@@ -5873,6 +5888,1955 @@ window.GamekitWave2={
 };
 })();
 }
+function initWaveThree(){
+if(window.GamekitWave3)return;
+const G=window.GamekitViewer;
+const {T,Viewer,setup,heading,row,buttons,btn,select,slider,numeric,check,statusBar}=G;
+const staticModelInput='<label class="btn g3-upload">Open local model<input class="sr-only" type="file" id="$id-model" multiple accept=".glb,.gltf,.obj,.bin,.mtl,image/*"></label>';
+const editors=new Map();
+let active,frame=0,clock=0;
+const vec=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
+const rounded=(value,places=2)=>Number(value.toFixed(places));
+const hint=text=>'<p class="hint">'+text+'</p>';
+const acceptModel=file=>/\.(glb|gltf|obj)$/i.test(file.name);
+const cyan=0x6ddcca, amber=0xffbb70;
+
+function useJob(algorithm){
+  let worker,finish;
+  function cancel(){
+    worker?.terminate();
+    finish?.(new DOMException('Job cancelled','AbortError'));
+    worker=null;finish=null;
+  }
+  return {
+    cancel,
+    run(data){
+      cancel();
+      return new Promise((resolve,reject)=>{
+        const code='self.onmessage=e=>{try{postMessage({value:('+algorithm.toString()+')(e.data)})}catch(error){postMessage({error:error.message})}}';
+        const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+        let next;
+        try{next=new Worker(url);}finally{URL.revokeObjectURL(url);}
+        worker=next;
+        finish=reject;
+        const end=(error,value)=>{
+          if(worker!==next)return;
+          next.terminate();worker=null;finish=null;
+          if(error)reject(new Error(error));else resolve(value);
+        };
+        next.onmessage=({data})=>end(data.error,data.value);
+        next.onerror=()=>end('The background job could not finish.');
+        next.postMessage(data);
+      });
+    }
+  };
+}
+
+function geometryOf(data){
+  const geo=new T.BoxGeometry();
+  const Attribute=geo.getAttribute('position').constructor;
+  geo.clearGroups();
+  for(const name of Object.keys(geo.attributes))geo.deleteAttribute(name);
+  geo.setIndex(data.indices?Array.from(data.indices):null);
+  geo.setAttribute('position',new Attribute(data.position,3));
+  if(data.uv?.length)geo.setAttribute('uv',new Attribute(data.uv,2));
+  if(data.color?.length)geo.setAttribute('color',new Attribute(data.color,3));
+  if(data.normal?.length)geo.setAttribute('normal',new Attribute(data.normal,3));
+  else geo.computeVertexNormals();
+  return geo;
+}
+
+function readParts(object){
+  const parts=[];
+  object.updateWorldMatrix(true,true);
+  object.traverse(mesh=>{
+    if(!mesh.isMesh||!mesh.geometry.attributes.position)return;
+    if(mesh.isSkinnedMesh||mesh.isInstancedMesh||mesh.morphTargetInfluences?.length){
+      throw new Error('Export a static mesh before opening it in this editor.');
+    }
+    const geo=mesh.geometry, attr=geo.attributes, source=geo.index;
+    const size=source?.count??attr.position.count;
+    const groups=Array.isArray(mesh.material)?geo.groups:[{start:0,count:size,materialIndex:0}];
+    const normalMatrix=mesh.matrixWorld.clone().invert().transpose(), flip=mesh.matrixWorld.determinant()<0;
+    const p=vec(),n=vec();
+    for(const {start,count,materialIndex} of groups){
+      const position=[],normal=[],uv=[],color=[],indices=[],welded=new Map(),lookup=new Map();
+      function vertex(i){
+        if(lookup.has(i))return lookup.get(i);
+        p.fromBufferAttribute(attr.position,i).applyMatrix4(mesh.matrixWorld);
+        if(attr.normal)n.fromBufferAttribute(attr.normal,i).transformDirection(normalMatrix);
+        const point=p.toArray(),direction=attr.normal?n.toArray():[];
+        const tex=attr.uv?[attr.uv.getX(i),attr.uv.getY(i)]:[];
+        const tint=attr.color?[attr.color.getX(i),attr.color.getY(i),attr.color.getZ(i)]:[];
+        const key=[...point,...direction,...tex,...tint].map(value=>Math.round(value*1e6)).join(',');
+        if(!welded.has(key)){
+          welded.set(key,position.length/3);
+          position.push(...point);normal.push(...direction);uv.push(...tex);color.push(...tint);
+        }
+        const index=welded.get(key);
+        lookup.set(i,index);
+        return index;
+      }
+      for(let offset=start;offset+2<Math.min(size,start+count);offset+=3){
+        const a=vertex(source?source.getX(offset):offset);
+        const b=vertex(source?source.getX(offset+1):offset+1);
+        const c=vertex(source?source.getX(offset+2):offset+2);
+        if(a!==b&&b!==c&&a!==c)indices.push(a,flip?c:b,flip?b:c);
+      }
+      if(indices.length)parts.push({
+        data:{position:Float32Array.from(position),normal:Float32Array.from(normal),
+          uv:Float32Array.from(uv),color:Float32Array.from(color),indices:Uint32Array.from(indices)},
+        material:[].concat(mesh.material)[materialIndex],name:mesh.name
+      });
+    }
+  });
+  if(!parts.length)throw new Error('This model has no triangle surfaces.');
+  return parts;
+}
+
+function freeGeometry(object){
+  object.traverse(item=>item.geometry?.dispose());
+}
+function meshFromPart(part){
+  const mesh=new T.Mesh(geometryOf(part.data),part.material);
+  mesh.name=part.name||'Mesh';
+  return mesh;
+}
+function countTriangles(parts){
+  return parts.reduce((sum,{data})=>sum+data.indices.length/3,0);
+}
+function cylinderBetween(mesh,a,b,thickness){
+  const axis=b.clone().sub(a);
+  mesh.position.copy(a).lerp(b,.5);
+  mesh.scale.set(thickness,Math.max(axis.length(),.0001),thickness);
+  mesh.quaternion.setFromUnitVectors(vec(0,1,0),axis.normalize());
+}
+function cameraRay(viewer,event){
+  const rect=viewer.canvas.getBoundingClientRect();
+  const point=vec((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2,.5);
+  point.unproject(viewer.camera);
+  return {origin:viewer.camera.position.clone(),direction:point.sub(viewer.camera.position).normalize()};
+}
+function aimPlane(viewer,event,height=0){
+  const {origin,direction}=cameraRay(viewer,event);
+  const distance=(height-origin.y)/direction.y;
+  return Number.isFinite(distance)&&distance>0?origin.addScaledVector(direction,distance):null;
+}
+function normalHint(viewer,name){
+  if(viewer.renderer)return;
+  viewer.ui.stage.querySelector('.g3-fallback').firstChild.textContent=
+    name+' needs WebGL 2 for its 3D preview. File imports and supported exports still work. ';
+}
+
+async function makeGLB(nodes,api){
+  const views=[],accessors=[],meshes=[],objects=[],materials=[],images=[],textures=[],chunks=[];
+  const materialIDs=new Map(),textureIDs=new Map();
+  let byteLength=0;
+  function view(bytes,target){
+    const index=views.length;
+    views.push({buffer:0,byteOffset:byteLength,byteLength:bytes.byteLength,...(target?{target}:{})});
+    chunks.push(bytes);
+    byteLength+=bytes.byteLength;
+    const padding=(4-byteLength%4)%4;
+    if(padding){chunks.push(new Uint8Array(padding));byteLength+=padding;}
+    return index;
+  }
+  function attribute(data,size,position=false){
+    const indices=size===1;
+    const entry={bufferView:view(new Uint8Array(data.buffer,data.byteOffset,data.byteLength),indices?34963:34962),
+      componentType:indices?5125:5126,count:data.length/size,type:['','SCALAR','VEC2','VEC3'][size]};
+    if(position){
+      entry.min=[Infinity,Infinity,Infinity];entry.max=[-Infinity,-Infinity,-Infinity];
+      for(let i=0;i<data.length;i++){
+        const axis=i%3;
+        entry.min[axis]=Math.min(entry.min[axis],data[i]);
+        entry.max[axis]=Math.max(entry.max[axis],data[i]);
+      }
+    }
+    return accessors.push(entry)-1;
+  }
+  async function textureID(map){
+    if(!textureIDs.has(map)){
+      const source=map.image;
+      const width=source?.width,height=source?.height;
+      if(!width||!height||source.data)return;
+      const scale=Math.min(1,2048/Math.max(width,height));
+      const canvas=G.canvas(Math.max(1,Math.round(width*scale)),Math.max(1,Math.round(height*scale)));
+      const context=canvas.getContext('2d');
+      if(map.flipY){context.translate(0,canvas.height);context.scale(1,-1);}
+      context.drawImage(source,0,0,canvas.width,canvas.height);
+      const bytes=new Uint8Array(await (await api.png(canvas)).arrayBuffer());
+      const image=images.push({mimeType:'image/png',bufferView:view(bytes)})-1;
+      textureIDs.set(map,textures.push({source:image})-1);
+    }
+    return textureIDs.get(map);
+  }
+  async function materialID(material){
+    if(!materialIDs.has(material)){
+      const name=material?.name||'Material';
+      const tint=material?.color?.toArray()??[1,1,1];
+      const pbrMetallicRoughness={baseColorFactor:[...tint,material?.opacity??1],
+        metallicFactor:material?.metalness??0,roughnessFactor:material?.roughness??.86};
+      if(material?.map){
+        const index=await textureID(material.map);
+        if(index!==undefined)pbrMetallicRoughness.baseColorTexture={index};
+      }
+      const detail={name,pbrMetallicRoughness,doubleSided:material?.side===2};
+      if(material?.alphaTest){detail.alphaMode='MASK';detail.alphaCutoff=material.alphaTest;}
+      else if(material?.transparent)detail.alphaMode='BLEND';
+      materialIDs.set(material,materials.push(detail)-1);
+    }
+    return materialIDs.get(material);
+  }
+  for(const {name,parts,extras} of nodes){
+    const primitives=[];
+    for(const {data,material} of parts){
+      const attributes={POSITION:attribute(data.position,3,true)};
+      if(data.normal.length)attributes.NORMAL=attribute(data.normal,3);
+      if(data.uv.length)attributes.TEXCOORD_0=attribute(data.uv,2);
+      if(data.color.length)attributes.COLOR_0=attribute(data.color,3);
+      primitives.push({attributes,indices:attribute(data.indices,1),material:await materialID(material)});
+    }
+    objects.push({name,mesh:meshes.push({name,primitives})-1,...(extras?{extras}:{})});
+  }
+  const doc={asset:{version:'2.0',generator:'Gamekit 3D'},scene:0,scenes:[{nodes:objects.map((_,i)=>i)}],nodes:objects,
+    meshes,materials,accessors,bufferViews:views,buffers:[{byteLength}]};
+  if(images.length)Object.assign(doc,{images,textures});
+  const json=new TextEncoder().encode(JSON.stringify(doc));
+  const padded=(json.length+3)&~3;
+  const header=new DataView(new ArrayBuffer(20)),bin=new DataView(new ArrayBuffer(8));
+  [0x46546c67,2,28+padded+byteLength,padded,0x4e4f534a].forEach((value,i)=>header.setUint32(i*4,value,true));
+  bin.setUint32(0,byteLength,true);bin.setUint32(4,0x004e4942,true);
+  return new Blob([header.buffer,json,new Uint8Array(padded-json.length).fill(32),bin.buffer,...chunks],{type:'model/gltf-binary'});
+}
+
+function simplifyLOD({parts,ratios}){
+  function simplify(data,target){
+    const indices=Array.from(data.indices),position=data.position.slice(),normal=data.normal.slice(),uv=data.uv.slice(),color=data.color.slice();
+    const size=position.length/3, replacement=new Uint32Array(size);
+    for(let pass=0;indices.length/3>target&&pass<30;pass++){
+      const neighbors=Array.from({length:size},()=>new Set()),incident=Array.from({length:size},()=>[]);
+      const quad=new Float64Array(size*10),edges=new Map(),pinned=new Uint8Array(size);
+      const normals=new Float32Array(indices.length);
+      function addEdge(a,b){
+        const lo=Math.min(a,b),hi=Math.max(a,b),key=lo*size+hi;
+        neighbors[a].add(b);neighbors[b].add(a);
+        const edge=edges.get(key);
+        if(edge)edge.count++;
+        else edges.set(key,{a:lo,b:hi,count:1});
+      }
+      for(let i=0;i<indices.length;i+=3){
+        const a=indices[i],b=indices[i+1],c=indices[i+2],oa=a*3,ob=b*3,oc=c*3;
+        const ux=position[ob]-position[oa],uy=position[ob+1]-position[oa+1],uz=position[ob+2]-position[oa+2];
+        const vx=position[oc]-position[oa],vy=position[oc+1]-position[oa+1],vz=position[oc+2]-position[oa+2];
+        let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;
+        const magnitude=Math.hypot(x,y,z);
+        if(magnitude<1e-14)continue;
+        x/=magnitude;y/=magnitude;z/=magnitude;
+        normals.set([x,y,z],i);
+        const w=-(x*position[oa]+y*position[oa+1]+z*position[oa+2]);
+        const terms=[x*x,x*y,x*z,x*w,y*y,y*z,y*w,z*z,z*w,w*w];
+        for(const id of [a,b,c]){
+          incident[id].push(i);
+          for(let k=0;k<10;k++)quad[id*10+k]+=terms[k];
+        }
+        addEdge(a,b);addEdge(b,c);addEdge(c,a);
+      }
+      // Splits at normal and UV seams remain distinct, and their boundary vertices stay fixed.
+      for(const {a,b,count} of edges.values())if(count!==2){pinned[a]=1;pinned[b]=1;}
+      const candidates=[];
+      for(const {a,b,count} of edges.values()){
+        if(count!==2||pinned[a]||pinned[b])continue;
+        let shared=0;
+        for(const v of neighbors[a])if(neighbors[b].has(v))shared++;
+        if(shared!==2)continue;
+        const offset=a*3,end=b*3;
+        const dx=position[end]-position[offset],dy=position[end+1]-position[offset+1],dz=position[end+2]-position[offset+2];
+        const weights=Array.from({length:10},(_,i)=>quad[a*10+i]+quad[b*10+i]);
+        const [xx,xy,xz,xw,yy,yz,yw,zz,zw,ww]=weights;
+        function error(t){
+          const x=position[offset]+dx*t,y=position[offset+1]+dy*t,z=position[offset+2]+dz*t;
+          return xx*x*x+2*xy*x*y+2*xz*x*z+2*xw*x+yy*y*y+2*yz*y*z+2*yw*y+zz*z*z+2*zw*z+ww;
+        }
+        const left=error(0),right=error(1),mid=error(.5);
+        const curve=2*(left+right-2*mid);
+        const t=curve>1e-12?Math.min(1,Math.max(0,(left-right+curve)/(2*curve))):.5;
+        candidates.push({a,b,t,cost:Math.max(0,error(t))+1e-7*(dx*dx+dy*dy+dz*dz)});
+      }
+      candidates.sort((a,b)=>a.cost-b.cost);
+      const touched=new Uint8Array(size);
+      for(let i=0;i<size;i++)replacement[i]=i;
+      let removed=0;
+      for(const {a,b,t} of candidates){
+        if(touched[a]||touched[b]||indices.length/3-removed-2<target)continue;
+        const point=[0,1,2].map(k=>position[a*3+k]*(1-t)+position[b*3+k]*t);
+        function pointAt(id,k){return id===a||id===b?point[k]:position[id*3+k];}
+        let good=true;
+        for(const i of [...incident[a],...incident[b]]){
+          const tri=indices.slice(i,i+3);
+          if(tri.includes(a)&&tri.includes(b))continue;
+          const [u,v,w]=tri;
+          const x=pointAt(v,0)-pointAt(u,0),y=pointAt(v,1)-pointAt(u,1),z=pointAt(v,2)-pointAt(u,2);
+          const X=pointAt(w,0)-pointAt(u,0),Y=pointAt(w,1)-pointAt(u,1),Z=pointAt(w,2)-pointAt(u,2);
+          const nx=y*Z-z*Y,ny=z*X-x*Z,nz=x*Y-y*X,length=Math.hypot(nx,ny,nz);
+          if(length<1e-12||(nx*normals[i]+ny*normals[i+1]+nz*normals[i+2])/length<.25){good=false;break;}
+        }
+        if(!good)continue;
+        position.set(point,a*3);
+        for(const [attr,width] of [[uv,2],[normal,3],[color,3]]){
+          if(!attr.length)continue;
+          for(let i=0;i<width;i++)attr[a*width+i]=attr[a*width+i]*(1-t)+attr[b*width+i]*t;
+        }
+        if(normal.length){
+          const length=Math.hypot(normal[a*3],normal[a*3+1],normal[a*3+2])||1;
+          for(let i=0;i<3;i++)normal[a*3+i]/=length;
+        }
+        replacement[b]=a;removed+=2;
+        touched[a]=1;touched[b]=1;
+        for(const v of neighbors[a])touched[v]=1;
+        for(const v of neighbors[b])touched[v]=1;
+      }
+      if(!removed)break;
+      let write=0;
+      for(let i=0;i<indices.length;i+=3){
+        const a=replacement[indices[i]],b=replacement[indices[i+1]],c=replacement[indices[i+2]];
+        if(a!==b&&b!==c&&a!==c){indices[write++]=a;indices[write++]=b;indices[write++]=c;}
+      }
+      indices.length=write;
+    }
+    const ids=[...new Set(indices)], remap=new Map(ids.map((id,i)=>[id,i]));
+    function compact(attr,width){
+      const result=new Float32Array(attr.length?ids.length*width:0);
+      if(attr.length)ids.forEach((id,i)=>result.set(attr.subarray(id*width,id*width+width),i*width));
+      return result;
+    }
+    return {position:compact(position,3),normal:compact(normal,3),uv:compact(uv,2),color:compact(color,3),
+      indices:Uint32Array.from(indices,id=>remap.get(id))};
+  }
+  let last=parts;
+  return ratios.map(ratio=>{
+    last=last.map((part,i)=>simplify(part,Math.max(4,Math.round(parts[i].indices.length/3*ratio))));
+    return last;
+  });
+}
+
+function lodEditor(root,api){
+  const ui=setup(root,heading('Source model')+staticModelInput+buttons(btn('sample','Load sample'))+
+    hint('Open static GLB, glTF or OBJ with local textures, BIN or MTL files. Up to 120,000 triangles and 200 MB. LODs retain UV seams and open edges. GLB exports include base-color textures.')+
+    heading('Triangle targets')+select('levels','Simplified levels',[[3,'3'],[2,'2'],[1,'1']])+
+    row(numeric('ratio1','LOD 1 (%)',5,95,55),numeric('ratio2','LOD 2 (%)',3,94,25),numeric('ratio3','LOD 3 (%)',1,93,10))+
+    buttons(btn('build','Generate levels',true))+
+    heading('Compare and export')+select('mode','Preview',[['compare','Side by side'],['distance','Distance switching']])+
+    slider('distance','Camera distance (m)',.1,160,8,.1)+buttons(btn('dolly','Play distance sweep'),btn('export','Download LOD bundle')),
+    statusBar+'<div id="$id-report" class="g33-report"></div>',api,'Compare levels of detail');
+  const viewer=new Viewer(ui);
+  normalHint(viewer,'The LOD preview');
+  const job=useJob(simplifyLOD);
+  let model,source=[],levels=[],kind='',loadVersion=0;
+  let display,sweeping=false,sweepTime=0;
+  const nameFor=i=>model.name+'_LOD'+i;
+  function distances(){
+    const size=new T.Box3().setFromObject(model.object).getSize(vec());
+    const span=Math.max(size.x,size.y,size.z,.05);
+    return [0,...levels.slice(1).map((_,i)=>rounded(span*1080/(2*Math.tan(43*Math.PI/360)*[220,105,50][i]),1))];
+  }
+  function stopSweep(){
+    sweeping=false;
+    ui.$('dolly').textContent='Play distance sweep';
+    ui.$('dolly').setAttribute('aria-pressed','false');
+  }
+  function update(refit=false){
+    if(!levels.length)return;
+    const cuts=distances(), mode=ui.val('mode'),compare=mode==='compare';
+    if(refit){
+      const size=new T.Box3().setFromObject(model.object).getSize(vec()).length();
+      ui.$('distance').min=String(Math.max(.1,Math.round(size*1.2*10)/10));
+      ui.$('distance').max=String(Math.ceil(Math.max(8,size*2,cuts.at(-1)*1.2)));
+    }
+    const distance=ui.num('distance'),index=cuts.reduce((current,x,i)=>distance>=x?i:current,0);
+    const desired=compare?'all':String(index);
+    if(refit||desired!==kind){
+      kind=desired;
+      const group=new T.Group(),box=new T.Box3().setFromObject(model.object);
+      const span=box.getSize(vec()).x||1;
+      levels.forEach((level,i)=>{
+        if(!compare&&i!==index)return;
+        const assembly=new T.Group();
+        for(const part of level)assembly.add(meshFromPart(part));
+        if(compare)assembly.position.x=(i-(levels.length-1)/2)*span*1.25;
+        group.add(assembly);
+      });
+      if(display)freeGeometry(display);
+      display=group;
+      if(refit||compare){
+        viewer.setModel(group);
+        if(compare){
+          const center=new T.Box3().setFromObject(group).getCenter(vec());
+          const distance=viewer.camera.position.distanceTo(center)*.72;
+          viewer.camera.position.copy(center).addScaledVector(vec(.14,.39,1).normalize(),distance);
+          viewer.camera.lookAt(center);viewer.controls?.update();
+        }
+      }else{viewer.scene.remove(viewer.object);viewer.object=group;viewer.scene.add(group);}
+    }
+    if(!compare){
+      const center=new T.Box3().setFromObject(model.object).getCenter(vec());
+      const direction=viewer.camera.position.clone().sub(center).normalize();
+      if(!direction.lengthSq())direction.set(1,.5,1).normalize();
+      viewer.camera.position.copy(center).addScaledVector(direction,distance);
+      viewer.camera.far=Math.max(viewer.camera.far,distance*2);
+      viewer.camera.updateProjectionMatrix();
+      viewer.camera.lookAt(center);viewer.controls?.update();
+    }
+    viewer.draw();
+    ui.$('report').innerHTML='<table><caption>'+ (compare?'Levels shown from left to right':'Previewing LOD '+index) +
+      '</caption><thead><tr><th>Level</th><th>Triangles</th><th>Switch at</th></tr></thead><tbody>'+
+      levels.map((level,i)=>'<tr><th scope="row">LOD '+i+'</th><td>'+countTriangles(level).toLocaleString()+
+        '</td><td>'+cuts[i]+' m</td></tr>').join('')+'</tbody></table>';
+  }
+  async function build(){
+    const n=+ui.val('levels');
+    const ratios=[ui.num('ratio1'),ui.num('ratio2'),ui.num('ratio3')].slice(0,n).map(value=>value/100);
+    if(ratios.some((ratio,i)=>i>0&&ratio>=ratios[i-1]))throw new Error('Set each successive target lower than the previous one.');
+    ui.$('export').disabled=true;
+    ui.status('Reducing triangles in a background worker…');
+    try{
+      const result=await job.run({parts:source.map(part=>part.data),ratios});
+      levels=[source,...result.map(parts=>parts.map((data,i)=>({...source[i],data})))];
+      update(true);
+      const constrained=result.some((parts,i)=>countTriangles(parts.map(data=>({data})))>countTriangles(source)*ratios[i]+2);
+      ui.status(model.name+' · '+(levels.length-1)+' levels built'+(constrained?' · Protected edges limited reduction.':''));
+    }catch(error){if(error.name!=='AbortError'){ui.status(error.message);throw error;}}
+    finally{ui.$('export').disabled=!levels.length;}
+  }
+  function use(result){
+    if(result.triangleCount>120000){G.disposeObject(result.object);throw new Error('Use up to 120,000 triangles for LOD generation.');}
+    let next;
+    try{next=readParts(result.object);}catch(error){G.disposeObject(result.object);throw error;}
+    job.cancel();
+    if(model)G.disposeObject(model.object);
+    model=result;source=next;levels=[source];update(true);
+    build().catch(error=>api.toast(error.message));
+  }
+  function sample(){
+    const object=new T.Group(),material=new T.MeshStandardMaterial({color:0x87a7ff,roughness:.7});
+    const ring=new T.Mesh(new T.TorusGeometry(.82,.3,28,64),material);ring.rotation.x=.5;ring.position.y=1.38;object.add(ring);
+    const stand=new T.Mesh(new T.CylinderGeometry(.37,.46,.9,32,6),new T.MeshStandardMaterial({color:0xeeb675}));stand.position.y=.45;object.add(stand);
+    use({object,name:'relay',triangleCount:G.triangles(object)});
+  }
+  ui.on('model','change',async e=>{
+    const files=[...e.target.files];e.target.value='';
+    if(!files.length)return;
+    const revision=++loadVersion;
+    try{
+      const result=await G.loadModel(files);
+      if(revision===loadVersion)use(result);else G.disposeObject(result.object);
+    }catch(error){if(revision===loadVersion)ui.status(error.message);}
+  });
+  ui.on('sample','click',()=>{loadVersion++;sample();});
+  ui.run('build',build);
+  ui.on('mode','change',()=>{stopSweep();update(true);});
+  ui.on('distance','input',()=>{stopSweep();update();});
+  ui.on('dolly','click',()=>{
+    if(sweeping){stopSweep();return;}
+    ui.set('mode','distance');update(true);
+    sweepTime=0;sweeping=true;
+    ui.$('dolly').textContent='Pause distance sweep';
+    ui.$('dolly').setAttribute('aria-pressed','true');
+  });
+  function tick(dt){
+    if(!sweeping)return;
+    sweepTime=Math.min(6,sweepTime+dt);
+    const {min,max}=ui.$('distance'),t=sweepTime/6;
+    ui.set('distance',Math.pow(+max/+min,t) * +min);
+    update();
+    if(t===1)stopSweep();
+  }
+  ui.run('export',async()=>{
+    const cuts=distances();
+    const graph=levels.map((parts,i)=>({name:nameFor(i),parts,extras:{minimumDistance:cuts[i]}}));
+    const setupInfo='Use the named meshes as alternatives, with matching transforms.\n\n'+graph.map((entry,i)=>
+      entry.name+' starts at '+cuts[i]+' m ('+countTriangles(entry.parts)+' triangles).').join('\n')+
+      '\n\nIn Godot 4, set the GeometryInstance3D visibility ranges so each level ends at the next level’s start.\n'+
+      'In Unity, import the GLB with a glTF importer, add an LOD Group, and assign each named renderer. Start with 20%, 10%, and 5% screen-height transitions for the included levels.\n';
+    await ui.zip(model.name+'_lod',[G.file(model.name+'_lod.glb',await makeGLB(graph,api)),
+      G.file('lod-distances.json',G.json({referenceViewportHeight:1080,verticalFov:43,levels:graph.map(({name,extras,parts})=>({name,startMetres:extras.minimumDistance,triangles:countTriangles(parts)}))})),
+      G.file('Setup.txt',setupInfo)]);
+  });
+  sample();
+  return {viewer,tick,leave:stopSweep};
+}
+
+const dimensions={box:[2,1,2],ramp:[2,1,3],stairs:[2,1,3],cylinder:[2,2,2],door:[2,2.7,.5]};
+const boxShape=(name,x,y,z,w,h,d,type='box',yaw=0)=>({name,type,x,y,z,w,h,d,yaw});
+const demoLevel=()=>[
+  boxShape('West floor',-4.63,-.5,0,8,.5,8),
+  boxShape('East floor',3.9,-.5,0,8,.5,8),
+  boxShape('Raised lookout',5.7,0,-1.5,2.8,.65,2.2),
+  boxShape('Lookout ramp',5.7,0,-3.08,2.8,.65,1,'ramp'),
+  boxShape('Stairs',5.7,0,.65,2.8,.65,2.1,'stairs',180),
+  boxShape('Pillar',-5,0,1.2,1.2,2.2,1.2,'cylinder'),
+  boxShape('Doorway',-3.1,0,-1,2.2,2.55,.6,'door',90),
+  boxShape('Low overhang',-6.7,1.3,-1.9,1.8,.25,2.8),
+  boxShape('Steep ramp',3.2,0,2,1.7,1.8,1.6,'ramp'),
+  boxShape('Isolated ledge',9.75,1.1,-2.2,1.4,.4,2)
+];
+const shapeColors={box:0x7794ba,ramp:0x8b80d7,stairs:0x55a79e,cylinder:0xc2936d,door:0xd2a679};
+
+function shapeParts(shape){
+  const {w,h,d,type}=shape;
+  const box=(w,h,d,x=0,y=0,z=0)=>({type:'box',w,h,d,x,y,z});
+  if(type==='stairs')return Array.from({length:5},(_,i)=>box(w,h*(i+1)/5,d/5,0,0,(i-2)*d/5));
+  if(type==='door'){
+    const pillar=w*.2,lintel=h*.2;
+    return [box(pillar,h,d,(pillar-w)/2),box(pillar,h,d,(w-pillar)/2),box(w-2*pillar,lintel,d,0,h-lintel)];
+  }
+  return [{type,w,h,d,x:0,y:0,z:0}];
+}
+function wedgeCorners(w,h,d){
+  return [[-w/2,0,-d/2],[w/2,0,-d/2],[-w/2,0,d/2],[w/2,0,d/2],[-w/2,h,d/2],[w/2,h,d/2]];
+}
+function shapeGeometry(piece){
+  const {type,w,h,d}=piece;
+  if(type==='ramp'){
+    const corners=wedgeCorners(w,h,d);
+    const order=[0,1,3,0,3,2,0,4,5,0,5,1,2,3,5,2,5,4,0,2,4,1,5,3];
+    return geometryOf({position:order.flatMap(index=>corners[index])});
+  }
+  if(type==='cylinder'){
+    const geo=new T.CylinderGeometry(.5,.5,h,24);
+    geo.scale(w,1,d);geo.translate(0,h/2,0);
+    return geo;
+  }
+  const geo=new T.BoxGeometry(w,h,d);
+  geo.translate(0,h/2,0);
+  return geo;
+}
+function blockModel(shapes){
+  const group=new T.Group(), materials=new Map();
+  for(const shape of shapes){
+    if(!materials.has(shape.type))materials.set(shape.type,new T.MeshStandardMaterial({
+      color:shapeColors[shape.type],roughness:.92
+    }));
+    const child=new T.Group();
+    child.name=shape.name;child.position.set(shape.x,shape.y,shape.z);child.rotation.y=shape.yaw*Math.PI/180;
+    const parts=shapeParts(shape);
+    for(const [index,piece] of parts.entries()){
+      const mesh=new T.Mesh(shapeGeometry(piece),materials.get(shape.type));
+      mesh.name=parts.length>1?shape.name+'_'+(index+1):shape.name;
+      mesh.position.set(piece.x,piece.y,piece.z);
+      child.add(mesh);
+    }
+    group.add(child);
+  }
+  return group;
+}
+
+function blockSurfaces(shape,x,z,radius=0){
+  const yaw=-shape.yaw*Math.PI/180, translatedX=x-shape.x,translatedZ=z-shape.z;
+  const px=Math.cos(yaw)*translatedX+Math.sin(yaw)*translatedZ;
+  const pz=-Math.sin(yaw)*translatedX+Math.cos(yaw)*translatedZ;
+  const found=[];
+  for(const p of shapeParts(shape)){
+    const a=px-p.x,b=pz-p.z;
+    const inside=p.type==='cylinder'? (a/(p.w/2+radius))**2+(b/(p.d/2+radius))**2<=1:
+      Math.abs(a)<=p.w/2+radius&&Math.abs(b)<=p.d/2+radius;
+    if(!inside)continue;
+    const top=p.type==='ramp'?p.h*G.clamp(.5+b/p.d):p.h;
+    found.push([shape.y+p.y,shape.y+p.y+top]);
+  }
+  return found;
+}
+function groundAt(shapes,x,z,y,radius=0){
+  let floor=-Infinity;
+  for(const shape of shapes){
+    for(const [,top] of blockSurfaces(shape,x,z,radius))if(top<=y)floor=Math.max(floor,top);
+  }
+  return floor;
+}
+function levelOBJ(nodes){
+  const output=['# Gamekit greybox · metres'];
+  let start=1;
+  for(const [index,{name,parts}] of nodes.entries()){
+    output.push('o '+G.clean(name)+'_'+(index+1));
+    for(const {data:{position,indices}} of parts){
+      for(let i=0;i<position.length;i+=3)output.push('v '+[position[i],position[i+1],position[i+2]].map(v=>rounded(v,6)).join(' '));
+      for(let i=0;i<indices.length;i+=3)output.push('f '+[indices[i],indices[i+1],indices[i+2]].map(v=>v+start).join(' '));
+      start+=position.length/3;
+    }
+  }
+  return output.join('\n')+'\n';
+}
+function levelGodot(shapes){
+  let resources='',nodes='';
+  function resource(id,text){resources+='\n[sub_resource type='+text.split('\n')[0]+' id="'+id+'"]\n'+text.slice(text.indexOf('\n')+1)+'\n';}
+  let count=0;
+  const v=(x,y,z)=>'Vector3('+[x,y,z].map(value=>rounded(value,6)).join(', ')+')';
+  for(const [i,shape] of shapes.entries()){
+    const name='Block_'+(i+1)+'_'+G.clean(shape.name);
+    nodes+='\n[node name="'+name+'" type="StaticBody3D" parent="."]\nposition = '+v(shape.x,shape.y,shape.z)+
+      '\nrotation = '+v(0,shape.yaw*Math.PI/180,0)+'\n';
+    for(const piece of shapeParts(shape)){
+      const {w,h,d,x,y,z}=piece;
+      const id='Collision_'+(++count);
+      if(piece.type==='box')resource(id,'"BoxShape3D"\nsize = '+v(w,h,d));
+      else if(piece.type==='cylinder'&&Math.abs(w-d)<.001)resource(id,'"CylinderShape3D"\nradius = '+w/2+'\nheight = '+h);
+      else{
+        const points=piece.type==='ramp'?wedgeCorners(w,h,d):Array.from({length:24},(_,j)=>{
+          const a=j/24*Math.PI*2;
+          return [[Math.cos(a)*w/2,-h/2,Math.sin(a)*d/2],[Math.cos(a)*w/2,h/2,Math.sin(a)*d/2]];
+        }).flat();
+        resource(id,'"ConvexPolygonShape3D"\npoints = PackedVector3Array('+points.flat().map(value=>rounded(value,6)).join(', ')+')');
+      }
+      nodes+='\n[node name="'+id+'" type="CollisionShape3D" parent="'+name+'"]\nposition = '+
+        v(x,y+(piece.type==='ramp'?0:h/2),z)+'\nshape = SubResource("'+id+'")\n';
+    }
+  }
+  return '[gd_scene load_steps='+(count+2)+' format=3]\n\n[ext_resource type="PackedScene" path="res://greybox.glb" id="1"]\n'+resources+
+    '\n[node name="GamekitGreybox" type="Node3D"]\n\n[node name="Visuals" parent="." instance=ExtResource("1")]\n'+nodes;
+}
+function greyboxEditor(root,api){
+  const ui=setup(root,heading('Placement and snap')+
+    row(select('shape','Shape',Object.keys(dimensions).map(x=>[x,x[0].toUpperCase()+x.slice(1)])),
+      select('snap','Grid step',[[.25,'0.25 m'],[.5,'0.5 m'],[1,'1 m'],[2,'2 m']]))+
+    '<label class="f">Name<input id="$id-name" type="text" maxlength="42" placeholder="Shape name"></label>'+
+    row(numeric('x','X (m)',-64,64,0,.25),numeric('y','Base Y (m)',-16,32,0,.25),numeric('z','Z (m)',-64,64,0,.25))+
+    row(numeric('w','Width',.25,32,2,.25),numeric('h','Height',.25,16,1,.25),numeric('d','Depth',.25,32,2,.25))+
+    select('yaw','Rotation',[[0,'0°'],[90,'90°'],[180,'180°'],[270,'270°']])+check('place','Click the grid to set X and Z')+
+    buttons(btn('add','Add shape',true),btn('update','Update selected'),btn('remove','Remove selected'),btn('undo','Undo'))+
+    select('items','Select a shape',[])+
+    heading('Player fit and reach')+row(numeric('height','Player height (m)',.7,3,1.75,.05),numeric('radius','Radius (m)',.14,.7,.3,.02))+
+    buttons(btn('arc','Show jump arc'),btn('walk','Walk through level'))+
+    hint('Use the preview buttons or WASD to move, arrow keys to look, Space to jump, and Escape to exit. Jump physics follow the Jump and Movement Tuner.')+
+    heading('Export and hand off')+buttons(btn('nav','Open in Navmesh and Reach Previewer'),btn('export','Download level bundle'))+
+    '<label class="btn g3-upload">Open level JSON<input id="$id-import" class="sr-only" type="file" accept=".json,application/json"></label>'+
+    buttons(btn('sample','Restore sample')),
+    '<div class="g33-walk-pad" id="$id-pad" role="group" aria-label="Walk mode controls" hidden>'+
+    [['w','Forward'],['a','Left'],['s','Back'],['d','Right'],['ArrowLeft','Turn left'],['ArrowRight','Turn right'],['Space','Jump'],['Exit','Exit walk']]
+      .map(([key,label])=>'<button type="button" class="btn" data-walk-key="'+key+'">'+label+'</button>').join('')+
+    '</div>'+statusBar,api,'Orbit, place blocks, or explore the greybox level');
+  const viewer=new Viewer(ui);
+  normalHint(viewer,'The greybox preview');
+  const actor=new T.Mesh(new T.CapsuleGeometry(.3,1.15,6,12),new T.MeshStandardMaterial({color:cyan,transparent:true,opacity:.76}));
+  const arc=new T.Group();
+  viewer.scene.add(actor,arc);
+  const history=[];
+  let shapes=demoLevel(),selected=-1,arcVisible=false,walking=false,orbitState,player,down,bodyRadius=.3,bodyHeight=1.75;
+  const keys=new Set();
+  function snapped(value){const step=+ui.val('snap');return rounded(Math.round(value/step)*step,3);}
+  function shapeFromForm(){
+    const type=ui.val('shape');
+    return {type,name:ui.val('name').trim()||type[0].toUpperCase()+type.slice(1),
+      x:snapped(ui.num('x')),y:snapped(ui.num('y')),z:snapped(ui.num('z')),
+      w:Math.max(.25,snapped(ui.num('w'))),h:Math.max(.25,snapped(ui.num('h'))),d:Math.max(.25,snapped(ui.num('d'))),yaw:+ui.val('yaw')};
+  }
+  function saveUndo(){
+    history.push({shapes:structuredClone(shapes),selected});
+    if(history.length>30)history.shift();
+  }
+  function form(shape){
+    if(!shape)return;
+    for(const key of ['x','y','z','w','h','d','yaw','name'])ui.set(key,shape[key]);
+    ui.set('shape',shape.type);
+  }
+  function helper(){
+    bodyHeight=ui.num('height');
+    bodyRadius=Math.min(ui.num('radius'),bodyHeight*.49);
+    actor.geometry.dispose();
+    actor.geometry=new T.CapsuleGeometry(bodyRadius,bodyHeight-bodyRadius*2,6,12);
+    const x=ui.num('x'),z=ui.num('z');
+    const floor=groundAt(shapes,x,z,ui.num('y')+.25);
+    const y=Number.isFinite(floor)?floor:ui.num('y');
+    actor.position.set(x,y+bodyHeight/2,z);
+    freeGeometry(arc);
+    arc.clear();
+    if(arcVisible){
+      const physics=api.movement(),theta=+ui.val('yaw')*Math.PI/180;
+      const fall=Math.sqrt(2*physics.height/physics.fallGravity),total=physics.ascent+fall;
+      const material=new T.MeshBasicMaterial({color:0xffd275});
+      arc.userData.material?.dispose();
+      arc.userData.material=material;
+      for(let i=0;i<=20;i++){
+        const time=i*total/20;
+        const height=time<=physics.ascent?physics.speed*time-physics.gravity*time*time/2:
+          physics.height-physics.fallGravity*(time-physics.ascent)**2/2;
+        const dot=new T.Mesh(new T.SphereGeometry(.035,6,4),material);
+        dot.position.set(x+Math.sin(theta)*time*physics.run,y+height+.05,z+Math.cos(theta)*time*physics.run);
+        arc.add(dot);
+      }
+    }
+    actor.visible=!walking;arc.visible=!walking&&arcVisible;
+    viewer.draw();
+  }
+  function redraw(refit=false){
+    if(walking)stopWalk();
+    if(viewer.object)G.disposeObject(viewer.object);
+    const model=blockModel(shapes);
+    if(refit)viewer.setModel(model);
+    else{
+      viewer.scene.remove(viewer.object);viewer.object=model;viewer.scene.add(model);viewer.draw();
+    }
+    const list=ui.$('items');
+    list.replaceChildren(new Option('Choose a placed shape','-1'),
+      ...shapes.map((shape,i)=>new Option((i+1)+'. '+shape.name,String(i))));
+    list.value=String(selected);
+    ui.$('update').disabled=ui.$('remove').disabled=selected<0;
+    ui.$('undo').disabled=!history.length;
+    ui.$('nav').disabled=ui.$('export').disabled=!shapes.length;
+    ui.status(shapes.length+' shapes · '+ui.val('snap')+' m grid');
+    helper();
+  }
+  function startWalk(){
+    if(!viewer.renderer)throw new Error('Walk mode needs WebGL 2.');
+    if(walking){stopWalk();return;}
+    const x=ui.num('x'),z=ui.num('z'),y=groundAt(shapes,x,z,ui.num('y')+.25,bodyRadius*.75);
+    if(!Number.isFinite(y))throw new Error('Set X and Z over a floor to start walking.');
+    orbitState={position:viewer.camera.position.clone(),target:viewer.controls.target.clone()};
+    const yaw=+ui.val('yaw')*Math.PI/180;
+    player={x,y,z,yaw,pitch:0,vy:0,grounded:true};
+    walking=true;viewer.controls.enabled=false;ui.$('walk').textContent='Exit walk mode';ui.$('walk').setAttribute('aria-pressed','true');
+    ui.$('pad').hidden=false;
+    viewer.canvas.scrollIntoView({block:'nearest'});
+    viewer.canvas.focus({preventScroll:true});
+    ui.status('Walk mode · WASD, arrows, Space, Escape');
+    helper();
+  }
+  function stopWalk(){
+    if(!walking)return;
+    walking=false;keys.clear();viewer.controls.enabled=true;
+    viewer.camera.position.copy(orbitState.position);viewer.controls.target.copy(orbitState.target);viewer.controls.update();
+    ui.$('walk').textContent='Walk through level';ui.$('walk').setAttribute('aria-pressed','false');
+    ui.$('pad').hidden=true;
+    if(ui.$('pad').contains(document.activeElement))ui.$('walk').focus({preventScroll:true});
+    ui.status(shapes.length+' shapes · '+ui.val('snap')+' m grid');
+    helper();
+  }
+  function collides(x,y,z){
+    return shapes.some(shape=>blockSurfaces(shape,x,z,bodyRadius*.72).some(([bottom,top])=>
+      bottom<y+bodyHeight-.02&&top>y+.22));
+  }
+  function tick(dt){
+    if(!walking)return;
+    const p=player, phys=api.movement();
+    const key=(a,b)=>Number(keys.has(a))-Number(keys.has(b));
+    p.yaw+=key('ArrowLeft','ArrowRight')*dt*1.7;
+    p.pitch=G.clamp(p.pitch+key('ArrowUp','ArrowDown')*dt*1.4,-1.25,1.25);
+    const f=key('w','s'),r=key('d','a'),pace=phys.run*dt/Math.max(1,Math.hypot(f,r));
+    const dx=(Math.sin(p.yaw)*f-Math.cos(p.yaw)*r)*pace,dz=(Math.cos(p.yaw)*f+Math.sin(p.yaw)*r)*pace;
+    if(!collides(p.x+dx,p.y,p.z))p.x+=dx;
+    if(!collides(p.x,p.y,p.z+dz))p.z+=dz;
+    if(keys.has(' ')&&p.grounded){p.vy=phys.speed;p.grounded=false;keys.delete(' ');}
+    const floor=groundAt(shapes,p.x,p.z,p.y+.22,bodyRadius*.6);
+    p.vy-=(p.vy>0?phys.gravity:phys.fallGravity)*dt;
+    const next=p.y+p.vy*dt;
+    if(p.vy<=0&&next<=floor){p.y=floor;p.vy=0;p.grounded=true;}
+    else{
+      const headHit=p.vy>0&&shapes.some(shape=>blockSurfaces(shape,p.x,p.z,bodyRadius*.65).some(([bottom])=>
+        bottom>p.y+bodyHeight-.04&&bottom<next+bodyHeight));
+      if(headHit)p.vy=0;
+      else p.y=next;
+      p.grounded=false;
+    }
+    if(p.y<-25){stopWalk();return;}
+    viewer.camera.position.set(p.x,p.y+bodyHeight*.91,p.z);
+    viewer.camera.lookAt(viewer.camera.position.clone().add(vec(Math.sin(p.yaw)*Math.cos(p.pitch),Math.sin(p.pitch),Math.cos(p.yaw)*Math.cos(p.pitch))));
+    viewer.draw();
+  }
+  // Capture the walk keys before the shared canvas's orbit shortcuts.
+  viewer.canvas.addEventListener('keydown',e=>{
+    if(!walking)return;
+    const key=e.key.length===1?e.key.toLowerCase():e.key;
+    if(!['w','a','s','d',' ','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Escape'].includes(key))return;
+    e.preventDefault();e.stopImmediatePropagation();
+    if(key==='Escape')stopWalk();
+    else if(!e.repeat||key!==' ')keys.add(key);
+  },true);
+  viewer.canvas.addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));
+  viewer.canvas.addEventListener('blur',()=>keys.clear());
+  for(const button of ui.$('pad').querySelectorAll('[data-walk-key]')){
+    const key=button.dataset.walkKey;
+    if(key==='Exit'){button.onclick=stopWalk;continue;}
+    const motion=key==='Space'?' ':key;
+    button.addEventListener('pointerdown',e=>{
+      e.preventDefault();
+      button.setPointerCapture(e.pointerId);
+      keys.add(motion);
+      if(motion===' ')tick(.017);
+    });
+    for(const event of ['pointerup','pointercancel','lostpointercapture']){
+      button.addEventListener(event,()=>keys.delete(motion));
+    }
+    button.addEventListener('click',e=>{
+      if(e.detail)return;
+      keys.add(motion);tick(.065);keys.delete(motion);
+    });
+  }
+  viewer.canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
+  viewer.canvas.addEventListener('pointerup',e=>{
+    if(walking||!ui.checked('place')||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
+    const point=aimPlane(viewer,e,ui.num('y'));
+    if(!point)return;
+    ui.set('x',Math.min(64,Math.max(-64,snapped(point.x))));
+    ui.set('z',Math.min(64,Math.max(-64,snapped(point.z))));helper();
+  });
+  ui.on('shape','change',()=>{['w','h','d'].forEach((key,i)=>ui.set(key,dimensions[ui.val('shape')][i]));});
+  ui.on('items','change',()=>{selected=+ui.val('items');form(shapes[selected]);redraw();});
+  ui.run('add',()=>{
+    if(shapes.length>=160)throw new Error('A level can contain up to 160 shapes.');
+    saveUndo();shapes.push(shapeFromForm());selected=shapes.length-1;form(shapes[selected]);redraw(shapes.length===1);
+  });
+  ui.run('update',()=>{if(selected<0)return;saveUndo();shapes[selected]=shapeFromForm();form(shapes[selected]);redraw();});
+  ui.run('remove',()=>{if(selected<0)return;saveUndo();shapes.splice(selected,1);selected=-1;redraw();});
+  ui.on('undo','click',()=>{
+    ({shapes,selected}=history.pop());form(shapes[selected]);redraw();
+  });
+  ui.on('sample','click',()=>{saveUndo();shapes=demoLevel();selected=-1;ui.set('x',-4);ui.set('z',1);redraw(true);});
+  for(const key of ['x','y','z','yaw','height','radius'])ui.on(key,'input',helper);
+  ui.on('arc','click',()=>{
+    arcVisible=!arcVisible;ui.$('arc').textContent=arcVisible?'Hide jump arc':'Show jump arc';
+    ui.$('arc').setAttribute('aria-pressed',String(arcVisible));helper();
+  });
+  ui.run('walk',startWalk);
+  ui.run('nav',async()=>{await api.open('nav3d');editors.get('nav3d')?.loadLevel(structuredClone(shapes));});
+  ui.run('export',async()=>{
+    const version={version:1,units:'metres',shapes};
+    const current=blockModel(shapes);
+    let model,obj;
+    try{
+      const nodes=current.children.map(child=>({name:child.name,parts:readParts(child)}));
+      model=await makeGLB(nodes,api);obj=levelOBJ(nodes);
+    }finally{G.disposeObject(current);}
+    await ui.zip('gamekit_greybox',[G.file('greybox.glb',model),G.file('greybox.obj',obj),G.file('greybox.tscn',levelGodot(shapes)),
+      G.file('greybox.json',G.json(version)),G.file('Setup.txt','In Godot 4, place greybox.glb and greybox.tscn at the project root, then open the scene.\nIn Unity, import greybox.obj using the built-in importer, or greybox.glb through a glTF importer for material colors.\n')]);
+  });
+  ui.on('import','change',async e=>{
+    const [file]=e.target.files;e.target.value='';
+    if(!file)return;
+    try{
+      if(file.size>1000000)throw new Error('Choose a Gamekit JSON under 1 MB.');
+      const data=JSON.parse(await file.text());
+      if(data.version!==1||!Array.isArray(data.shapes)||data.shapes.length>160)throw new Error('Choose a Gamekit greybox level JSON.');
+      const keys=['x','y','z','w','h','d','yaw'];
+      const shapesFromFile=data.shapes.map(shape=>{
+        if(!Object.hasOwn(dimensions,shape.type)||typeof shape.name!=='string'||
+          keys.some(key=>!Number.isFinite(shape[key])||Math.abs(shape[key])>128)||
+          ['w','h','d'].some(key=>shape[key]<.1)||![0,90,180,270].includes(shape.yaw))throw new Error('The level contains an invalid shape.');
+        return Object.fromEntries([...keys.map(key=>[key,shape[key]]),['type',shape.type],['name',shape.name.slice(0,42)]]);
+      });
+      saveUndo();shapes=shapesFromFile;selected=-1;redraw(true);
+    }catch(error){ui.status(error.message);}
+  });
+  ui.set('x',-4);ui.set('z',1);redraw(true);
+  return {viewer,tick,leave:stopWalk};
+}
+
+function rasterNavigation({parts,cell,agent,jump,jumps,budget}){
+  let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity;
+  for(const {position} of parts){
+    for(let i=0;i<position.length;i+=3){
+      minX=Math.min(minX,position[i]);maxX=Math.max(maxX,position[i]);
+      minZ=Math.min(minZ,position[i+2]);maxZ=Math.max(maxZ,position[i+2]);
+    }
+  }
+  const area=(maxX-minX)*(maxZ-minZ);
+  cell=Math.max(cell,Math.sqrt(area/budget),(maxX-minX)/250,(maxZ-minZ)/250);
+  if(!Number.isFinite(cell)||cell>10000)throw new Error('Choose a smaller level or check the imported mesh scale.');
+  const width=Math.max(1,Math.ceil((maxX-minX)/cell)),height=Math.max(1,Math.ceil((maxZ-minZ)/cell));
+  const grid=Array.from({length:width*height},()=>[]);
+  const walls=Array.from({length:width*height},()=>[]);
+  const maxSlope=Math.cos(agent.slope*Math.PI/180);
+  const clamp=(x,min,max)=>Math.min(max,Math.max(min,x));
+  const index=(x,z)=>z*width+x;
+  const valid=(x,z)=>x>=0&&z>=0&&x<width&&z<height;
+  let visited=0;
+  for(const {position,indices} of parts){
+    for(let i=0;i<indices.length;i+=3){
+      const a=indices[i]*3,b=indices[i+1]*3,c=indices[i+2]*3;
+      const ax=position[a],ay=position[a+1],az=position[a+2],bx=position[b],by=position[b+1],bz=position[b+2],cx=position[c],cy=position[c+1],cz=position[c+2];
+      const ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az;
+      const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,length=Math.hypot(nx,ny,nz);
+      if(length<1e-10)continue;
+      const vertical=Math.abs(ny)<length*.025;
+      const ix=value=>clamp(Math.floor((value-minX)/cell),0,width-1);
+      const iz=value=>clamp(Math.floor((value-minZ)/cell),0,height-1);
+      const pad=vertical?cell*.55:0;
+      const x0=ix(Math.min(ax,bx,cx)-pad),x1=ix(Math.max(ax,bx,cx)+pad);
+      const z0=iz(Math.min(az,bz,cz)-pad),z1=iz(Math.max(az,bz,cz)+pad);
+      for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){
+        if(++visited>13000000)throw new Error('This level needs too many raster samples. Use a coarser cell size or a simplified mesh.');
+        const px=minX+(x+.5)*cell,pz=minZ+(z+.5)*cell,at=index(x,z);
+        if(vertical){
+          function edgeDistance(x1,z1,x2,z2){
+            const dx=x2-x1,dz=z2-z1,square=dx*dx+dz*dz;
+            const t=square?clamp(((px-x1)*dx+(pz-z1)*dz)/square,0,1):0;
+            return Math.hypot(px-x1-t*dx,pz-z1-t*dz);
+          }
+          if(Math.min(edgeDistance(ax,az,bx,bz),edgeDistance(bx,bz,cx,cz),edgeDistance(cx,cz,ax,az))<=pad){
+            walls[at].push([Math.min(ay,by,cy),Math.max(ay,by,cy)]);
+          }
+          continue;
+        }
+        const s=(-(px-ax)*vz+(pz-az)*vx)/ny,t=(-ux*(pz-az)+uz*(px-ax))/ny;
+        if(s>=-1e-7&&t>=-1e-7&&s+t<=1.0000001)grid[at].push({y:ay+s*uy+t*vy,up:ny/length});
+      }
+    }
+  }
+  const nodes=[],columns=grid.map(()=>[]);
+  const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+  const jumpRadius=Math.min(24,Math.ceil(agent.radius/cell));
+  const offsets=[];
+  for(let dz=-jumpRadius;dz<=jumpRadius;dz++)for(let dx=-jumpRadius;dx<=jumpRadius;dx++){
+    if(Math.hypot(dx,dz)*cell<=agent.radius+cell*.36)offsets.push([dx,dz]);
+  }
+  const overlaps=(at,y,head)=>walls[at].some(([lo,hi])=>lo<head-.03&&hi>y+.06);
+  const epsilon=Math.min(.045,cell*.28);
+  for(let at=0;at<grid.length;at++){
+    const samples=grid[at].sort((a,b)=>a.y-b.y);
+    const x=at%width,z=Math.floor(at/width);
+    let solids=0;
+    for(let i=0;i<samples.length;){
+      const y=samples[i].y;
+      let up=samples[i++].up,down=up<0;
+      while(i<samples.length&&samples[i].y-y<epsilon){
+        down ||= samples[i].up<0;
+        up=Math.max(up,samples[i++].up);
+      }
+      // Down-facing polygons enter a solid, and up-facing polygons leave one.
+      solids=Math.max(0,solids+Number(down)-Number(up>=0));
+      if(up<0)continue;
+      let state=up<maxSlope?2:1;
+      const limit=y+agent.height;
+      if(state===1&&(solids>0||samples[i]?.y<limit-.02||overlaps(at,y+agent.step,limit)))state=3;
+      nodes.push({x,z,y,state,up,region:0,edges:[],jumps:[]});
+      columns[at].push(nodes.length-1);
+      if(nodes.length>110000)throw new Error('Too many vertical layers. Use a coarser cell size.');
+    }
+  }
+  function walkCandidate(x,z,from,tolerance,removed){
+    if(!valid(x,z))return -1;
+    let closest=-1,dist=Infinity;
+    for(const id of columns[index(x,z)]){
+      const to=nodes[id],offset=Math.abs(to.y-from.y);
+      const slope=(from.up>.999&&to.up>.999)?0:tolerance;
+      if(to.state===1&&!removed?.[id]&&offset<=Math.max(agent.step,slope)+.015&&offset<dist){
+        closest=id;dist=offset;
+      }
+    }
+    return closest;
+  }
+  const tangent=Math.tan(agent.slope*Math.PI/180),removed=new Uint8Array(nodes.length);
+  for(const [id,node] of nodes.entries()){
+    if(node.state!==1)continue;
+    for(const [dx,dz] of offsets){
+      if(!dx&&!dz)continue;
+      if(walkCandidate(node.x+dx,node.z+dz,node,Math.hypot(dx,dz)*cell*tangent)<0){
+        removed[id]=1;break;
+      }
+    }
+  }
+  nodes.forEach((node,i)=>{if(removed[i])node.state=3;});
+  for(const node of nodes){
+    if(node.state!==1)continue;
+    for(const [dx,dz] of dirs){
+      const path=walkCandidate(node.x+dx,node.z+dz,node,cell*tangent);
+      if(path>=0)node.edges.push(path);
+    }
+  }
+  // Require both ends to agree, so a stacked floor cannot steal a connection.
+  nodes.forEach((node,id)=>{node.edges=node.edges.filter(to=>nodes[to].edges.includes(id));});
+  const regions=[];
+  for(const [id,node] of nodes.entries()){
+    if(node.state!==1||node.region)continue;
+    const region=regions.length+1,queue=[id];
+    const bounds=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];
+    node.region=region;
+    for(let i=0;i<queue.length;i++){
+      const from=nodes[queue[i]],point=[minX+(from.x+.5)*cell,from.y,minZ+(from.z+.5)*cell];
+      point.forEach((v,k)=>{bounds[k]=Math.min(bounds[k],v);bounds[k+3]=Math.max(bounds[k+3],v);});
+      for(const to of from.edges)if(!nodes[to].region){nodes[to].region=region;queue.push(to);}
+    }
+    regions.push({id:region,cells:queue.length,area:queue.length*cell*cell,bounds});
+  }
+  const links=[];
+  if(jumps){
+    const maxTravel=Math.min(45,Math.floor(jump.run*(jump.ascent+Math.sqrt(2*(jump.height+3)/jump.fallGravity))/cell));
+    for(const [id,node] of nodes.entries()){
+      if(node.state!==1)continue;
+      for(const [dx,dz] of dirs){
+        if(node.edges.some(to=>nodes[to].x===node.x+dx&&nodes[to].z===node.z+dz))continue;
+        for(let step=2;step<=maxTravel;step++){
+          const x=node.x+dx*step,z=node.z+dz*step;
+          if(!valid(x,z))break;
+          let linked=false;
+          for(const to of columns[index(x,z)]){
+            const landing=nodes[to],rise=landing.y-node.y;
+            if(landing.state!==1||landing.region===node.region||rise>=jump.height||rise< -3)continue;
+            const duration=jump.ascent+Math.sqrt(2*(jump.height-rise)/jump.fallGravity);
+            if(step*cell>jump.run*duration+.05)continue;
+            let blocked=false;
+            for(let n=1;n<step;n++){
+              const time=n/step*duration;
+              const y=node.y+(time<=jump.ascent?jump.speed*time-jump.gravity*time*time/2:
+                jump.height-jump.fallGravity*(time-jump.ascent)**2/2);
+              const at=index(node.x+dx*n,node.z+dz*n);
+              if(overlaps(at,y,y+agent.height)||grid[at].some(sample=>sample.y>y+.06&&sample.y<y+agent.height-.03)){
+                blocked=true;break;
+              }
+            }
+            if(blocked)continue;
+            node.jumps.push(to);links.push({from:id,to,duration});linked=true;break;
+          }
+          if(linked)break;
+        }
+      }
+    }
+  }
+  return {nodes,columns,regions,links,width,height,minX,minZ,cell};
+}
+
+function navEditor(root,api){
+  const ui=setup(root,heading('Level geometry')+staticModelInput+buttons(btn('sample','Load sample level'))+
+    hint('Open a static GLB, glTF or OBJ level with upward-facing floors. Include local dependencies. Up to 140,000 triangles and 200 MB.')+
+    heading('Agent settings')+row(numeric('height','Height (m)',.3,4,1.65,.05),numeric('radius','Radius (m)',.05,2,.24,.05))+
+    row(numeric('slope','Max slope (°)',5,65,35),numeric('step','Max step (m)',.02,2,.26,.02))+
+    row(numeric('cell','Cell size (m)',.06,3,.22,.01),check('jumps','Use jump links',true))+
+    buttons(btn('build','Build navigation',true))+
+    heading('Path and report')+select('layer','Map height',[['auto','Topmost surface']])+
+    buttons(btn('clear','Clear points'),btn('png','Download PNG report'),btn('export','Download engine settings')),
+    statusBar+'<div id="$id-mapwrap" class="g33-report" hidden><div class="g33-legend">'+
+    '<span><i style="--swatch:#3ea987"></i>Walkable</span><span><i style="--swatch:#b58bee"></i>Unreachable</span>'+
+    '<span><i style="--swatch:#ff9f63"></i>Steep</span><span><i style="--swatch:#687580"></i>Clearance</span>'+
+    '<span><i style="--swatch:#7aafff"></i>Jump link</span><span><i style="--swatch:#ffe079"></i>Path</span></div>'+
+    '<canvas class="g33-navmap" id="$id-map" tabindex="0" aria-label="Navigation map. Click two cells, or use arrow keys and Enter to select points."></canvas>'+
+    '<p class="cap">Choose a start and destination on the map. Use arrow keys and Enter when the map has focus.</p></div>',api,'Orbit the level navigation preview');
+  const viewer=new Viewer(ui,{grid:false});
+  normalHint(viewer,'The navigation overlay');
+  const overlay=new T.Group(), job=useJob(rasterNavigation);
+  viewer.scene.add(overlay);
+  let model,parts,result,picked=[],path=[],reachable=new Set(),cursor=null,sourceVersion=0,settings=null;
+  const map=ui.$('map');
+  function point(node){return vec(result.minX+(node.x+.5)*result.cell,node.y+.035,result.minZ+(node.z+.5)*result.cell);}
+  function settingsFromUI(){
+    const agent=Object.fromEntries(['height','radius','slope','step'].map(k=>[k,ui.num(k)]));
+    return {agent,cell:ui.num('cell'),jump:api.movement(),jumps:ui.checked('jumps')};
+  }
+  function layerAt(x,z,walk=false){
+    const ids=result.columns[z*result.width+x]||[];
+    const level=ui.val('layer');
+    return ids.filter(id=>!walk||result.nodes[id].state===1).reduce((best,id)=>{
+      if(best===null)return id;
+      const A=result.nodes[id].y,B=result.nodes[best].y;
+      return (level==='auto'?A>B:Math.abs(A-+level)<Math.abs(B-+level))?id:best;
+    },null);
+  }
+  function pathFrom(start,end){
+    const parent=new Int32Array(result.nodes.length).fill(-1),queue=[start];
+    parent[start]=start;
+    for(let i=0;i<queue.length;i++){
+      const id=queue[i],node=result.nodes[id];
+      const links=[...node.edges,...node.jumps];
+      for(const to of links)if(parent[to]<0){parent[to]=id;queue.push(to);}
+    }
+    reachable=new Set(queue);
+    if(end===undefined||parent[end]<0)return [];
+    const trail=[end];
+    while(trail.at(-1)!==start)trail.push(parent[trail.at(-1)]);
+    return trail.reverse();
+  }
+  function getColor(node,id){
+    if(node.state===2)return '#ff9f63';
+    if(node.state===3)return '#687580';
+    return picked.length&&!reachable.has(id)?'#b58bee':'#3ea987';
+  }
+  function update(){
+    if(!result)return;
+    const {width,height,nodes,regions,links,cell}=result;
+    path=picked.length?pathFrom(...picked):[];
+    const scale=Math.max(2,Math.min(8,Math.floor(950/Math.max(width,height))));
+    map.width=width*scale;map.height=height*scale;
+    const g=map.getContext('2d');
+    g.fillStyle='#121824';g.fillRect(0,0,map.width,map.height);
+    for(let z=0;z<height;z++)for(let x=0;x<width;x++){
+      const id=layerAt(x,z);
+      if(id===null)continue;
+      g.fillStyle=getColor(nodes[id],id);g.fillRect(x*scale,z*scale,scale,scale);
+    }
+    const segment=(from,to,color,stroke=1)=>{
+      g.strokeStyle=color;g.lineWidth=stroke;g.beginPath();
+      g.moveTo((nodes[from].x+.5)*scale,(nodes[from].z+.5)*scale);
+      g.lineTo((nodes[to].x+.5)*scale,(nodes[to].z+.5)*scale);g.stroke();
+    };
+    for(const link of links)segment(link.from,link.to,'#7aafff');
+    for(let i=1;i<path.length;i++)segment(path[i-1],path[i],'#ffe079',Math.max(2,scale*.5));
+    for(const [index,id] of picked.entries()){
+      const {x,z}=nodes[id];
+      g.fillStyle=index?'#ffb86d':'#f3f9ff';g.beginPath();
+      g.arc((x+.5)*scale,(z+.5)*scale,Math.max(4,scale*.9),0,Math.PI*2);g.fill();
+    }
+    if(cursor){
+      g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(cursor[0]*scale,cursor[1]*scale,scale,scale);
+    }
+    freeGeometry(overlay);
+    for(const object of overlay.children)object.material.dispose();
+    overlay.clear();
+    const position=[],color=[],tints=new Map();
+    const half=cell*.46;
+    for(const [id,node] of nodes.entries()){
+      const p=point(node),key=getColor(node,id);
+      if(!tints.has(key))tints.set(key,new T.Color(key).toArray());
+      const tint=tints.get(key);
+      for(const [x,z] of [[-1,-1],[-1,1],[1,1],[-1,-1],[1,1],[1,-1]]){
+        position.push(p.x+x*half,p.y,p.z+z*half);color.push(...tint);
+      }
+    }
+    if(position.length)overlay.add(new T.Mesh(geometryOf({position,color}),new T.MeshBasicMaterial({
+      vertexColors:true,transparent:true,opacity:.66,depthWrite:false
+    })));
+    // A compact line mesh shows actual jump arcs and any selected path.
+    const lines=[],lineColors=[];
+    function line(a,b,tint){lines.push(...a.toArray(),...b.toArray());lineColors.push(...tint,...tint);}
+    const blue=new T.Color(0x85abff).toArray(),yellow=new T.Color(0xffdf75).toArray();
+    for(const {from,to,duration} of links.slice(0,350)){
+      const a=point(nodes[from]),b=point(nodes[to]);
+      let prev=a;
+      for(let k=1;k<=10;k++){
+        const pct=k/10,time=pct*duration;
+        const p=a.clone().lerp(b,pct), {jump}=settings;
+        p.y=a.y+(time<=jump.ascent?jump.speed*time-jump.gravity*time*time/2:
+          jump.height-jump.fallGravity*(time-jump.ascent)**2/2);
+        line(prev,p,blue);prev=p;
+      }
+    }
+    for(let i=1;i<path.length;i++){
+      const a=point(nodes[path[i-1]]),b=point(nodes[path[i]]);
+      a.y+=.13;b.y+=.13;line(a,b,yellow);
+    }
+    // Built from short cylinders because the shared runtime exposes meshes.
+    if(lines.length){
+      const shape=new T.CylinderGeometry(1,1,1,5);
+      const merged={position:[],color:[]},v=vec();
+      const transform=new T.Group();
+      for(let i=0;i<lines.length;i+=6){
+        cylinderBetween(transform,vec(...lines.slice(i,i+3)),vec(...lines.slice(i+3,i+6)),Math.max(.009,cell*.045));
+        transform.updateMatrix();
+        for(let k=0;k<shape.index.count;k++){
+          v.fromBufferAttribute(shape.attributes.position,shape.index.getX(k)).applyMatrix4(transform.matrix);
+          merged.position.push(...v.toArray());merged.color.push(...lineColors.slice(i,i+3));
+        }
+      }
+      shape.dispose();
+      overlay.add(new T.Mesh(geometryOf(merged),new T.MeshBasicMaterial({vertexColors:true})));
+    }
+    const walkable=nodes.filter(node=>node.state===1).length;
+    let text=walkable.toLocaleString()+' walkable cells · '+regions.length+' regions · '+links.length+' jump links · '+rounded(cell,2)+' m cells';
+    if(picked.length===1)text+=' · Start selected; choose a destination.';
+    if(picked.length===2)text+=path.length?' · Path found with '+path.length+' cells.':' · No path between these points.';
+    ui.status(text);
+    viewer.draw();
+  }
+  async function build(){
+    if(!parts?.length)return;
+    const requested=settingsFromUI();
+    const payload={...requested,parts:parts.map(part=>part.data),budget:innerWidth<680?11000:23000};
+    ui.status('Rasterizing surfaces and finding regions in a background worker…');
+    ui.$('export').disabled=ui.$('png').disabled=true;
+    try{
+      const built=await job.run(payload);
+      settings=requested;result=built;picked=[];cursor=null;overlay.visible=true;
+      const heights=[...new Set(built.nodes.filter(node=>node.state===1).map(node=>Math.round(node.y*2)/2))].sort((a,b)=>a-b);
+      ui.$('layer').replaceChildren(new Option('Topmost surface','auto'),...heights.slice(0,80).map(y=>new Option('Near '+y+' m',String(y))));
+      ui.$('mapwrap').hidden=false;
+      update();
+    }catch(error){if(error.name!=='AbortError'){ui.status(error.message);throw error;}}
+    finally{ui.$('export').disabled=ui.$('png').disabled=!result;}
+  }
+  function use(object,name){
+    if(G.triangles(object)>140000){G.disposeObject(object);throw new Error('Use up to 140,000 triangles for navigation builds.');}
+    let geometry;
+    try{geometry=readParts(object);}catch(error){G.disposeObject(object);throw error;}
+    job.cancel();
+    if(model)G.disposeObject(model.object);
+    parts=geometry;model={object,name};result=null;
+    overlay.visible=false;ui.$('mapwrap').hidden=true;
+    viewer.setModel(object);
+    build().catch(error=>api.toast(error.message));
+  }
+  function loadLevel(shapes){sourceVersion++;use(blockModel(shapes),'greybox');}
+  function choose(x,z){
+    if(!result||x<0||z<0||x>=result.width||z>=result.height)return;
+    const id=layerAt(x,z,true);
+    if(id===null){ui.status('Choose a green or purple cell with room for this agent.');return;}
+    if(picked.length===2)picked=[];
+    picked.push(id);update();
+  }
+  ui.on('model','change',async e=>{
+    const files=[...e.target.files];e.target.value='';
+    if(!files.length)return;
+    const revision=++sourceVersion;
+    try{
+      const loaded=await G.loadModel(files);
+      if(revision===sourceVersion)use(loaded.object,loaded.name);
+      else G.disposeObject(loaded.object);
+    }catch(error){if(revision===sourceVersion)ui.status(error.message);}
+  });
+  ui.on('sample','click',()=>loadLevel(demoLevel()));
+  ui.run('build',build);
+  ui.on('layer','change',update);
+  ui.on('clear','click',()=>{picked=[];update();});
+  map.addEventListener('click',e=>{
+    const rect=map.getBoundingClientRect();
+    choose(Math.floor((e.clientX-rect.left)/rect.width*result.width),Math.floor((e.clientY-rect.top)/rect.height*result.height));
+  });
+  map.addEventListener('keydown',e=>{
+    if(!result)return;
+    const vector={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+    if(!vector&&e.key!=='Enter'&&e.key!==' ')return;
+    e.preventDefault();e.stopPropagation();
+    if(!cursor){
+      const node=result.nodes.find(value=>value.state===1);
+      cursor=node?[node.x,node.z]:[0,0];
+    }
+    if(vector){
+      cursor=[G.clamp(cursor[0]+vector[0],0,result.width-1),G.clamp(cursor[1]+vector[1],0,result.height-1)];update();
+    }else choose(...cursor);
+  });
+  async function report(){
+    if(!result)throw new Error('Build navigation first.');
+    const width=Math.max(620,map.width+32),canvas=G.canvas(width,map.height+117);
+    const g=canvas.getContext('2d');
+    g.fillStyle='#131926';g.fillRect(0,0,width,canvas.height);
+    g.font='bold 21px system-ui';g.fillStyle='#f1f6ff';g.fillText('Gamekit navigation report',16,28);
+    g.font='13px system-ui';g.fillStyle='#bbc8dc';g.fillText(ui.$('status').textContent,16,52,width-32);
+    g.drawImage(map,16,68);
+    const legend=[['#3ea987','Walkable'],['#b58bee','Unreachable'],['#ff9f63','Steep'],['#687580','Clearance'],['#7aafff','Jumps'],['#ffe079','Path']];
+    let x=16;
+    for(const [color,label] of legend){
+      g.fillStyle=color;g.fillRect(x,canvas.height-25,10,10);
+      g.fillStyle='#e0e8f6';g.fillText(label,x+15,canvas.height-15);x+=g.measureText(label).width+31;
+    }
+    return api.png(canvas);
+  }
+  ui.run('png',async()=>api.save(model.name+'_navigation.png',await report()));
+  ui.run('export',async()=>{
+    const {agent}=settings,ref=picked[0]??result.nodes.findIndex(node=>node.state===1);
+    const connected=ref>=0?(()=>{pathFrom(ref);return reachable;})():new Set();
+    const reached=new Set([...connected].map(id=>result.nodes[id].region));
+    const json={units:'metres',agent,cellSize:result.cell,jump:settings.jumps?settings.jump:null,
+      unreachableRegions:result.regions.filter(region=>!reached.has(region.id)),
+      regions:result.regions,links:result.links.map(({from,to,duration})=>({from:point(result.nodes[from]).toArray(),to:point(result.nodes[to]).toArray(),duration})),
+      selectedPath:path.map(id=>point(result.nodes[id]).toArray())};
+    const godot='[gd_resource type="NavigationMesh" format=3]\n\n[resource]\nagent_height = '+agent.height+
+      '\nagent_radius = '+agent.radius+'\nagent_max_climb = '+agent.step+'\nagent_max_slope = '+agent.slope+'\ncell_size = '+result.cell+'\n';
+    const float=value=>Number(value).toFixed(4)+'f';
+    const unity='using UnityEngine.AI;\n\npublic static class GamekitNavSettings\n{\n'+
+      '    public static NavMeshBuildSettings Apply(NavMeshAgent agent)\n    {\n'+
+      '        agent.height = '+float(agent.height)+';\n        agent.radius = '+float(agent.radius)+';\n'+
+      '        var settings = NavMesh.GetSettingsByID(agent.agentTypeID);\n'+
+      '        settings.agentHeight = agent.height;\n        settings.agentRadius = agent.radius;\n'+
+      '        settings.agentClimb = '+float(agent.step)+';\n        settings.agentSlope = '+float(agent.slope)+';\n'+
+      '        settings.overrideVoxelSize = true;\n        settings.voxelSize = '+float(result.cell)+';\n'+
+      '        return settings;\n    }\n}\n';
+    await ui.zip(model.name+'_navigation',[G.file('unreachable-areas.json',G.json(json)),G.file('GamekitNavigationMesh.tres',godot),
+      G.file('GamekitNavSettings.cs',unity),G.file('navigation.png',await report()),
+      G.file('Setup.txt','In Godot 4, assign GamekitNavigationMesh.tres to a NavigationRegion3D and bake it against your level.\nIn Unity, call GamekitNavSettings.Apply(agent) before building with NavMeshBuilder.\nUse the JSON coordinates for optional manual jump links. The raster preview is an estimate and can differ from the engine bake.\n')]);
+    if(picked.length)pathFrom(...picked);else reachable.clear();
+  });
+  loadLevel(demoLevel());
+  return {viewer,loadLevel};
+}
+
+function modularEditor(root,api){
+  const ui=setup(root,heading('Kit pieces')+
+    '<label class="btn g3-upload">Open local pieces<input class="sr-only" id="$id-files" type="file" multiple accept=".glb,.gltf,.obj,.bin,.mtl,image/*"></label>'+
+    hint('Select up to 12 static GLB, glTF or OBJ pieces and any local dependencies. Units are metres. The pivot is expected at the centre of the piece on its base.')+
+    buttons(btn('sample','Load sample kit'))+heading('Grid and seam')+
+    row(numeric('grid','Grid size (m)',.25,20,4,.25),numeric('tolerance','Tolerance (mm)',.1,100,3,.5))+
+    row(select('first','First piece',[]),select('second','Second piece',[]))+
+    row(select('axis','Seam direction',[['x','X axis'],['z','Z axis']]),
+      select('mode','Preview',[['room','Test room'],['pair','Selected seam']]))+
+    buttons(btn('export','Download kit report',true)),
+    statusBar+'<div class="g33-report" id="$id-report"></div>',api,'Orbit the modular test room and highlighted seams');
+  const viewer=new Viewer(ui);
+  normalHint(viewer,'The modular kit preview');
+  const overlay=new T.Group();
+  viewer.scene.add(overlay);
+  let pieces=[],revision=0,last;
+  const metres=value=>rounded(value*1000,1);
+  function analyze(object,name){
+    if(G.triangles(object)>35000)throw new Error(name+' exceeds 35,000 triangles.');
+    const parts=readParts(object),box=new T.Box3().setFromObject(object),size=box.getSize(vec());
+    const centre=box.getCenter(vec());
+    const pivot=vec(centre.x,box.min.y,centre.z);
+    const flat=size.y<Math.max(size.x,size.z)*.18;
+    return {object,name,parts,box,size,pivot,flat};
+  }
+  function scaleError(piece,grid){
+    const nominal=value=>Math.max(grid,Math.round(value/grid)*grid);
+    const delta=value=>metres(value-nominal(value));
+    return {name:piece.name,
+      sizeMetres:piece.size.toArray().map(value=>rounded(value,5)),
+      gridErrorMm:{x:(!piece.flat&&piece.size.x<grid/2)?null:delta(piece.size.x),
+        y:piece.flat?null:delta(piece.size.y),z:(!piece.flat&&piece.size.z<grid/2)?null:delta(piece.size.z)},
+      pivotCorrectionMm:piece.pivot.toArray().map(metres)};
+  }
+  function seam(a,b,axis,grid,tolerance){
+    const across=axis==='x'?'z':'x',component=axis==='x'?0:2,other=axis==='x'?2:0;
+    const gap=grid+b.box.min[axis]-a.box.max[axis];
+    const span=Math.min(a.box.max[across],b.box.max[across])-Math.max(a.box.min[across],b.box.min[across]);
+    const height=Math.min(a.box.max.y,b.box.max.y)-Math.max(a.box.min.y,b.box.min.y);
+    const edgeMismatch=Math.max(
+      Math.abs(a.box.min[across]-b.box.min[across]),Math.abs(a.box.max[across]-b.box.max[across]),
+      Math.abs(a.box.min.y-b.box.min.y),Math.abs(a.box.max.y-b.box.max.y));
+    function border(piece,edge){
+      const sample=new Map();
+      for(const {data:{position}} of piece.parts){
+        for(let i=0;i<position.length;i+=3){
+          if(Math.abs(position[i+component]-edge)>Math.max(tolerance,.001))continue;
+          const pair=[position[i+other],position[i+1]];
+          sample.set(pair.map(value=>Math.round(value*10000)).join(','),pair);
+        }
+      }
+      const points=[...sample.values()];
+      return points.length>450?points.filter((_,i)=>i%Math.ceil(points.length/450)===0):points;
+    }
+    const left=border(a,a.box.max[axis]),right=border(b,b.box.min[axis]);
+    const farthest=(source,target)=>source.reduce((max,[x,y])=>Math.max(max,target.reduce((min,[u,v])=>
+      Math.min(min,Math.hypot(x-u,y-v)),Infinity)),0);
+    const borderMismatch=left.length&&right.length?metres(Math.max(farthest(left,right),farthest(right,left))):null;
+    const warning=[];
+    if(gap>tolerance)warning.push('gap');
+    else if(gap< -tolerance)warning.push('overlap');
+    if(edgeMismatch>tolerance||borderMismatch>tolerance*1000)warning.push('mismatched edge');
+    if(span<=0||height<=0)warning.push('no shared contact');
+    return {first:a.name,second:b.name,axis,gridMetres:grid,gapMm:metres(gap),
+      extentMismatchMm:metres(edgeMismatch),borderMismatchMm:borderMismatch,status:warning.join(', ')||'aligned'};
+  }
+  function marker(point,size,tint){
+    const mesh=new T.Mesh(new T.BoxGeometry(...size),new T.MeshBasicMaterial({color:tint,transparent:true,opacity:.58}));
+    mesh.position.set(...point);overlay.add(mesh);
+  }
+  function refresh(refit=false){
+    if(!pieces.length)return;
+    const grid=ui.num('grid'),tolerance=ui.num('tolerance')/1000,axis=ui.val('axis');
+    const a=pieces[+ui.val('first')]??pieces[0],b=pieces[+ui.val('second')]??pieces[0];
+    const report=pieces.map(piece=>scaleError(piece,grid)),joint=seam(a,b,axis,grid,tolerance);
+    const room=[];
+    const group=new T.Group();
+    function place(piece,x,z,yaw=0){
+      const model=G.cloneModel(piece.object),parent=new T.Group();
+      parent.position.set(x,0,z);parent.rotation.y=yaw;parent.add(model);group.add(parent);
+    }
+    freeGeometry(overlay);
+    for(const child of overlay.children)child.material.dispose();
+    overlay.clear();
+    if(ui.val('mode')==='pair'){
+      place(a,0,0);
+      place(b,axis==='x'?grid:0,axis==='z'?grid:0);
+      const label=(joint.gapMm+1000*a.box.max[axis]*2)/2000;
+      const width=Math.max(.035,Math.abs(joint.gapMm)/1000);
+      const midpoint=(Math.max(a.box.max.y,b.box.max.y)+Math.min(a.box.min.y,b.box.min.y))/2;
+      const height=Math.max(.07,Math.max(a.size.y,b.size.y));
+      const across=Math.max(.1,Math.min(axis==='x'?a.size.z:a.size.x,axis==='x'?b.size.z:b.size.x));
+      const color=joint.status==='aligned'?cyan:joint.gapMm< -tolerance*1000?0xf07c91:amber;
+      marker(axis==='x'?[label,midpoint,0]:[0,midpoint,label],
+        axis==='x'?[width,height,across]:[across,height,width],color);
+    }else{
+      const floors=pieces.filter(piece=>piece.flat);
+      const walls=pieces.filter(piece=>!piece.flat);
+      const floor=floors.length?floors:pieces;
+      for(let z=0;z<2;z++)for(let x=0;x<2;x++)place(floor[(x+z*2)%floor.length],(x-.5)*grid,(z-.5)*grid);
+      if(floors.length){
+        for(let i=0;i<4;i++){
+          const angle=i*Math.PI/2;
+          for(let j=0;j<2&&walls.length;j++){
+            const u=(j-.5)*grid,v=-grid;
+            place(walls[(i*2+j)%walls.length],Math.cos(angle)*u+Math.sin(angle)*v,-Math.sin(angle)*u+Math.cos(angle)*v,angle);
+          }
+        }
+      }
+      for(let z=0;z<2;z++){
+        const first=floor[(z*2)%floor.length],second=floor[(z*2+1)%floor.length];
+        const line=seam(first,second,'x',grid,tolerance);
+        room.push(line);
+        if(line.status!=='aligned')marker([0,Math.max(first.box.max.y,second.box.max.y)+.02,(z-.5)*grid],[.075,.045,grid],amber);
+      }
+      for(let x=0;x<2;x++){
+        const first=floor[x%floor.length],second=floor[(x+2)%floor.length];
+        const line=seam(first,second,'z',grid,tolerance);
+        room.push(line);
+        if(line.status!=='aligned')marker([(x-.5)*grid,Math.max(first.box.max.y,second.box.max.y)+.02,0],[grid,.045,.075],amber);
+      }
+    }
+    if(!viewer.object||refit)viewer.setModel(group);
+    else{viewer.scene.remove(viewer.object);viewer.object=group;viewer.scene.add(group);viewer.draw();}
+    last={units:'metres',toleranceMm:tolerance*1000,gridMetres:grid,pieces:report,selectedSeam:joint,roomFloorSeams:room};
+    const millimetres=value=>value===null?'—':value.toLocaleString();
+    ui.$('report').innerHTML='<p><strong>Selected seam</strong> · '+G.html(a.name)+' → '+G.html(b.name)+
+      ' · '+joint.status+'</p><p>Gap / overlap '+joint.gapMm+' mm · Extent mismatch '+joint.extentMismatchMm+
+      ' mm · Border vertex mismatch '+millimetres(joint.borderMismatchMm)+' mm</p>'+
+      '<table><caption>Grid and pivot errors in millimetres</caption><thead><tr><th>Piece</th><th>Size Δ X / Y / Z</th>'+
+      '<th>Pivot correction X / Y / Z</th></tr></thead><tbody>'+
+      report.map(p=>'<tr><th scope="row">'+G.html(p.name)+'</th><td>'+Object.values(p.gridErrorMm).map(millimetres).join(' / ')+
+        '</td><td>'+p.pivotCorrectionMm.map(millimetres).join(' / ')+'</td></tr>').join('')+'</tbody></table>';
+    ui.status(pieces.length+' pieces · '+joint.status+' · '+rounded(tolerance*1000,1)+' mm tolerance');
+  }
+  function use(source){
+    for(const piece of pieces)G.disposeObject(piece.object);
+    pieces=source;
+    for(const id of ['first','second']){
+      ui.$(id).replaceChildren(...pieces.map((piece,index)=>new Option(piece.name,String(index))));
+    }
+    ui.set('second',Math.min(1,pieces.length-1));
+    refresh(true);
+  }
+  function loadSample(){
+    const sample=[
+      ['Floor A',4,.2,4,0,0,0,0x6b9baf],
+      ['Floor B',3.92,.2,4,.03,0,-.03,0x7e80b7],
+      ['Wall A',4,4,.24,0,0,0,0x858eb0],
+      ['Wall B',4.035,4,.24,-.025,0,0,0x9574a6]
+    ];
+    return sample.map(([name,w,h,d,x,y,z,tint])=>{
+      const object=new T.Group(),mesh=new T.Mesh(shapeGeometry({type:'box',w,h,d}),new T.MeshStandardMaterial({color:tint}));
+      mesh.position.set(x,y,z);object.add(mesh);return analyze(object,name);
+    });
+  }
+  ui.on('files','change',async e=>{
+    const files=[...e.target.files];e.target.value='';
+    if(!files.length)return;
+    const ticket=++revision;
+    const models=files.filter(acceptModel), dependencies=files.filter(file=>!acceptModel(file));
+    const output=[];
+    try{
+      if(!models.length||models.length>12)throw new Error('Select between 1 and 12 model files.');
+      if(files.reduce((sum,file)=>sum+file.size,0)>200*1024*1024)throw new Error('Select up to 200 MB across the kit.');
+      ui.status('Checking local kit geometry…');
+      for(const file of models){
+        if(ticket!==revision)break;
+        const result=await G.loadModel([file,...dependencies]);
+        try{output.push(analyze(result.object,result.name));}
+        catch(error){G.disposeObject(result.object);throw error;}
+      }
+      if(ticket===revision)use(output);
+      else for(const piece of output)G.disposeObject(piece.object);
+    }catch(error){
+      for(const piece of output)G.disposeObject(piece.object);
+      if(ticket===revision)ui.status(error.message);
+    }
+  });
+  ui.on('sample','click',()=>{revision++;use(loadSample());});
+  for(const id of ['grid','tolerance','first','second','axis'])ui.on(id,'change',()=>refresh(true));
+  ui.on('mode','change',()=>refresh(true));
+  ui.run('export',async()=>{
+    const summary=['piece,width_m,height_m,depth_m,grid_x_mm,grid_y_mm,grid_z_mm,pivot_x_mm,pivot_y_mm,pivot_z_mm',
+      ...last.pieces.map(piece=>[G.csv(piece.name),...piece.sizeMetres,...Object.values(piece.gridErrorMm),...piece.pivotCorrectionMm].join(','))].join('\n')+'\n';
+    const corrections=last.pieces.map(piece=>piece.name+' needs a pivot offset of ('+piece.pivotCorrectionMm.join(', ')+') mm in model space.').join('\n');
+    const note='The offsets are measured from the supplied model origin to the centre of its bounding box at floor level.\n\n'+
+      corrections+'\n\nIn Godot 4, offset the mesh child by the negative of the correction in metres under a Node3D at the desired origin.\n'+
+      'In Unity, use a parent Transform at the desired origin and offset the mesh child by the negative of the correction in metres.\n'+
+      'These notes use glTF axes. Account for any axis conversion in your importer. Different vertex spacing can flag an edge even if the piece bounds touch.\n';
+    await ui.zip('gamekit_modular_kit',[G.file('kit-pieces.csv',summary),G.file('kit-report.json',G.json(last)),G.file('Pivot setup.txt',note)]);
+  });
+  use(loadSample());
+  return {viewer};
+}
+
+function walkerGodot(p){
+  return `extends Node3D
+## Put optional Body, Hip_1, Knee_1 and Foot_1 placeholders under this node.
+## Set move_target to move the rig over colliders, or leave it empty.
+@export var move_target: Node3D
+@export_flags_3d_physics var ground_mask: int = 1
+@export var fallback_ground_y: float = 0.0
+@export var body_width: float = ${p.width.toFixed(3)}
+@export var body_depth: float = ${p.depth.toFixed(3)}
+@export_range(2, 8) var leg_count: int = ${p.count}
+@export var leg_length: float = ${p.length.toFixed(3)}
+@export var step_height: float = ${p.height.toFixed(3)}
+@export var steps_per_second: float = ${p.rate.toFixed(3)}
+@export var move_speed: float = ${p.speed.toFixed(3)}
+@export var stride: float = ${p.stride.toFixed(3)}
+@export_enum("Alternating", "Wave", "Together") var gait: int = ${p.gait}
+var _body: Node3D
+var _hips: Array[Node3D] = []
+var _knees: Array[Node3D] = []
+var _feet: Array[Node3D] = []
+var _planted: Array[Vector3] = []
+var _starts: Array[Vector3] = []
+var _ends: Array[Vector3] = []
+var _progress: Array[float] = []
+var _beats: Array[int] = []
+var _clock: float = 0.0
+var _yaw: float = 0.0
+
+func _joint(label: String) -> Node3D:
+	var node := get_node_or_null(NodePath(label)) as Node3D
+	if node == null:
+		node = Node3D.new()
+		node.name = label
+		add_child(node)
+	return node
+
+func _ready() -> void:
+	_yaw = global_rotation.y
+	_body = _joint("Body")
+	for i in range(leg_count):
+		var suffix := "_" + str(i + 1)
+		_hips.append(_joint("Hip" + suffix))
+		_knees.append(_joint("Knee" + suffix))
+		_feet.append(_joint("Foot" + suffix))
+		var neutral := global_position + _rest(i, true)
+		neutral.y = _ground(neutral)
+		_planted.append(neutral)
+		_starts.append(neutral)
+		_ends.append(neutral)
+		_progress.append(1.0)
+		_beats.append(floori(_phase(i)))
+
+func _ground(point: Vector3) -> float:
+	var query := PhysicsRayQueryParameters3D.create(point + Vector3.UP * 4.0, point - Vector3.UP * 8.0, ground_mask)
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return fallback_ground_y
+	var ground: Vector3 = hit["position"]
+	return ground.y
+
+func _rest(index: int, foot: bool) -> Vector3:
+	var side := -1.0 if index % 2 == 0 else 1.0
+	var pairs := ceili(leg_count / 2.0)
+	var spread := float(index / 2) / float(pairs - 1) - 0.5 if pairs > 1 else 0.0
+	var x := side * (body_width * 0.43 + (leg_length * 0.43 if foot else 0.0))
+	var z := spread * body_depth * (1.48 if foot else 0.87)
+	return Vector3(x, 0.0, z).rotated(Vector3.UP, _yaw)
+
+func _phase(index: int) -> float:
+	if gait == 1:
+		return float(index) / float(leg_count)
+	if gait == 2:
+		return 0.0
+	return float((index + index / 2) % 2) * 0.5
+
+func _knee(hip: Vector3, foot: Vector3, pole: Vector3) -> Vector3:
+	var direction := foot - hip
+	var length := maxf(direction.length(), 0.00001)
+	var axis := direction / length if direction.length_squared() > 0.000001 else Vector3.DOWN
+	var half := minf(length, leg_length * 0.999) * 0.5
+	var bend := pole - axis * pole.dot(axis)
+	if bend.length_squared() < 0.00001:
+		bend = Vector3.FORWARD.slide(axis)
+	var height := sqrt(maxf(0.0, pow(leg_length * 0.5, 2.0) - half * half))
+	return hip + axis * half + bend.normalized() * height
+
+func _physics_process(delta: float) -> void:
+	var movement := Vector3.ZERO
+	if is_instance_valid(move_target):
+		var offset := move_target.global_position - global_position
+		offset.y = 0.0
+		if offset.length() > 0.1:
+			movement = offset.normalized()
+			_yaw = lerp_angle(_yaw, atan2(movement.x, movement.z), minf(1.0, delta * 5.0))
+			global_position += movement * minf(move_speed * delta, offset.length())
+	var base := global_position
+	var ground_y := _ground(base)
+	var body_height := minf(leg_length * 0.8, body_width * 0.55 + leg_length * 0.22)
+	_body.global_position = Vector3(base.x, ground_y + body_height, base.z)
+	_body.global_rotation.y = _yaw
+	_clock += delta * steps_per_second
+	for i in range(leg_count):
+		var neutral := Vector3(base.x, ground_y, base.z) + _rest(i, true)
+		neutral.y = _ground(neutral)
+		var beat := floori(_clock + _phase(i))
+		if beat != _beats[i]:
+			_beats[i] = beat
+			if _progress[i] >= 1.0 and _planted[i].distance_to(neutral) > stride * 0.37:
+				_starts[i] = _planted[i]
+				var destination := neutral + movement * stride * 0.55
+				destination.y = _ground(destination)
+				_ends[i] = destination
+				_progress[i] = 0.0
+		if _progress[i] < 1.0:
+			_progress[i] = minf(1.0, _progress[i] + delta * steps_per_second / 0.65)
+			var t := _progress[i]
+			_planted[i] = _starts[i].lerp(_ends[i], t * t * (3.0 - 2.0 * t))
+			_planted[i].y += sin(PI * t) * step_height
+		var hip := _body.global_position + _rest(i, false)
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var pole := Vector3(side, 0.55, 0.15).rotated(Vector3.UP, _yaw)
+		_hips[i].global_position = hip
+		var foot := hip + (_planted[i] - hip).limit_length(leg_length * 0.999)
+		_knees[i].global_position = _knee(hip, foot, pole)
+		_feet[i].global_position = foot
+`;
+}
+
+function walkerUnity(p){
+  const float=value=>value.toFixed(3)+'f';
+  return `using UnityEngine;
+
+public sealed class GamekitCreatureWalker : MonoBehaviour
+{
+    public Transform moveTarget;
+    public LayerMask groundMask = 1;
+    public float fallbackGroundY;
+    public float bodyWidth = ${float(p.width)}, bodyDepth = ${float(p.depth)};
+    [Range(2, 8)] public int legCount = ${p.count};
+    public float legLength = ${float(p.length)}, stepHeight = ${float(p.height)};
+    public float stepsPerSecond = ${float(p.rate)}, moveSpeed = ${float(p.speed)}, stride = ${float(p.stride)};
+    public enum Gait { Alternating, Wave, Together }
+    public Gait gait = Gait.${['Alternating','Wave','Together'][p.gait]};
+
+    private Transform body;
+    private Transform[] hips, knees, feet;
+    private Vector3[] planted, starts, ends;
+    private float[] progress;
+    private int[] beats;
+    private float clock, yaw;
+    private int count;
+
+    private Transform Joint(string label)
+    {
+        Transform joint = transform.Find(label);
+        if (joint != null) return joint;
+        joint = new GameObject(label).transform;
+        joint.SetParent(transform, false);
+        return joint;
+    }
+
+    private void Start()
+    {
+        count = Mathf.Clamp(legCount, 2, 8);
+        yaw = transform.eulerAngles.y;
+        body = Joint("Body");
+        hips = new Transform[count]; knees = new Transform[count]; feet = new Transform[count];
+        planted = new Vector3[count]; starts = new Vector3[count]; ends = new Vector3[count];
+        progress = new float[count]; beats = new int[count];
+        for (int i = 0; i < count; i++)
+        {
+            string suffix = "_" + (i + 1);
+            hips[i] = Joint("Hip" + suffix);
+            knees[i] = Joint("Knee" + suffix);
+            feet[i] = Joint("Foot" + suffix);
+            planted[i] = transform.position + Rest(i, true);
+            planted[i].y = Ground(planted[i]);
+            starts[i] = ends[i] = planted[i];
+            progress[i] = 1f;
+            beats[i] = Mathf.FloorToInt(Phase(i));
+        }
+    }
+
+    private float Ground(Vector3 point)
+    {
+        return Physics.Raycast(point + Vector3.up * 4f, Vector3.down, out RaycastHit hit, 12f, groundMask, QueryTriggerInteraction.Ignore)
+            ? hit.point.y : fallbackGroundY;
+    }
+
+    private Vector3 Rest(int i, bool foot)
+    {
+        float side = i % 2 == 0 ? -1f : 1f;
+        int pairs = (count + 1) / 2;
+        float spread = pairs > 1 ? (float)(i / 2) / (pairs - 1) - 0.5f : 0f;
+        return Quaternion.Euler(0f, yaw, 0f) * new Vector3(
+            side * (bodyWidth * 0.43f + (foot ? legLength * 0.43f : 0f)), 0f,
+            spread * bodyDepth * (foot ? 1.48f : 0.87f));
+    }
+
+    private float Phase(int i)
+    {
+        if (gait == Gait.Wave) return (float)i / count;
+        if (gait == Gait.Together) return 0f;
+        return ((i + i / 2) % 2) * 0.5f;
+    }
+
+    private Vector3 SolveKnee(Vector3 hip, Vector3 foot, Vector3 pole)
+    {
+        Vector3 delta = foot - hip;
+        Vector3 axis = delta.sqrMagnitude > 0.000001f ? delta.normalized : Vector3.down;
+        float half = Mathf.Min(delta.magnitude, legLength * 0.999f) * 0.5f;
+        Vector3 bend = Vector3.ProjectOnPlane(pole, axis);
+        if (bend.sqrMagnitude < 0.00001f) bend = Vector3.ProjectOnPlane(Vector3.forward, axis);
+        float height = Mathf.Sqrt(Mathf.Max(0f, legLength * legLength * 0.25f - half * half));
+        return hip + axis * half + bend.normalized * height;
+    }
+
+    private void FixedUpdate()
+    {
+        float dt = Time.fixedDeltaTime;
+        Vector3 movement = Vector3.zero;
+        if (moveTarget != null)
+        {
+            Vector3 offset = moveTarget.position - transform.position;
+            offset.y = 0f;
+            if (offset.magnitude > 0.1f)
+            {
+                movement = offset.normalized;
+                yaw = Mathf.LerpAngle(yaw, Mathf.Atan2(movement.x, movement.z) * Mathf.Rad2Deg, Mathf.Min(1f, dt * 5f));
+                transform.position += movement * Mathf.Min(moveSpeed * dt, offset.magnitude);
+            }
+        }
+        Vector3 root = transform.position;
+        float groundY = Ground(root);
+        float bodyHeight = Mathf.Min(legLength * 0.8f, bodyWidth * 0.55f + legLength * 0.22f);
+        body.SetPositionAndRotation(new Vector3(root.x, groundY + bodyHeight, root.z), Quaternion.Euler(0f, yaw, 0f));
+        clock += dt * stepsPerSecond;
+        for (int i = 0; i < count; i++)
+        {
+            Vector3 neutral = new Vector3(root.x, groundY, root.z) + Rest(i, true);
+            neutral.y = Ground(neutral);
+            int beat = Mathf.FloorToInt(clock + Phase(i));
+            if (beat != beats[i])
+            {
+                beats[i] = beat;
+                if (progress[i] >= 1f && Vector3.Distance(planted[i], neutral) > stride * 0.37f)
+                {
+                    starts[i] = planted[i];
+                    Vector3 destination = neutral + movement * stride * 0.55f;
+                    destination.y = Ground(destination);
+                    ends[i] = destination;
+                    progress[i] = 0f;
+                }
+            }
+            if (progress[i] < 1f)
+            {
+                progress[i] = Mathf.Min(1f, progress[i] + dt * stepsPerSecond / 0.65f);
+                float t = progress[i];
+                planted[i] = Vector3.Lerp(starts[i], ends[i], t * t * (3f - 2f * t));
+                planted[i].y += Mathf.Sin(Mathf.PI * t) * stepHeight;
+            }
+            Vector3 hip = body.position + Rest(i, false);
+            float side = i % 2 == 0 ? -1f : 1f;
+            Vector3 pole = Quaternion.Euler(0f, yaw, 0f) * new Vector3(side, 0.55f, 0.15f);
+            hips[i].position = hip;
+            Vector3 foot = hip + Vector3.ClampMagnitude(planted[i] - hip, legLength * 0.999f);
+            knees[i].position = SolveKnee(hip, foot, pole);
+            feet[i].position = foot;
+        }
+    }
+}
+`;
+}
+
+function walkerEditor(root,api){
+  const ui=setup(root,heading('Creature')+
+    select('preset','Preset',[['scout','Scout spider'],['crab','Six-leg crab'],['mech','Two-leg mech']])+
+    row(numeric('count','Legs',2,8,8),numeric('length','Leg length (m)',.45,3,1.28,.05))+
+    row(numeric('width','Body width (m)',.25,2.6,.86,.03),numeric('depth','Body depth (m)',.25,3,1.18,.05))+
+    select('segments','Leg preview',[['2','Two segments'],['3','Two bones with feet']])+
+    heading('Gait and terrain')+
+    select('gait','Gait',[[0,'Alternating'],[1,'Wave'],[2,'Together']])+
+    row(numeric('height','Step lift (m)',.04,1,.23,.01),numeric('rate','Steps per second',.4,5,2.3,.1))+
+    row(numeric('stride','Stride (m)',.12,1.45,.55,.02),numeric('speed','Speed (m/s)',.15,4,.9,.05))+
+    check('camera','Frame the creature',true)+check('follow','Follow the pointer')+check('demo','Walk the sample course',!matchMedia('(prefers-reduced-motion: reduce)').matches)+
+    buttons(btn('pause','Pause'),btn('reset','Reset pose'))+
+    hint('Click the floor to set a target, or enable pointer following. Drag to orbit the view.')+
+    heading('Engine export')+buttons(btn('export','Download walker scripts',true)),
+    statusBar,api,'Procedural creature on a bumpy course');
+  const viewer=new Viewer(ui,{grid:false});
+  normalHint(viewer,'The animated walker');
+  const ground=(x,z)=>.11*Math.sin(x*1.1)*Math.cos(z*.83)+.29*Math.exp(-((x-2.3)**2+(z+1)**2)*.45)
+    +.26*Math.exp(-((x+2.8)**2+(z-1.4)**2)*.55);
+  const course=new T.Group(),rig=new T.Group();
+  const bodyPaint=new T.MeshStandardMaterial({color:0x586ca7,roughness:.62});
+  const shellPaint=new T.MeshStandardMaterial({color:0x9ea9ea,roughness:.52});
+  const bonePaint=new T.MeshStandardMaterial({color:0x8096cf,roughness:.7});
+  const solePaint=new T.MeshStandardMaterial({color:0xebbd83,roughness:.65});
+  const liftedPaint=new T.MeshStandardMaterial({color:0x7deaac,roughness:.65});
+  const lamp=new T.MeshBasicMaterial({color:0x7df1c4});
+  const floor=new T.BoxGeometry();
+  const Attribute=floor.getAttribute('position').constructor;
+  const color=new T.Color(),tile=36,points=[],tints=[],indices=[];
+  for(let z=0;z<=tile;z++)for(let x=0;x<=tile;x++){
+    const X=(x/tile-.5)*15,Z=(z/tile-.5)*15,y=ground(X,Z);
+    points.push(X,y,Z);color.set(y>.14?0x586b84:0x344555);
+    color.multiplyScalar((x+z)%2===0?1:.93);tints.push(...color.toArray());
+  }
+  for(let z=0;z<tile;z++)for(let x=0;x<tile;x++){
+    const i=z*(tile+1)+x;
+    indices.push(i,i+tile+1,i+1,i+1,i+tile+1,i+tile+2);
+  }
+  floor.setIndex(indices);floor.clearGroups();floor.deleteAttribute('uv');floor.deleteAttribute('normal');
+  floor.setAttribute('position',new Attribute(points,3));floor.setAttribute('color',new Attribute(tints,3));floor.computeVertexNormals();
+  course.add(new T.Mesh(floor,new T.MeshStandardMaterial({vertexColors:true,roughness:1})));
+  const targetMarker=new T.Mesh(new T.TorusGeometry(.22,.018,8,28),lamp);targetMarker.rotation.x=Math.PI/2;course.add(targetMarker,rig);
+  const body=new T.Group();
+  const shell=new T.Mesh(new T.SphereGeometry(1,24,16),bodyPaint),back=new T.Mesh(new T.SphereGeometry(1,24,16),shellPaint);
+  const eye=new T.Mesh(new T.BoxGeometry(.12,.075,.04),lamp);
+  body.add(shell,back,eye);rig.add(body);
+  const hardware=new T.Group(),boneGeo=new T.CylinderGeometry(1,1,1,8),jointGeo=new T.SphereGeometry(1,12,8);
+  rig.add(hardware);
+  const center=vec(-2,0,-1.5),target=vec(3,0,2);
+  let yaw=.4,steps=0,simTime=0,paused=false,settings,legs=[];
+  function read(){
+    const values=Object.fromEntries(['count','width','depth','length','height','rate','stride','speed'].map(id=>[id,ui.num(id)]));
+    return {...values,count:Math.round(values.count),gait:+ui.val('gait'),segments:+ui.val('segments')};
+  }
+  function phase(i){
+    if(settings.gait===1)return i/settings.count;
+    if(settings.gait===2)return 0;
+    return ((i+Math.floor(i/2))%2)*.5;
+  }
+  function rest(i,foot){
+    const side=i%2===0?-1:1,count=Math.ceil(settings.count/2);
+    const spread=count>1?Math.floor(i/2)/(count-1)-.5:0;
+    const x=side*(settings.width*.43+(foot?settings.length*.43:0)),z=spread*settings.depth*(foot?1.48:.87);
+    return vec(Math.cos(yaw)*x+Math.sin(yaw)*z,0,-Math.sin(yaw)*x+Math.cos(yaw)*z);
+  }
+  function knee(hip,foot,pole){
+    const direction=foot.clone().sub(hip),length=direction.length();
+    const axis=length>.001?direction.normalize():vec(0,-1,0);
+    const half=Math.min(length,settings.length*.999)/2;
+    const bend=pole.addScaledVector(axis,-pole.dot(axis));
+    if(bend.lengthSq()<1e-5)bend.set(0,0,1).addScaledVector(axis,-axis.z);
+    return hip.clone().addScaledVector(axis,half).addScaledVector(bend.normalize(),Math.sqrt(Math.max(0,(settings.length/2)**2-half**2)));
+  }
+  function reset(){
+    settings=read();hardware.clear();
+    steps=0;simTime=0;center.set(-2,0,-1.5);target.set(3,0,2);yaw=.4;
+    legs=Array.from({length:settings.count},(_,i)=>{
+      const point=center.clone().add(rest(i,true));point.y=ground(point.x,point.z);
+      const upper=new T.Mesh(boneGeo,bonePaint), lower=new T.Mesh(boneGeo,bonePaint),
+        joint=new T.Mesh(jointGeo,shellPaint),toe=new T.Mesh(jointGeo,solePaint);
+      joint.scale.setScalar(.068);toe.scale.set(.082,.056,settings.segments===3?.2:.082);
+      hardware.add(upper,lower,joint,toe);
+      return {point,from:point.clone(),to:point.clone(),t:1,beat:Math.floor(phase(i)),upper,lower,joint,toe};
+    });
+    shell.scale.set(settings.width/2,settings.width*.23,settings.depth/2);
+    back.scale.set(settings.width*.38,settings.width*.21,settings.depth*.35);
+    back.position.set(0,settings.width*.16,-settings.depth*.025);
+    eye.position.set(0,.02,settings.depth*.49);
+    ui.status(settings.count+' legs · '+['Alternating','Wave','Together'][settings.gait]+' gait · analytic two-bone IK');
+    pose(0);
+  }
+  function frameCreature(refit=false){
+    if(!viewer.controls||!ui.checked('camera'))return;
+    const anchor=body.position.clone();
+    anchor.y-=.17;
+    if(refit){
+      const distance=Math.max(.65,Math.max(settings.width,settings.depth,settings.length)*.64);
+      viewer.camera.position.copy(anchor).addScaledVector(vec(3.7,2.6,3.8),distance);
+      viewer.controls.minDistance=.6;
+    }else viewer.camera.position.add(anchor.clone().sub(viewer.controls.target));
+    viewer.controls.target.copy(anchor);
+    if(refit)viewer.controls.update();
+  }
+  function pose(dt){
+    const diff=target.clone().sub(center);diff.y=0;
+    let move=vec();
+    if(diff.length()>.1){
+      move=diff.clone().normalize();
+      const goal=Math.atan2(move.x,move.z),delta=Math.atan2(Math.sin(goal-yaw),Math.cos(goal-yaw));
+      yaw+=delta*Math.min(1,dt*5);
+      center.addScaledVector(move,Math.min(settings.speed*dt,diff.length()));
+    }
+    const y=ground(center.x,center.z)+Math.min(settings.length*.8,settings.width*.55+settings.length*.22);
+    body.position.set(center.x,y,center.z);
+    body.rotation.y=yaw;
+    targetMarker.position.set(target.x,ground(target.x,target.z)+.035,target.z);
+    steps+=dt*settings.rate;
+    for(const [i,leg] of legs.entries()){
+      const expected=center.clone().add(rest(i,true));expected.y=ground(expected.x,expected.z);
+      const beat=Math.floor(steps+phase(i));
+      if(beat!==leg.beat){
+        leg.beat=beat;
+        if(leg.t>=1&&leg.point.distanceTo(expected)>settings.stride*.37){
+          leg.from.copy(leg.point);
+          leg.to.copy(expected).addScaledVector(move,settings.stride*.55);
+          leg.to.y=ground(leg.to.x,leg.to.z);
+          leg.t=0;
+        }
+      }
+      if(leg.t<1){
+        leg.t=Math.min(1,leg.t+dt*settings.rate/.65);
+        leg.point.copy(leg.from).lerp(leg.to,leg.t**2*(3-2*leg.t));
+        leg.point.y+=Math.sin(Math.PI*leg.t)*settings.height;
+      }
+      const hip=body.position.clone().add(rest(i,false)),side=i%2===0?-1:1;
+      const pole=vec(Math.cos(yaw)*side+Math.sin(yaw)*.15,.55,-Math.sin(yaw)*side+Math.cos(yaw)*.15);
+      const foot=leg.point.clone().sub(hip).clampLength(0,settings.length*.999).add(hip);
+      const mid=knee(hip,foot,pole);
+      cylinderBetween(leg.upper,hip,mid,.055);
+      cylinderBetween(leg.lower,mid,foot,.039);
+      leg.joint.position.copy(mid);leg.toe.position.copy(foot);leg.toe.rotation.y=yaw;
+      leg.toe.material=leg.t<1?liftedPaint:solePaint;
+    }
+    frameCreature();
+    viewer.draw();
+  }
+  function tick(dt){
+    if(paused||!viewer.renderer)return;
+    simTime+=dt;
+    if(ui.checked('demo')&&!ui.checked('follow')){
+      target.set(Math.cos(simTime*.24)*3.9,0,Math.sin(simTime*.24)*3.1);
+    }
+    pose(dt);
+  }
+  let down,dragging=false;
+  function moveTo(e){
+    const point=aimPlane(viewer,e);
+    if(!point)return;
+    ui.set('demo',false);
+    target.set(G.clamp(point.x,-6,6),0,G.clamp(point.z,-6,6));
+    if(paused)pose(0);
+  }
+  viewer.canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];dragging=true;});
+  viewer.canvas.addEventListener('pointerup',e=>{
+    dragging=false;
+    if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5)moveTo(e);
+  });
+  viewer.canvas.addEventListener('pointercancel',()=>{dragging=false;});
+  viewer.canvas.addEventListener('pointermove',e=>{if(!dragging&&ui.checked('follow'))moveTo(e);});
+  ui.on('preset','change',()=>{
+    const selected={scout:[8,1.28,.86,1.18,.23,2.3,.55,.9,0],crab:[6,1.42,1.3,.85,.18,2.5,.57,1.05,1],
+      mech:[2,1.5,.68,.55,.29,2,.53,.73,0]}[ui.val('preset')];
+    ['count','length','width','depth','height','rate','stride','speed','gait'].forEach((id,i)=>ui.set(id,selected[i]));
+    reset();
+  });
+  for(const key of ['count','width','depth','length','segments','gait','height','rate','stride','speed'])ui.on(key,'change',reset);
+  ui.on('pause','click',()=>{
+    paused=!paused;ui.$('pause').textContent=paused?'Resume':'Pause';ui.$('pause').setAttribute('aria-pressed',String(paused));
+  });
+  ui.on('reset','click',reset);
+  ui.on('camera','change',()=>{
+    if(ui.checked('camera'))frameCreature(true);
+    else viewer.fit();
+    viewer.draw();
+  });
+  ui.run('export',async()=>{
+    const p=read();
+    const guide='Attach gamekit_creature_walker.gd to a Node3D in Godot 4 or GamekitCreatureWalker.cs to a GameObject in Unity.\n'+
+      'Assign a movement target and choose the ground collision mask. Use Body and Hip_1, Knee_1, Foot_1 (numbered through your leg count) as direct child anchors. The script creates any missing anchors.\n'+
+      'Add your meshes or rig to the anchors. The scripts use two equal-length bones per leg and raycast for footfalls. Add a visible mesh under each anchor to check its motion.\n';
+    await ui.zip('gamekit_creature_walker',[G.file('gamekit_creature_walker.gd',walkerGodot(p)),
+      G.file('GamekitCreatureWalker.cs',walkerUnity(p)),G.file('walker-settings.json',G.json(p)),G.file('Setup.txt',guide)]);
+  });
+  reset();viewer.setModel(course);frameCreature(true);viewer.draw();
+  return {viewer,tick};
+}
+
+function animate(time){
+  if(!active)return;
+  const editor=active,dt=clock?Math.min(.045,(time-clock)/1000):0;
+  clock=time;
+  if(dt&&!document.hidden)editor.tick(dt);
+  if(active===editor)frame=requestAnimationFrame(animate);
+}
+function leave(){
+  if(!active)return;
+  cancelAnimationFrame(frame);active.leave?.();active.viewer.active=false;active=null;clock=0;
+}
+const constructors={lod3d:lodEditor,grey3d:greyboxEditor,kit3d:modularEditor,nav3d:navEditor,walker3d:walkerEditor};
+window.GamekitWave3={
+  open(id,root,api){
+    if(!editors.has(id))editors.set(id,constructors[id](root,api));
+    const editor=editors.get(id);
+    if(active!==editor){
+      leave();active=editor;
+      if(editor.tick)frame=requestAnimationFrame(animate);
+    }
+    editor.viewer.active=true;editor.viewer.theme();
+  },
+  leave,
+  theme(){for(const {viewer} of editors.values())viewer.theme();}
+};
+}
 </script>
 
 <script>
@@ -5889,7 +7853,12 @@ const TOOLS3D=[
  ['toon3d','Toon Shader Studio','Tune cel shading, rim light and outlines'],
  ['light3d','Lighting and Fog Lab','Preview time of day, lighting, fog and exposure'],
  ['camera3d','Third-Person Camera Lab','Play a test course and tune a follow camera'],
- ['turntable','3D Model & Voxel Turntable','Orbit local models and bake transparent PNG sprite sheets.']
+ ['turntable','3D Model & Voxel Turntable','Orbit local models and bake transparent PNG sprite sheets.'],
+ ['lod3d','LOD Lab','Simplify static meshes, compare triangle counts, and preview level-of-detail switches.'],
+ ['grey3d','Greybox Level Blocker','Snap shapes to a metric grid and walk or jump through your level.'],
+ ['kit3d','Modular Kit Checker','Find seams, overlaps and off-grid pivots before assembling a modular kit.'],
+ ['nav3d','Navmesh and Reach Previewer','Check walkable surfaces, agent clearance, paths and jump links in a 3D level.'],
+ ['walker3d','Procedural Creature Walker','Design a multi-legged creature, test its gait, and export two-bone IK controllers.']
 ];
 const TOOLS=[
  ['sheet','Sprite sheet studio','Slice, preview, export'],
@@ -8646,6 +10615,11 @@ prompt:`..........|.kkkkkkkk.|.kwwwwwwk.|.kwwkkwwk.|.kwkwwkwk.|.kwkkkkwk.|.kwkww
 uikit:`kkkkkkkkkk|kyyyyyyyyk|kddddddddk|kdkkkkkkdk|kdkccccdk.|kdkkkkkkdk|kdddrrrddk|kddrrrrrdk|kkkkkkkkkk|..........`,
 steam:`kkkkkkkkkk|kbbbbbbbbk|kbbbbbyybk|kbbbbbyybk|kbbpbbbbbk|kbpppbbpbk|kppppppppk|kkkkkkkkkk|..k....k..|.kkk..kkk.`};
 ICONS.turntable=ICONS.baker;
+ICONS.lod3d=ICONS.inspect3d;
+ICONS.grey3d=ICONS.level;
+ICONS.kit3d=ICONS.trim;
+ICONS.nav3d=ICONS.gates;
+ICONS.walker3d=ICONS.adaptive;
 const ICON={};for(const id in ICONS){const c=mk(10,10),g=cx(c);ICONS[id].split('|').forEach((r,y)=>[...r].slice(0,10).forEach((ch,x)=>{if(PAL[ch]){g.fillStyle=PAL[ch];g.fillRect(x,y,1,1)}}));ICON[id]=c.toDataURL()}
 const CATS=[
   ['Sprites & animation','var(--cat0)','sprites',['sheet','anim','vfx','stack','juice','hit','pivot','read','pack','fx','normal','coll']],
@@ -8670,7 +10644,9 @@ const PRIMARY_CATEGORY=new Map();
 for(const [slug,,,,ids] of NAV_CATEGORIES){
   for(const id of ids)if(!PRIMARY_CATEGORY.has(id))PRIMARY_CATEGORY.set(id,slug);
 }
-const EX={turntable:'GLB · glTF · OBJ · VOX · PNG turntable sheet', baker:'GLB · glTF · OBJ · Direction sheets · GIF',inspect3d:'Triangles · Texture memory · HTML · CSV',toon3d:'Ramps · Godot shader · Unity URP',light3d:'Exposure · Fog · Godot Environment · Unity',camera3d:'SpringArm3D · Unity · Playable test course',voxel:'.vox · OBJ · GLB · Sprite Stack Studio',pbr:'Normals · Unity mask · Godot ORM · Unreal ORM',skybox:'Godot panorama · Unity faces · Cross layouts',trim:'PNG template · UV guide · OBJ test wall',terrain:'16-bit PNG · Unity RAW · Godot collision · GLB',juice:'Motion layers · PNG · GIF · Tween scripts',wfc:'Learn neighbouring tiles · Pins · Godot · Tiled',heat:'CSV · Hotspots · Player paths · Godot',economy:'Sources · Sinks · Upgrades · CSV',adaptive:'Audio stems · BPM sync · Godot · Unity',stack:'.vox · PNG slices · Godot · Unity',gates:'Softlocks · DOT · Mermaid · Godot · Unity',encounter:'Time to kill · Wave budgets · CSV · JSON',haptics:'4 motor tracks · From audio · Godot · Unity · SDL',subs:'Contrast · Colour vision · SRT · WebVTT',swap:'Variants · Palette texture · Godot and Unity shaders',read:'Silhouette · Values · Colour blindness · Report card',pity:'PRD · Shuffle bag · Pity timer · Godot · Unity · JS',build:'Folder or zip · Duplicates · Compare builds · CSV',ach:'Icons · Locked states · CSV · JSON · Godot · Unity',dungeon:'Rooms · Caves · Tiled · Level painter',loc:'JSON · CSV · .po · Overflow check',lut:'Unity · Godot · Unreal · .cube',jump:'Coyote time · Jump buffer · Godot · Unity',dead:'Real controller · Drift test · Godot · Unity',press:'Hostable page · Images zip · Fact sheet',names:'9 kinds · 7 sounds · Godot · Unity',prompt:'Keyboard · Xbox · PlayStation · Godot · Unity',uikit:'Godot theme · 9-slice PNGs',pivot:'Pixel origin · Unity · Godot',dice:'Exact counts · CSV',viewport:'Integer fit · Letterbox · JSON',sheet:'Godot · Unity · GameMaker · GIF',pack:'JSON atlas · Godot textures',scale:'Nearest · Scale2x · Scale3x',fix:'AI art → true 1× pixels',palette:'.gpl · .pal · .hex',fx:'Outline · flash · shadow',normal:'Godot and Unity lighting',coll:'Godot scene · Unity C#',tiles:'Tiled .tmj · CSV',auto:'Godot TileSet · RPG Maker A2',seamless:'Find seams before players do',font:'BMFont .fnt for Godot',sfx:'WAV · 7 presets',steam:'Steam · itch.io · Google Play',anim:'GIF · WebP · MP4 → PNG sheet',nine:'Godot · Unity · GameMaker · CSS',ramp:'Hue shifting · .gpl · .hex',rot:'RotSprite · 8/16/32 directions',para:'Godot Parallax2D · Unity',icon:'PNG · Windows .ico · macOS .icns',xp:'GDScript · C# · GML · CSV',loot:'Drop odds · GDScript · C# · GML',level:'Godot TileMapLayer · Tiled',music:'Chiptune · seamless WAV loops',hit:'Startup · active · recovery',vfx:'9 effects · sheet · GIF',ease:'Bézier · GDScript · C# · CSS',shake:'Godot Camera2D · Unity · 9 languages'};
+const EX={lod3d:'GLB · LODGroup · Godot visibility ranges · Unity',grey3d:'GLB · OBJ · Godot scene · Unity · Navmesh',
+  kit3d:'GLB · glTF · OBJ · Modular grid · Godot · Unity · CSV',nav3d:'GLB · glTF · NavMesh · Godot · Unity · PNG and JSON reports',
+  walker3d:'Spider · Crab · Mech · Inverse kinematics · Godot · Unity',turntable:'GLB · glTF · OBJ · VOX · PNG turntable sheet', baker:'GLB · glTF · OBJ · Direction sheets · GIF',inspect3d:'Triangles · Texture memory · HTML · CSV',toon3d:'Ramps · Godot shader · Unity URP',light3d:'Exposure · Fog · Godot Environment · Unity',camera3d:'SpringArm3D · Unity · Playable test course',voxel:'.vox · OBJ · GLB · Sprite Stack Studio',pbr:'Normals · Unity mask · Godot ORM · Unreal ORM',skybox:'Godot panorama · Unity faces · Cross layouts',trim:'PNG template · UV guide · OBJ test wall',terrain:'16-bit PNG · Unity RAW · Godot collision · GLB',juice:'Motion layers · PNG · GIF · Tween scripts',wfc:'Learn neighbouring tiles · Pins · Godot · Tiled',heat:'CSV · Hotspots · Player paths · Godot',economy:'Sources · Sinks · Upgrades · CSV',adaptive:'Audio stems · BPM sync · Godot · Unity',stack:'.vox · PNG slices · Godot · Unity',gates:'Softlocks · DOT · Mermaid · Godot · Unity',encounter:'Time to kill · Wave budgets · CSV · JSON',haptics:'4 motor tracks · From audio · Godot · Unity · SDL',subs:'Contrast · Colour vision · SRT · WebVTT',swap:'Variants · Palette texture · Godot and Unity shaders',read:'Silhouette · Values · Colour blindness · Report card',pity:'PRD · Shuffle bag · Pity timer · Godot · Unity · JS',build:'Folder or zip · Duplicates · Compare builds · CSV',ach:'Icons · Locked states · CSV · JSON · Godot · Unity',dungeon:'Rooms · Caves · Tiled · Level painter',loc:'JSON · CSV · .po · Overflow check',lut:'Unity · Godot · Unreal · .cube',jump:'Coyote time · Jump buffer · Godot · Unity',dead:'Real controller · Drift test · Godot · Unity',press:'Hostable page · Images zip · Fact sheet',names:'9 kinds · 7 sounds · Godot · Unity',prompt:'Keyboard · Xbox · PlayStation · Godot · Unity',uikit:'Godot theme · 9-slice PNGs',pivot:'Pixel origin · Unity · Godot',dice:'Exact counts · CSV',viewport:'Integer fit · Letterbox · JSON',sheet:'Godot · Unity · GameMaker · GIF',pack:'JSON atlas · Godot textures',scale:'Nearest · Scale2x · Scale3x',fix:'AI art → true 1× pixels',palette:'.gpl · .pal · .hex',fx:'Outline · flash · shadow',normal:'Godot and Unity lighting',coll:'Godot scene · Unity C#',tiles:'Tiled .tmj · CSV',auto:'Godot TileSet · RPG Maker A2',seamless:'Find seams before players do',font:'BMFont .fnt for Godot',sfx:'WAV · 7 presets',steam:'Steam · itch.io · Google Play',anim:'GIF · WebP · MP4 → PNG sheet',nine:'Godot · Unity · GameMaker · CSS',ramp:'Hue shifting · .gpl · .hex',rot:'RotSprite · 8/16/32 directions',para:'Godot Parallax2D · Unity',icon:'PNG · Windows .ico · macOS .icns',xp:'GDScript · C# · GML · CSV',loot:'Drop odds · GDScript · C# · GML',level:'Godot TileMapLayer · Tiled',music:'Chiptune · seamless WAV loops',hit:'Startup · active · recovery',vfx:'9 effects · sheet · GIF',ease:'Bézier · GDScript · C# · CSS',shake:'Godot Camera2D · Unity · 9 languages'};
 const FEATURED={
   sheet:'Slice and animate a sprite sheet',
   fix:'Restore a crisp pixel grid',
@@ -8727,6 +10703,7 @@ sysLight.addEventListener('change',()=>{if(document.documentElement.dataset.them
 applyTheme(document.documentElement.dataset.themePref||'system');
 document.addEventListener('kbtheme',()=>{try{({xp:()=>xpDraw(),dice:()=>drawDice(),uikit:()=>ukSheet(),sfx:()=>sfDraw(),pivot:()=>drawPivot(),read:()=>rlDraw(),pity:()=>ptDraw(),build:()=>bsDraw(),ach:()=>acRender(),stack:()=>xsDraw(),gates:()=>mgDraw(),encounter:()=>ebOpen(),haptics:()=>hpDraw(),subs:()=>sbDraw(),juice:()=>ijDraw(),wfc:()=>wfDraw(),heat:()=>phDraw(),economy:()=>ecDraw(),adaptive:()=>amDraw()})[cur]?.()}catch(e){}});
 const WAVE_ONE=new Set(['voxel','pbr','skybox','trim','terrain']);
+const WAVE_THREE=new Set(['lod3d','grey3d','kit3d','nav3d','walker3d']);
 const sections=new Map();
 const publicRoutes=new Map();
 const catalogue=new Map();
@@ -9870,6 +11847,12 @@ function render(t){if(t==='home')return renderHome();if(CATI[t]===6)return open3
 const assets3D={
   toast,save,zip,png:toBlob,image:fileToCanvas,normals:heightNormals,gif:gifEncode,
   outline:pixelOutline,
+  open:openTool,
+  movement(){
+    const p=JT.p.g?JT.p:JTPRE.Snappy;
+    const height=p.H*.30;
+    return {...jumpArc(height,p.T,p.F),height,ascent:p.T,run:p.R*.30};
+  },
   palette(){
     if(PL.colors.length)return PL.colors.slice(0,96).map(([col])=>PL.map.get(col)??col);
     const colors=new Map(),pixels=pix(PL.src).data;
@@ -10159,9 +12142,11 @@ async function open3D(id){
     if(one)initCore3D();
     else{
       initViewer3D();
-      if(id!=='turntable')initModelEditors();
+      if(WAVE_THREE.has(id))initWaveThree();
+      else if(id!=='turntable')initModelEditors();
     }
     if(id==='turntable')openTurntable(root);
+    else if(WAVE_THREE.has(id))window.GamekitWave3.open(id,root,assets3D);
     else (one?window.Gamekit3D:window.GamekitWave2).open(id,root,assets3D,ENG);
     return true;
   }catch(error){
@@ -10183,6 +12168,7 @@ async function open3D(id){
 document.addEventListener('kbtheme',()=>{
   window.Gamekit3D?.theme();
   window.GamekitWave2?.theme();
+  window.GamekitWave3?.theme();
   turntable?.viewer.theme();
 });
 
@@ -10239,7 +12225,10 @@ function go(t,push,{navigate=push,inPlace=false}={}){
   if(t!=='home'&&!sections.has(t))t='home';
   const home=t==='home',classic=viewMode==='classic',changed=cur!==t;
   if(changed&&cur==='haptics')hpStop(false);
-  if(changed&&CATI[cur]===6)window.GamekitWave2?.leave();
+  if(changed&&CATI[cur]===6){
+    window.GamekitWave2?.leave();
+    window.GamekitWave3?.leave();
+  }
   if(changed&&cur==='turntable'&&turntable)turntable.viewer.active=false;
   if(changed&&cur==='adaptive')amStop(false);
   if(changed&&cur==='wfc')wfPauseReplay();
