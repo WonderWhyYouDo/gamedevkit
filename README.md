@@ -1,6 +1,6 @@
 # Gamekit
 
-40 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and the page makes no requests to any other site: fonts are bundled, and there are no analytics or trackers.
+45 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and the page makes no requests to any other site: fonts are bundled, and there are no analytics or trackers.
 
 It comes in light and dark themes, or follows your system setting: use the sun, moon and screen icons at the top right. Text meets WCAG AA contrast in both themes.
 
@@ -14,6 +14,7 @@ The whole app is one self-contained file, `index.html`. Open it in a browser, or
 - **Pixel VFX maker**: bake explosions, hit sparks, smoke, fire, dust, pickups, heals, magic and zaps into pixel-art sprite sheets, as one-shot bursts or seamless loops, with dithered colour ramps and outlines; export a sheet, GIF or frames, or send it to the sprite sheet studio for any engine
 - **Hitbox and frame data editor**: draw hurtboxes, hitboxes and pushboxes per frame, see startup, active and recovery frames, export JSON plus a Godot or Unity script
 - **Sprite pivot editor**: place a sprite origin and export pixel coordinates, a Unity pivot and a Godot Sprite2D offset as JSON
+- **Readability lens**: check a sprite on your own background at game scale, as a silhouette, in values only and with three kinds of colour blindness, with edge-contrast scores, a silhouette match against a second sprite and a report card PNG
 - **Sprite packer**: pack many PNGs into one atlas with a JSON map and Godot AtlasTextures
 - **Sprite effects**: outlines, drop shadows, hit-flash and silhouette versions
 - **Normal map maker**: 2D normal maps with a live lighting preview
@@ -24,6 +25,7 @@ The whole app is one self-contained file, `index.html`. Open it in a browser, or
 - **Pixel art scaler**: nearest neighbour, Scale2x, Scale3x and Scale4x
 - **Pixel art rotation**: RotSprite rotation and 4/8/16/32-direction sheets
 - **Palette studio**: extract and swap colours, export `.gpl`, `.pal` and `.hex`
+- **Palette swap studio**: build colour variants of one sprite (team colours, status effects, damage flash) with hue shifts, tints and ramp lock, and export a palette texture, an index map, a Godot 4 shader and a Unity sprite shader
 - **Colour grade LUT maker**: grade a screenshot with presets, exposure, contrast, saturation, temperature, split toning, posterising or a locked palette, preview colour blindness, and export a LUT strip for Unity, Godot or Unreal, or a `.cube` file
 - **Colour ramps**: hue-shifted shading ramps
 - **Bitmap font maker**: bake a font into an atlas plus BMFont `.fnt` (text and XML)
@@ -41,6 +43,7 @@ The whole app is one self-contained file, `index.html`. Open it in a browser, or
 - **XP curve designer**: levelling curves with grind time, exported as code in 9 languages
 - **Loot table designer**: drop odds, kills to find each item, and a working loot roller in 9 languages
 - **Dice odds calculator**: exact outcome counts and success probabilities for matching dice with modifiers, exported as CSV
+- **Pity and shuffle-bag tuner**: compare true random, pseudo-random distribution, shuffle bags and pity timers at the same hit rate, see how long dry spells get, roll them yourself, and export the one you pick for Godot, Unity or JavaScript
 - **Name generator**: roll names for characters, places, taverns and shops, weapons, spells, monsters, potions, planets and starships in seven sounds (classic fantasy, elven, dwarven, orcish, Norse, sci-fi, cute), keep the ones you like, and export them as text, JSON, CSV, a Godot script or a Unity C# class
 - **Jump and movement tuner**: set jump height, time to the top, falling gravity, short hops, run speed, acceleration, air control, coyote time, jump buffering and double jumps, play them on a test course with gaps and ledges, and export a Godot CharacterBody2D script, a Unity C# component or JSON
 - **Easing curve lab**: 11 easing families in, out and in-out, or a custom Bézier with draggable handles, previewed on a moving sprite, exported as an ease function in 8 languages plus the matching Godot, DOTween, Phaser and CSS built-ins
@@ -58,6 +61,8 @@ The whole app is one self-contained file, `index.html`. Open it in a browser, or
 - **Store page art**: Steam capsules, itch.io cover, Google Play feature graphic and icon
 - **Game icon maker**: PNGs from 16 to 1024 px, Windows `.ico` and macOS `.icns`
 - **Press kit builder**: fill in your game's facts, add a logo, key art and screenshots, preview the page live, and download a ready-to-host press page with an images folder, a zip of all images for journalists and a Markdown fact sheet
+- **Achievement designer**: write an achievement list, make pixel icons with locked versions, check the pacing across the game, preview the unlock pop-up, and export icons, CSV and JSON, a Godot autoload and a Unity class
+- **Build size inspector**: open a build folder or zip to see a map of every file, duplicates, uncompressed audio, leftover source and debug files and size budgets, compare two builds, and export a CSV or HTML report
 - **Pseudo-localiser**: turn JSON, CSV (including Godot translation files), gettext `.po`, `key = value` or Apple `.strings` files into longer, accented test text with placeholders kept intact, and check every string against a box width in a chosen font
 
 ## Engines
@@ -70,7 +75,9 @@ Godot, Unity, GameMaker, Defold, Phaser, LÖVE, Bevy, Unreal, MonoGame, pygame, 
 - **Generated code**: XP and loot code was compiled or parsed and run in GDScript, C#, JavaScript, Python, C++, Rust and Lua. Every easing curve (32 variants) was compiled and run in JavaScript, Python, C++ and Rust and matched the in-browser curve; its GDScript, C#, GML and Lua output has not been run yet. The screen shake code for JavaScript, Python, C++ and Rust was run against the in-browser simulation for all 6 presets and matched; the Godot, Unity, MonoGame, GameMaker and Lua versions have not been run yet.
 - **Bevy**: the animation and collider code compiles against Bevy 0.15 and bevy_rapier2d 0.28.
 - **pygame**: the animation module was run in real pygame.
-- **Not yet tested in the real engine**: Unity `.meta` imports, Defold tile sources and collision shapes, Unreal Paper2D import, the Pixel UI kit's Godot theme, the Godot and Unity scripts from the input prompt, name, jump and deadzone tools, and the colour grading LUTs.
+- **Palette swap studio**: the palette texture and index map were decoded the same way the shaders read them, and matched the recoloured sheets pixel for pixel for every variant, including semi-transparent pixels.
+- **Pity tuner and achievement designer**: the C# and JavaScript code was compiled and run. Each system hit its target rate over 200,000 rolls with dry spells no longer than the tool predicts, and the achievement class unlocked by name and by stat.
+- **Not yet tested in the real engine**: Unity `.meta` imports, Defold tile sources and collision shapes, Unreal Paper2D import, the Pixel UI kit's Godot theme, the Godot and Unity scripts from the input prompt, name, jump and deadzone tools, the colour grading LUTs, the palette swap shaders, and the GDScript from the pity tuner and achievement designer.
 
 ## Hosting
 

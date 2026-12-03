@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gamekit game dev tools</title>
-<meta name="description" content="40 free game dev tools that run in your browser: sprite sheets, pixel VFX, autotiles, dungeon and level generators, jump tuning, colour grading LUTs, normal maps, Steam art and more. Exports for Godot, Unity, GameMaker, Phaser, LÖVE, Bevy and more. Nothing uploads.">
+<meta name="description" content="45 free game dev tools that run in your browser: sprite sheets, pixel VFX, autotiles, dungeon and level generators, jump tuning, colour grading LUTs, normal maps, Steam art and more. Exports for Godot, Unity, GameMaker, Phaser, LÖVE, Bevy and more. Nothing uploads.">
 <meta property="og:title" content="Gamekit: free game dev tools in your browser">
-<meta property="og:description" content="40 free tools: sprite sheets, pixel VFX, autotiles, dungeon generation, jump tuning, colour grading and Steam art. Exports for Godot, Unity, GameMaker and 10 more engines. Nothing uploads.">
+<meta property="og:description" content="45 free tools: sprite sheets, pixel VFX, autotiles, dungeon generation, jump tuning, colour grading and Steam art. Exports for Godot, Unity, GameMaker and 10 more engines. Nothing uploads.">
 <meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <!-- Social preview image: link previews need an absolute URL. Change this if you host somewhere other than GitHub Pages. -->
 <meta property="og:image" content="https://gamedevkit.pages.dev/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Gamekit: free game dev tools in your browser"><meta name="twitter:image" content="https://gamedevkit.pages.dev/og.png">
@@ -462,6 +462,40 @@ body.dragging .drop { border-color:var(--gold); color:var(--gold) }
 .tool label.btn:focus-within { outline:2px solid var(--gold); outline-offset:3px }
 .odds-plot,.viewport-diagram { width:min(100%,680px); background:var(--bg2); border:1px solid var(--line); border-radius:6px }
 .stage .odds-plot { image-rendering:auto }
+.pick-list{display:flex;flex-direction:column;gap:2px;max-height:250px;overflow:auto;border:1px solid var(--line);background:var(--panel);padding:3px;width:100%;box-sizing:border-box}
+.pick-list button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:6px 8px;cursor:pointer;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.pick-list button:hover{background:var(--bg2)}
+.pick-list button[aria-selected=true]{background:var(--bg2);box-shadow:inset 4px 0 0 var(--c);font-weight:600}
+.pick-list button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.pick-list small{margin-left:auto;color:var(--mute);font-weight:400;font-size:12px}
+.pick-sw{flex:none;width:14px;height:14px;border:1px solid var(--hover-line)}
+.ps-grid,.rl-grid,.ac-grid{display:grid;gap:12px;width:100%}
+.ps-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.rl-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.ac-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.ps-grid figure,.rl-grid figure{margin:0;background:var(--bg2);padding:8px;border:2px solid transparent;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.ps-grid figure{cursor:pointer}.ps-grid figure.on{border-color:var(--c)}
+.rl-main canvas{cursor:crosshair}
+.ps-grid figcaption,.rl-grid figcaption{text-align:center}
+.stage .bs-map{width:100%;image-rendering:auto;cursor:pointer;border:1px solid var(--line)}
+.bs-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;color:var(--mute)}
+.bs-crumb b{color:var(--ink)}.bs-crumb .btn{padding:4px 10px;min-height:0}.bs-crumb label.f{margin-left:auto;display:flex;flex-direction:row;align-items:center;gap:8px}.bs-crumb select{width:auto;max-width:260px}
+.bs-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink);width:100%;background:var(--bg2);padding:6px 10px;box-sizing:border-box}
+.bs-key i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border:1px solid var(--hover-line)}
+.bs-find{list-style:none;padding:0;margin:0;display:grid;gap:6px;width:100%}
+.bs-find li{background:var(--bg2);padding:8px 12px;border-left:4px solid var(--hover-line);font-size:14px;overflow-wrap:anywhere;color:var(--ink)}
+.bs-find li.bad{border-color:var(--bad)}.bs-find li.ok{border-color:var(--ok)}.bs-find li.warn{border-color:var(--c)}
+.bs-find b{margin-right:6px}
+#bsRows td:first-child,#bsTip{overflow-wrap:anywhere}#bsRows td:nth-child(2){white-space:nowrap}
+#ptRows tr[data-success=true] th{box-shadow:inset 4px 0 0 var(--c)}
+.pt-feel{width:100%;background:var(--bg2);padding:10px;box-sizing:border-box}
+.pt-strip{display:flex;flex-wrap:wrap;gap:3px;min-height:16px}
+.pt-strip span{width:12px;height:12px;border:2px solid var(--hover-line)}
+.pt-strip span.hit{background:var(--ink);border-color:var(--ink)}
+.ac-card{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;padding:8px;background:var(--bg2);border:2px solid transparent;cursor:pointer;color:var(--ink)}
+.ac-card.on{border-color:var(--c)}.ac-card:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ac-ic{display:flex;gap:6px;margin-bottom:4px}.ac-card b{font-size:14px;overflow-wrap:anywhere}.ac-card small{color:var(--mute);font-size:12px;overflow-wrap:anywhere}
+.stage #acToastView{width:min(100%,480px)}
 #dcExact { overflow-wrap:anywhere }
 #dcOutcomes tr[data-success=true] td:first-child { color:var(--c); font-weight:600 }
 #pvCanvas { background:conic-gradient(var(--chk2) 25%,var(--chk1) 0 50%,var(--chk2) 0 75%,var(--chk1) 0) 0 0/16px 16px }
@@ -734,7 +768,7 @@ body[data-browsing=true] .library { margin-top:0; padding-top:0; border-top:0 }
       <div class="hero-copy">
         <p class="eyebrow"><span class="hero-pixel" aria-hidden="true"></span> Game dev toolkit</p>
         <h1 id="heroTitle">Make worlds.<br><span>Ship games.</span></h1>
-        <p class="tagl"><span id="toolCount">40</span> free tools to make sprites, build levels, and ship game assets.</p>
+        <p class="tagl"><span id="toolCount">45</span> free tools to make sprites, build levels, and ship game assets.</p>
         <div class="hero-actions">
           <button class="action primary" type="button" data-browse><span data-icon="grid"></span>Explore tools</button>
           <label class="action drop" id="drop"><span data-icon="upload"></span>Open a file<input class="sr-only" type="file" id="dropIn" multiple accept="image/*,video/*,.ttf,.otf,.woff,.woff2,.gamekit,.kitbash" aria-describedby="assetHint"></label>
@@ -1847,6 +1881,194 @@ body[data-browsing=true] .library { margin-top:0; padding-top:0; border-top:0 }
   </div>
 </section>
 
+<section class="tool" id="t-swap">
+  <header><h2>Palette swap studio</h2><p>Turn one sprite into a whole set of colour variants, such as team colours, status effects and damage flashes. Then export a palette texture and a shader that switches between them while the game runs. For a one-off recolour, use the Palette studio.</p></header>
+  <div class="work">
+    <div class="ctl">
+      <h3>Sprite</h3>
+      <label class="btn pri">Open a sprite or sheet<input class="sr-only" type="file" accept="image/*" id="psFile"></label>
+      <div class="row">
+        <label class="f">Frame width<input type="number" id="psFw" min="1" max="2048" value="32"></label>
+        <label class="f">Frame height<input type="number" id="psFh" min="1" max="2048" value="32"></label>
+      </div>
+      <p class="stat" id="psStat"></p>
+      <h3>Variants</h3>
+      <div class="pick-list" id="psList" role="listbox" aria-label="Colour variants"></div>
+      <div class="btns"><button class="btn" type="button" id="psAdd">Add variant</button><button class="btn" type="button" id="psDel">Delete variant</button></div>
+      <label class="f">Variant name<input type="text" id="psName" maxlength="40"></label>
+      <h3>Recolour the variant</h3>
+      <label class="f">Hue shift <span id="psHuev"></span><input type="range" id="psHue" min="-180" max="180" step="5" value="0"></label>
+      <label class="f">Saturation <span id="psSatv"></span><input type="range" id="psSat" min="0" max="2" step=".05" value="1"></label>
+      <div class="row">
+        <label class="f">Tint<input type="color" id="psTint" value="#7fd0ff"></label>
+        <label class="f">Tint amount <span id="psTamv"></span><input type="range" id="psTam" min="0" max="1" step=".05" value="0"></label>
+      </div>
+      <label class="ck"><input type="checkbox" id="psLock" checked>Ramp lock: keep each colour's lightness, so shading survives</label>
+      <div class="btns"><button class="btn" type="button" id="psFlash">Flash in the tint colour</button><button class="btn" type="button" id="psReset">Reset variant</button></div>
+      <p class="hint">Or set single colours: pick one below, then choose its new colour.</p>
+      <div class="sw" id="psSw"></div>
+      <label class="f">New colour for the picked swatch<input type="color" id="psPick" value="#ffffff"></label>
+      <h3>Export</h3>
+      <div class="btns"><button class="btn pri" type="button" id="psPack">Shader pack .zip</button><button class="btn" type="button" id="psSheets">Recoloured sheets .zip</button><button class="btn" type="button" id="psPal">Palette PNG</button></div>
+      <p class="hint">The shader pack has the palette texture (one row per variant), an index map of your sprite, a Godot 4 shader, a Unity sprite shader and setup notes.</p>
+    </div>
+    <div class="stage">
+      <div class="ps-grid" id="psView"></div>
+      <div class="cap" id="psCap"></div>
+    </div>
+  </div>
+</section>
+
+<section class="tool" id="t-read">
+  <header><h2>Readability lens</h2><p>See your sprite the way players do: on your own background at game scale, as a silhouette, in values only, and through three kinds of colour blindness. Scores show where it blends in.</p></header>
+  <div class="work">
+    <div class="ctl">
+      <h3>Sprite and background</h3>
+      <label class="btn pri">Open a sprite<input class="sr-only" type="file" accept="image/*" id="rlFile"></label>
+      <label class="btn">Open a background screenshot<input class="sr-only" type="file" accept="image/*" id="rlBg"></label>
+      <p class="hint">Click the in-game view to move the sprite.</p>
+      <label class="f">Game scale<select id="rlZ"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option></select></label>
+      <label class="f">Squint <span id="rlSqv"></span><input type="range" id="rlSq" min="0" max="4" step=".5" value="0"></label>
+      <p class="hint">Squint blurs every view, like peripheral vision in a busy fight.</p>
+      <h3>Pair check</h3>
+      <label class="btn">Open a second sprite<input class="sr-only" type="file" accept="image/*" id="rlFile2"></label>
+      <p class="hint">Compares the two outlines. Enemies with near-identical silhouettes are easy to mix up. The sample is the same slime in blue.</p>
+      <h3>Export</h3>
+      <button class="btn pri" type="button" id="rlEx">Report card PNG</button>
+    </div>
+    <div class="stage">
+      <div class="kpis">
+        <div>Value contrast at edges<b id="rlEdge"></b></div>
+        <div>Edges that blend in<b id="rlBlend"></b></div>
+        <div>Hardest colour vision<b id="rlCvd"></b></div>
+        <div>Silhouette match<b id="rlPair"></b></div>
+      </div>
+      <div class="rl-grid" id="rlGrid"></div>
+      <div class="cap" id="rlCap"></div>
+    </div>
+  </div>
+</section>
+
+<section class="tool" id="t-pity">
+  <header><h2>Pity and shuffle-bag tuner</h2><p>True randomness hands out losing streaks that players read as rigged. Compare four ways to hit the same drop or critical-hit chance, see how long the dry spells get, feel them for yourself, then export the one you like.</p></header>
+  <div class="work">
+    <div class="ctl">
+      <h3>Target</h3>
+      <label class="f">Chance per roll, %<input type="number" id="ptP" min="1" max="90" step="1" value="20"></label>
+      <h3>Tuning</h3>
+      <label class="f">Shuffle bag size<input type="number" id="ptBag" min="2" max="200" value="10"></label>
+      <label class="f">Pity timer: a hit is certain after this many misses<input type="number" id="ptCap" min="1" max="500" value="8"></label>
+      <h3>Feel test</h3>
+      <label class="f">System<select id="ptSys"><option value="true">True random</option><option value="prd" selected>Pseudo-random distribution</option><option value="bag">Shuffle bag</option><option value="pity">Pity timer</option></select></label>
+      <div class="btns"><button class="btn pri" type="button" id="ptRoll">Roll</button><button class="btn" type="button" id="ptRoll10">Roll 10 times</button><button class="btn" type="button" id="ptClear">Clear</button></div>
+      <h3>Export</h3>
+      <label class="f">Language<select id="ptLang"><option value="gd">Godot (GDScript)</option><option value="cs">Unity (C#)</option><option value="js">JavaScript</option></select></label>
+      <button class="btn pri" type="button" id="ptEx">Download code</button>
+      <p class="hint">Exports the system picked for the feel test, with your numbers filled in.</p>
+    </div>
+    <div class="stage">
+      <div class="tbl" tabindex="0" role="region" aria-label="Comparison of random systems">
+        <table><thead><tr><th scope="col">System</th><th scope="col">Real hit rate</th><th scope="col">1 in 100 dry spells reach</th><th scope="col">Worst possible</th><th scope="col">Tuning</th></tr></thead><tbody id="ptRows"></tbody></table>
+      </div>
+      <canvas class="odds-plot" id="ptPlot" width="640" height="230" role="img" aria-label="Chance that a dry spell lasts at least a given number of misses, for each system"></canvas>
+      <div class="cap" id="ptNote"></div>
+      <div class="pt-feel" id="ptFeel" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="tool" id="t-build">
+  <header><h2>Build size inspector</h2><p>See what fills your game build: a map of every file, duplicates, uncompressed audio, leftover source and debug files, and size budgets. Compare two builds to see what changed. Files are read on your device and never uploaded.</p></header>
+  <div class="work">
+    <div class="ctl">
+      <h3>Build</h3>
+      <label class="btn pri">Open a build folder<input class="sr-only" type="file" id="bsDir" webkitdirectory multiple></label>
+      <label class="btn">Open a build .zip<input class="sr-only" type="file" id="bsZip" accept=".zip,application/zip"></label>
+      <p class="hint">Or drop a folder or zip on the map. The sample is a made-up build.</p>
+      <h3>Compare with an older build</h3>
+      <label class="btn">Older build folder<input class="sr-only" type="file" id="bsOldDir" webkitdirectory multiple></label>
+      <label class="btn">Older build .zip<input class="sr-only" type="file" id="bsOldZip" accept=".zip,application/zip"></label>
+      <h3>Budgets in MB</h3>
+      <div class="row">
+        <label class="f">Whole build<input type="number" id="bsBTotal" min="0" step="any" value="400"></label>
+        <label class="f">Audio<input type="number" id="bsBAudio" min="0" step="any" value="80"></label>
+      </div>
+      <div class="row">
+        <label class="f">Images<input type="number" id="bsBImage" min="0" step="any" placeholder="None"></label>
+        <label class="f">Video<input type="number" id="bsBVideo" min="0" step="any" placeholder="None"></label>
+      </div>
+      <p class="hint">1 MB = 1,000,000 bytes. Leave a budget empty to skip it.</p>
+      <h3>Export</h3>
+      <div class="btns"><button class="btn pri" type="button" id="bsCsv">File list CSV</button><button class="btn" type="button" id="bsHtml">Report HTML</button></div>
+    </div>
+    <div class="stage" id="bsStage">
+      <div class="kpis">
+        <div>Total size<b id="bsTotal"></b></div>
+        <div>Files<b id="bsCount"></b></div>
+        <div>Duplicate waste<b id="bsDup"></b></div>
+        <div>Since older build<b id="bsDelta"></b></div>
+      </div>
+      <div class="bs-crumb" id="bsCrumb"></div>
+      <canvas class="bs-map" id="bsMap" width="720" height="380" role="img" aria-label="Map of the build by size. Click a folder to open it."></canvas>
+      <div class="bs-key" id="bsKey"></div>
+      <div class="cap" id="bsTip"></div>
+      <ul class="bs-find" id="bsFind"></ul>
+      <div class="tbl" tabindex="0" role="region" aria-label="Largest files">
+        <table><thead><tr><th scope="col">File</th><th scope="col">Size</th><th scope="col">Type</th><th scope="col">Change</th></tr></thead><tbody id="bsRows"></tbody></table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tool" id="t-ach">
+  <header><h2>Achievement designer</h2><p>Write your achievement list, give each one a pixel icon with a matching locked version, check the pacing across your game, and export icons, lists and ready-to-use code.</p></header>
+  <div class="work">
+    <div class="ctl">
+      <h3>Achievements</h3>
+      <div class="pick-list" id="acList" role="listbox" aria-label="Achievements"></div>
+      <div class="btns"><button class="btn" type="button" id="acAdd">Add</button><button class="btn" type="button" id="acUp">Move up</button><button class="btn" type="button" id="acDel">Delete</button></div>
+      <h3>Selected achievement</h3>
+      <label class="f">Name<input type="text" id="acName" maxlength="48"></label>
+      <label class="f">Description<textarea id="acDesc" rows="2" maxlength="160"></textarea></label>
+      <label class="f">API name<input type="text" id="acApi" maxlength="64" spellcheck="false"></label>
+      <label class="ck"><input type="checkbox" id="acHidden">Hidden until unlocked</label>
+      <div class="row">
+        <label class="f">Progress stat<input type="text" id="acStat" maxlength="32" spellcheck="false" placeholder="Optional"></label>
+        <label class="f">Target<input type="number" id="acTarget" min="1" max="1000000" value="1"></label>
+      </div>
+      <label class="f">Typical unlock point <span id="acAtv"></span><input type="range" id="acAt" min="0" max="100" step="1" value="10"></label>
+      <h3>Icon</h3>
+      <div class="row">
+        <label class="f">Symbol<select id="acGlyph"></select></label>
+        <label class="f">Frame<select id="acFrame"><option value="round">Round</option><option value="square">Square</option><option value="shield">Shield</option><option value="diamond">Diamond</option></select></label>
+      </div>
+      <div class="row">
+        <label class="f">Frame colour<input type="color" id="acCol" value="#ffd23f"></label>
+        <label class="f">Symbol colour<input type="color" id="acInk" value="#1a1326"></label>
+      </div>
+      <div class="btns"><label class="btn">Use my own icon<input class="sr-only" type="file" accept="image/*" id="acImg"></label><button class="btn" type="button" id="acImgOff">Back to pixel icon</button></div>
+      <h3>Unlock pop-up</h3>
+      <label class="f">Font<select id="acFont"><option>Jersey 15</option><option>Silkscreen</option><option>Press Start 2P</option><option>Pixelify Sans</option><option>VT323</option><option>Inter</option></select></label>
+      <button class="btn" type="button" id="acToast">Play the unlock pop-up</button>
+      <h3>Export</h3>
+      <div class="row ac-sizes" role="group" aria-label="Icon sizes in pixels">
+        <label class="ck"><input type="checkbox" value="64" checked>64 px</label>
+        <label class="ck"><input type="checkbox" value="128">128 px</label>
+        <label class="ck"><input type="checkbox" value="256" checked>256 px</label>
+        <label class="ck"><input type="checkbox" value="512">512 px</label>
+      </div>
+      <div class="btns"><button class="btn pri" type="button" id="acIcons">Icons .zip</button><button class="btn" type="button" id="acList2">List CSV and JSON</button><button class="btn" type="button" id="acCode">Godot and Unity code</button></div>
+      <p class="hint">Every icon comes unlocked and locked. Check each store's current icon rules before uploading.</p>
+    </div>
+    <div class="stage">
+      <canvas id="acToastView" width="480" height="160" role="img" aria-label="Preview of the unlock pop-up in a game scene"></canvas>
+      <div class="ac-grid" id="acGrid"></div>
+      <canvas class="odds-plot" id="acPace" width="640" height="190" role="img" aria-label="When a typical player unlocks each achievement across the game"></canvas>
+      <div class="cap" id="acNote"></div>
+    </div>
+  </div>
+</section>
+
 </div>
 </main>
 <footer class="site-footer">
@@ -1896,12 +2118,14 @@ const TOOLS=[
  ['fix','Pixel art fixer','Clean up AI pixel art'],
  ['rot','Pixel art rotation','Clean RotSprite turns'],
  ['palette','Palette studio','Extract and swap colours'],
+ ['swap','Palette swap studio','Variants and swap shaders'],
  ['lut','Colour grade LUT maker','Looks and colour-blind checks'],
  ['fx','Sprite effects','Outline, flash, shadow'],
  ['normal','Normal map maker','2D lighting maps'],
  ['coll','Collision shapes','Sprite → polygon'],
  ['hit','Hitbox editor','Frame data for combat'],
  ['pivot','Sprite pivot editor','Place and export sprite origins'],
+ ['read','Readability lens','Silhouette and colour-blind check'],
  ['tiles','Tileset ripper','Map image → tileset'],
  ['auto','Autotile builder','47-tile Godot terrain'],
  ['level','Level painter','Paint and generate levels'],
@@ -1912,6 +2136,7 @@ const TOOLS=[
  ['xp','XP curve designer','Levelling and grind time'],
  ['loot','Loot table designer','Drop odds and code'],
  ['dice','Dice odds calculator','Exact roll probabilities'],
+ ['pity','Pity and shuffle-bag tuner','Fair-feeling randomness'],
  ['names','Name generator','Characters, places, loot'],
  ['jump','Jump and movement tuner','Playable platformer physics'],
  ['ease','Easing curve lab','Tweens with game feel'],
@@ -1927,6 +2152,8 @@ const TOOLS=[
  ['steam','Store page art','Steam · itch.io · Google Play'],
  ['icon','Game icon maker','PNG · .ico · .icns'],
  ['press','Press kit builder','Fact sheet and press page'],
+ ['build','Build size inspector','Find waste in a build'],
+ ['ach','Achievement designer','List, icons and code'],
  ['loc','Pseudo-localiser','Test UI for translation']];
 let cur=null;
 
@@ -4529,7 +4756,12 @@ function dgRender(){dgLabels();if(!DG.g)dgGen();else dgDraw()}
 
 /* ---------- routing, loading, drop ---------- */
 const PAL={k:'#1a1326',w:'#f3effd',y:'#ffd23f',r:'#ff5a4e',g:'#4cc46e',b:'#4d8bff',p:'#9b6bff',c:'#3fd0e0',s:'#8a8f98',d:'#4a4458',n:'#9b6a45'};
-const ICONS={sheet:`kkkkkkkkkk|kbbbkkbbbk|kbgbkkbggk|kbbbkkbbbk|kkkkkkkkkk|kkkkkkkkkk|kbbbkkbbbk|kggbkkbgbk|kbbbkkbbbk|kkkkkkkkkk`,
+const ICONS={swap:`..........|.kkk..kkk.|kgggkkbbbk|kgkgkkbkbk|kgggkkbbbk|.kkk..kkk.|..........|.rrggbbyy.|.rrggbbyy.|..........`,
+read:`..kkkk....|.kwwwwk...|kwwkkwwk..|kwkkkkwk..|kwwkkwwk..|.kwwwwk...|..kkkkkk..|......kkk.|.......kkk|........kk`,
+pity:`........yy|........yy|......ssyy|......ssyy|....ssssyy|....ssssyy|..ssssssyy|..ssssssyy|ssssssssyy|kkkkkkkkkk`,
+build:`kkkkkkkkkk|kbbbbkrrrk|kbbbbkrrrk|kbbbbkkkkk|kbbbbkgggk|kkkkkkgggk|kyykpkgggk|kyykpkkkkk|kyykpkccck|kkkkkkkkkk`,
+ach:`..........|.kyyyyyyk.|kkywyyyykk|k.yyyyyy.k|.kyyyyyyk.|..kyyyyk..|...kyyk...|....yy....|..kyyyyk..|..kkkkkk..`,
+sheet:`kkkkkkkkkk|kbbbkkbbbk|kbgbkkbggk|kbbbkkbbbk|kkkkkkkkkk|kkkkkkkkkk|kbbbkkbbbk|kggbkkbgbk|kbbbkkbbbk|kkkkkkkkkk`,
 pack:`..........|.kkkkkkkk.|.kyykrrrk.|.kyykrrrk.|.kkkkkkkk.|.kgggkbbk.|.kgggkbbk.|.kgggkbbk.|.kkkkkkkk.|..........`,
 scale:`kkk.......|kyk.......|kkk.......|...kkkkkkk|...kyyyyyk|...kyyyyyk|...kyyyyyk|...kyyyyyk|...kyyyyyk|...kkkkkkk`,
 fix:`.......y..|......yyy.|.......y..|......k...|.....k....|....k.....|...k......|kkk.......|kpk.......|kkk.......`,
@@ -4571,14 +4803,14 @@ uikit:`kkkkkkkkkk|kyyyyyyyyk|kddddddddk|kdkkkkkkdk|kdkccccdk.|kdkkkkkkdk|kdddrrr
 steam:`kkkkkkkkkk|kbbbbbbbbk|kbbbbbyybk|kbbbbbyybk|kbbpbbbbbk|kbpppbbpbk|kppppppppk|kkkkkkkkkk|..k....k..|.kkk..kkk.`};
 const ICON={};for(const id in ICONS){const c=mk(10,10),g=cx(c);ICONS[id].split('|').forEach((r,y)=>[...r].slice(0,10).forEach((ch,x)=>{if(PAL[ch]){g.fillStyle=PAL[ch];g.fillRect(x,y,1,1)}}));ICON[id]=c.toDataURL()}
 const CATS=[
-  ['Sprites & animation','var(--cat0)','sprites',['sheet','anim','vfx','hit','pivot','pack','fx','normal','coll']],
-  ['Pixel art','var(--cat1)','pixel',['fix','scale','rot','palette','lut','ramp','font']],
+  ['Sprites & animation','var(--cat0)','sprites',['sheet','anim','vfx','hit','pivot','read','pack','fx','normal','coll']],
+  ['Pixel art','var(--cat1)','pixel',['fix','scale','rot','palette','swap','lut','ramp','font']],
   ['Levels & maps','var(--cat2)','layers',['level','dungeon','auto','tiles','para','seamless','viewport']],
-  ['Game design','var(--cat3)','design',['xp','loot','dice','names','jump','ease','shake']],
+  ['Game design','var(--cat3)','design',['xp','loot','dice','pity','names','jump','ease','shake']],
   ['UI & audio','var(--cat4)','audio',['uikit','prompt','dead','nine','sfx','music']],
-  ['Publishing','var(--cat5)','ship',['steam','icon','press','loc']]
+  ['Publishing','var(--cat5)','ship',['steam','icon','press','ach','build','loc']]
 ];
-const EX={dungeon:'Rooms · Caves · Tiled · Level painter',loc:'JSON · CSV · .po · Overflow check',lut:'Unity · Godot · Unreal · .cube',jump:'Coyote time · Jump buffer · Godot · Unity',dead:'Real controller · Drift test · Godot · Unity',press:'Hostable page · Images zip · Fact sheet',names:'9 kinds · 7 sounds · Godot · Unity',prompt:'Keyboard · Xbox · PlayStation · Godot · Unity',uikit:'Godot theme · 9-slice PNGs',pivot:'Pixel origin · Unity · Godot',dice:'Exact counts · CSV',viewport:'Integer fit · Letterbox · JSON',sheet:'Godot · Unity · GameMaker · GIF',pack:'JSON atlas · Godot textures',scale:'Nearest · Scale2x · Scale3x',fix:'AI art → true 1× pixels',palette:'.gpl · .pal · .hex',fx:'Outline · flash · shadow',normal:'Godot and Unity lighting',coll:'Godot scene · Unity C#',tiles:'Tiled .tmj · CSV',auto:'Godot TileSet · RPG Maker A2',seamless:'Find seams before players do',font:'BMFont .fnt for Godot',sfx:'WAV · 7 presets',steam:'Steam · itch.io · Google Play',anim:'GIF · WebP · MP4 → PNG sheet',nine:'Godot · Unity · GameMaker · CSS',ramp:'Hue shifting · .gpl · .hex',rot:'RotSprite · 8/16/32 directions',para:'Godot Parallax2D · Unity',icon:'PNG · Windows .ico · macOS .icns',xp:'GDScript · C# · GML · CSV',loot:'Drop odds · GDScript · C# · GML',level:'Godot TileMapLayer · Tiled',music:'Chiptune · seamless WAV loops',hit:'Startup · active · recovery',vfx:'9 effects · sheet · GIF',ease:'Bézier · GDScript · C# · CSS',shake:'Godot Camera2D · Unity · 9 languages'};
+const EX={swap:'Variants · Palette texture · Godot and Unity shaders',read:'Silhouette · Values · Colour blindness · Report card',pity:'PRD · Shuffle bag · Pity timer · Godot · Unity · JS',build:'Folder or zip · Duplicates · Compare builds · CSV',ach:'Icons · Locked states · CSV · JSON · Godot · Unity',dungeon:'Rooms · Caves · Tiled · Level painter',loc:'JSON · CSV · .po · Overflow check',lut:'Unity · Godot · Unreal · .cube',jump:'Coyote time · Jump buffer · Godot · Unity',dead:'Real controller · Drift test · Godot · Unity',press:'Hostable page · Images zip · Fact sheet',names:'9 kinds · 7 sounds · Godot · Unity',prompt:'Keyboard · Xbox · PlayStation · Godot · Unity',uikit:'Godot theme · 9-slice PNGs',pivot:'Pixel origin · Unity · Godot',dice:'Exact counts · CSV',viewport:'Integer fit · Letterbox · JSON',sheet:'Godot · Unity · GameMaker · GIF',pack:'JSON atlas · Godot textures',scale:'Nearest · Scale2x · Scale3x',fix:'AI art → true 1× pixels',palette:'.gpl · .pal · .hex',fx:'Outline · flash · shadow',normal:'Godot and Unity lighting',coll:'Godot scene · Unity C#',tiles:'Tiled .tmj · CSV',auto:'Godot TileSet · RPG Maker A2',seamless:'Find seams before players do',font:'BMFont .fnt for Godot',sfx:'WAV · 7 presets',steam:'Steam · itch.io · Google Play',anim:'GIF · WebP · MP4 → PNG sheet',nine:'Godot · Unity · GameMaker · CSS',ramp:'Hue shifting · .gpl · .hex',rot:'RotSprite · 8/16/32 directions',para:'Godot Parallax2D · Unity',icon:'PNG · Windows .ico · macOS .icns',xp:'GDScript · C# · GML · CSV',loot:'Drop odds · GDScript · C# · GML',level:'Godot TileMapLayer · Tiled',music:'Chiptune · seamless WAV loops',hit:'Startup · active · recovery',vfx:'9 effects · sheet · GIF',ease:'Bézier · GDScript · C# · CSS',shake:'Godot Camera2D · Unity · 9 languages'};
 const FEATURED={
   sheet:'Slice and animate a sprite sheet',
   fix:'Restore a crisp pixel grid',
@@ -4633,7 +4865,7 @@ document.querySelector('.theme-switch').addEventListener('keydown',e=>{const k={
 $('themeCycle').onclick=()=>{const p=document.documentElement.dataset.themePref;applyTheme(THEMES[(THEMES.indexOf(p)+1)%3],true);toast(THEME_NAME[document.documentElement.dataset.themePref]+' theme')};
 sysLight.addEventListener('change',()=>{if(document.documentElement.dataset.themePref==='system')applyTheme('system')});
 applyTheme(document.documentElement.dataset.themePref||'system');
-document.addEventListener('kbtheme',()=>{try{({xp:()=>xpDraw(),dice:()=>drawDice(),uikit:()=>ukSheet(),sfx:()=>sfDraw(),pivot:()=>drawPivot()})[cur]?.()}catch(e){}});
+document.addEventListener('kbtheme',()=>{try{({xp:()=>xpDraw(),dice:()=>drawDice(),uikit:()=>ukSheet(),sfx:()=>sfDraw(),pivot:()=>drawPivot(),read:()=>rlDraw(),pity:()=>ptDraw(),build:()=>bsDraw(),ach:()=>acRender()})[cur]?.()}catch(e){}});
 const libraryCategories=$('libraryFilters');
 libraryCategories.innerHTML=[['All categories','var(--gold)','grid'],...CATS].map(([name,color,icon],index)=>
   `<button class="library-filter" type="button" data-filter="${index-1}" aria-pressed="${index===0}" style="--c:${color}">${glyph(icon)}<span>${name}</span></button>`
@@ -5656,7 +5888,7 @@ async function renderHome(){
 let sceneF=0,sceneT=0;
 
 const drawn={};
-function render(t){if(t==='home')return renderHome();if(t==='uikit')return ukRender();if(t==='prompt')return ipRender();if(t==='names')return ngRender();if(t==='press')return ktRender();if(t==='jump')return jtRender();if(t==='loc')return lzRender();if(t==='lut')return cgRender();if(t==='dungeon')return dgRender();if(t==='dead')return dzRender();if(t==='pivot')return drawPivot();if(t==='dice')return drawDice();if(t==='viewport')return drawViewport();if(t==='sheet')drawSheet();else if(t==='pack')pack();else if(t==='scale')doScale();else if(t==='palette')plExtract();else if(t==='normal')doNormal();else if(t==='tiles'){RP.src=RP.src||sampleMap();rip()}else if(t==='seamless'){SM.src=SM.src||sampleBrick();doSeam()}else if(t==='font')buildFont();else if(t==='sfx'){sfUI();sfDraw()}else if(t==='auto'){if(!AT.src){AT.src=sampleAuto();atIsland()}atAll()}else if(t==='steam')stInit();else if(t==='fix'){if(!FXX.src){FXX.src=sampleFake();fxApply(fxDetect())}else fxRun()}else if(t==='fx')efRun();else if(t==='coll'){CO.src=CO.src||sampleRock();coRun()}else if(t==='anim'){if(!AN.raw)anSample();anBuild()}else if(t==='ramp')rmRender();else if(t==='shake')skRender();else if(t==='ease'){EZ.t0=performance.now();ezRender()}else if(t==='vfx'){if(!VX.p)vxLoad('explosion');else vxBuild()}else if(t==='rot'){RO.src=RO.src||sampleShip();roRun()}else if(t==='para'){if(!PA.layers.length&&!PA.init){PA.init=1;PA.layers=sampleLayers();paList()}paAll()}else if(t==='icon'){IC.src=IC.src||sampleIcon();icRun()}else if(t==='xp')xpRender();else if(t==='hit'){if(!S.info)drawSheet();if(!HB.init){HB.init=true;hbSample()}hbDraw()}else if(t==='music'){if(!MU.rolled){MU.rolled=1;muRoll('adventure')}else muDraw()}else if(t==='level'){atReady();if(!LV.g){lvResize(false);lvGen('islands');LV.hist=[]}else lvDraw()}else if(t==='loot'){if(!$('ltList').children.length)ltList();ltRender()}else if(t==='nine'){if(!NS.src){NS.src=samplePanel();nsGuess()}else nsRun()}}
+function render(t){if(t==='home')return renderHome();if(t==='swap')return psRender();if(t==='read')return rlDraw();if(t==='pity')return ptDraw();if(t==='build')return bsDraw();if(t==='ach')return acRender();if(t==='uikit')return ukRender();if(t==='prompt')return ipRender();if(t==='names')return ngRender();if(t==='press')return ktRender();if(t==='jump')return jtRender();if(t==='loc')return lzRender();if(t==='lut')return cgRender();if(t==='dungeon')return dgRender();if(t==='dead')return dzRender();if(t==='pivot')return drawPivot();if(t==='dice')return drawDice();if(t==='viewport')return drawViewport();if(t==='sheet')drawSheet();else if(t==='pack')pack();else if(t==='scale')doScale();else if(t==='palette')plExtract();else if(t==='normal')doNormal();else if(t==='tiles'){RP.src=RP.src||sampleMap();rip()}else if(t==='seamless'){SM.src=SM.src||sampleBrick();doSeam()}else if(t==='font')buildFont();else if(t==='sfx'){sfUI();sfDraw()}else if(t==='auto'){if(!AT.src){AT.src=sampleAuto();atIsland()}atAll()}else if(t==='steam')stInit();else if(t==='fix'){if(!FXX.src){FXX.src=sampleFake();fxApply(fxDetect())}else fxRun()}else if(t==='fx')efRun();else if(t==='coll'){CO.src=CO.src||sampleRock();coRun()}else if(t==='anim'){if(!AN.raw)anSample();anBuild()}else if(t==='ramp')rmRender();else if(t==='shake')skRender();else if(t==='ease'){EZ.t0=performance.now();ezRender()}else if(t==='vfx'){if(!VX.p)vxLoad('explosion');else vxBuild()}else if(t==='rot'){RO.src=RO.src||sampleShip();roRun()}else if(t==='para'){if(!PA.layers.length&&!PA.init){PA.init=1;PA.layers=sampleLayers();paList()}paAll()}else if(t==='icon'){IC.src=IC.src||sampleIcon();icRun()}else if(t==='xp')xpRender();else if(t==='hit'){if(!S.info)drawSheet();if(!HB.init){HB.init=true;hbSample()}hbDraw()}else if(t==='music'){if(!MU.rolled){MU.rolled=1;muRoll('adventure')}else muDraw()}else if(t==='level'){atReady();if(!LV.g){lvResize(false);lvGen('islands');LV.hist=[]}else lvDraw()}else if(t==='loot'){if(!$('ltList').children.length)ltList();ltRender()}else if(t==='nine'){if(!NS.src){NS.src=samplePanel();nsGuess()}else nsRun()}}
 function go(t,push){
   if(t!=='home'&&!Object.hasOwn(TN,t))t='home';
   const home=t==='home';
@@ -6117,6 +6349,576 @@ $('dcExport').onclick=()=>{
   save('dice-odds.csv',csv);
 };
 
+/* ---------- palette swap studio ---------- */
+const PS={src:null,name:'slime',d:null,base:[],idx:null,variants:[],sel:1,pick:-1,out:[],f:0,t:0,semi:0};
+const psLum=k=>.2126*(k>>16&255)+.7152*(k>>8&255)+.0722*(k&255);
+function psHsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;
+ if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=(mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4)*60}return[h,s,l]}
+function psRgb(h,s,l){if(!s){const v=Math.round(l*255);return[v,v,v]}h=(((h%360)+360)%360)/360;const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;
+ const f=t=>{t=(t%1+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};return[f(h+1/3),f(h),f(h-1/3)].map(v=>Math.round(v*255))}
+function psNew(name,o={}){return {name,hue:0,sat:1,tint:'#7fd0ff',tam:0,lock:true,flash:'',over:{},...o}}
+function psDefaults(){PS.variants=[psNew('Original'),psNew('Blue team',{hue:85}),psNew('Fire',{hue:-125,sat:1.2}),psNew('Poisoned',{tint:'#9b6bff',tam:.5}),psNew('Frozen',{tint:'#bfe8ff',tam:.6,sat:.5}),psNew('Damage flash',{tint:'#ffffff',flash:'#ffffff'})];PS.sel=1}
+function psColour(v,i){const k=PS.base[i];if(v===PS.variants[0])return k;if(v.over[i]!=null)return v.over[i];if(v.flash)return ukRgb(v.flash);
+ let r=k>>16&255,g=k>>8&255,b=k&255;const[h0,s0,l0]=psHsl(r,g,b);
+ if(v.hue||v.sat!==1)[r,g,b]=psRgb(h0+v.hue,Math.min(1,s0*v.sat),l0);
+ if(v.tam){const t=ukRgb(v.tint);r+=((t>>16&255)-r)*v.tam;g+=((t>>8&255)-g)*v.tam;b+=((t&255)-b)*v.tam;
+  if(v.lock){const[h,s]=psHsl(r,g,b);[r,g,b]=psRgb(h,s,l0)}}
+ return Math.round(r)<<16|Math.round(g)<<8|Math.round(b)}
+function psExtract(c,name){const d=pix(c).data,set=new Set();let semi=0;
+ for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;if(d[i+3]<255)semi++;set.add(d[i]<<16|d[i+1]<<8|d[i+2]);if(set.size>256){toast('That image has more than 256 colours. Palette swaps need indexed pixel art: try the Pixel art fixer first.');return false}}
+ if(!set.size){toast('That image is fully transparent');return false}
+ const base=[...set].sort((a,b)=>psLum(a)-psLum(b)),at=new Map(base.map((k,i)=>[k,i])),idx=new Int16Array(c.width*c.height).fill(-1);
+ for(let p=0,i=0;i<d.length;i+=4,p++)if(d[i+3])idx[p]=at.get(d[i]<<16|d[i+1]<<8|d[i+2]);
+ Object.assign(PS,{src:c,name,d,base,idx,semi,pick:-1});PS.variants.forEach(v=>v.over={});return true}
+function psFrames(){const c=PS.src,fw=Math.max(1,Math.min(c.width,num('psFw',c.width)|0)),fh=Math.max(1,Math.min(c.height,num('psFh',c.height)|0));
+ return{fw,fh,n:Math.max(1,Math.floor(c.width/fw)*Math.floor(c.height/fh)),cols:Math.max(1,Math.floor(c.width/fw))}}
+function psBuild(){if(!PS.src){psDefaults();psExtract(SLIME,'slime')}const c=PS.src,W=c.width,H=c.height,a=PS.d;
+ PS.out=PS.variants.map(v=>{const cols=PS.base.map((_,i)=>psColour(v,i)),o=mk(W,H),g=cx(o),im=g.createImageData(W,H),q=im.data;
+  for(let p=0;p<W*H;p++){const i=PS.idx[p];if(i<0)continue;const k=cols[i],j=p*4;q[j]=k>>16&255;q[j+1]=k>>8&255;q[j+2]=k&255;q[j+3]=a[j+3]}
+  g.putImageData(im,0,0);return{c:o,cols}});
+ psList();psControls();psSwatches();psFigures();psDraw();
+ $('psStat').textContent=`${PS.base.length} colours · ${PS.variants.length} variants`;
+ $('psCap').textContent='Click a preview to edit that variant.'}
+function psList(){$('psList').innerHTML=PS.variants.map((v,i)=>`<button type="button" role="option" aria-selected="${i===PS.sel}" data-i="${i}"><span class="pick-sw" style="background:${hex(PS.out[i].cols.at(-1))}"></span>${ngEsc(v.name)}${i?'':' <small>reference</small>'}</button>`).join('')}
+function psControls(){const v=PS.variants[PS.sel],orig=PS.sel===0;
+ $('psName').value=v.name;$('psHue').value=v.hue;$('psSat').value=v.sat;$('psTint').value=v.tint;$('psTam').value=v.tam;$('psLock').checked=v.lock;
+ $('psHuev').textContent=(v.hue>0?'+':'')+v.hue+'°';$('psSatv').textContent=Math.round(v.sat*100)+'%';$('psTamv').textContent=Math.round(v.tam*100)+'%';
+ ['psName','psHue','psSat','psTint','psTam','psLock','psFlash','psReset','psDel','psPick'].forEach(id=>$(id).disabled=orig)}
+function psSwatches(){const cols=PS.out[PS.sel].cols;$('psSw').innerHTML=cols.map((k,i)=>`<button type="button" aria-pressed="${i===PS.pick}" data-i="${i}" title="${hex(k)}" aria-label="Colour ${i+1}, ${hex(k)}" style="background:${hex(k)}"></button>`).join('')}
+function psFigures(){const box=$('psView');if(box.children.length!==PS.variants.length)box.innerHTML=PS.variants.map((_,i)=>`<figure data-i="${i}"><canvas></canvas><figcaption class="cap"></figcaption></figure>`).join('');
+ [...box.children].forEach((f,i)=>{f.classList.toggle('on',i===PS.sel);f.querySelector('figcaption').textContent=PS.variants[i].name})}
+function psDraw(){if(!PS.out.length)return;const{fw,fh,n,cols}=psFrames(),k=PS.f%n,sx=(k%cols)*fw,sy=Math.floor(k/cols)*fh,z=fit(Math.max(fw,fh),128,8);
+ [...$('psView').children].forEach((f,i)=>{const v=f.querySelector('canvas'),o=PS.out[i];if(!o)return;if(v.width!==fw*z||v.height!==fh*z){v.width=fw*z;v.height=fh*z}const g=cx(v);g.clearRect(0,0,v.width,v.height);g.drawImage(o.c,sx,sy,fw,fh,0,0,fw*z,fh*z)})}
+function psTick(ts){if(calm||ts-PS.t<125)return;PS.t=ts;PS.f++;psDraw()}
+function psSel(i){PS.sel=Math.max(0,Math.min(PS.variants.length-1,i));PS.pick=-1;psList();psControls();psSwatches();psFigures()}
+function psRender(){psBuild()}
+$('psList').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)psSel(+b.dataset.i)});
+$('psList').addEventListener('keydown',e=>{const k={ArrowDown:1,ArrowUp:-1}[e.key];if(!k)return;e.preventDefault();psSel(PS.sel+k);$('psList').querySelector(`[data-i="${PS.sel}"]`)?.focus()});
+$('psView').addEventListener('click',e=>{const f=e.target.closest('figure');if(f)psSel(+f.dataset.i)});
+['psHue','psSat','psTint','psTam','psLock'].forEach(id=>$(id).addEventListener('input',()=>{const v=PS.variants[PS.sel];if(!PS.sel)return;
+ Object.assign(v,{hue:+$('psHue').value,sat:+$('psSat').value,tint:$('psTint').value,tam:+$('psTam').value,lock:$('psLock').checked});if(id!=='psLock')v.flash='';psBuild()}));
+$('psName').addEventListener('input',()=>{if(!PS.sel)return;PS.variants[PS.sel].name=$('psName').value.trim()||'Variant';psList();psFigures()});
+['psFw','psFh'].forEach(id=>$(id).addEventListener('input',()=>{PS.f=0;psDraw()}));
+$('psFlash').onclick=()=>{const v=PS.variants[PS.sel];v.flash=$('psTint').value;v.over={};psBuild()};
+$('psReset').onclick=()=>{const v=PS.variants[PS.sel];Object.assign(v,psNew(v.name));psBuild()};
+$('psAdd').onclick=()=>{PS.variants.push(psNew('Variant '+PS.variants.length,{hue:45}));PS.sel=PS.variants.length-1;psBuild();$('psName').focus()};
+$('psDel').onclick=()=>{if(!PS.sel)return;PS.variants.splice(PS.sel,1);PS.sel=Math.min(PS.sel,PS.variants.length-1);psBuild()};
+$('psSw').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;PS.pick=+b.dataset.i;$('psPick').value=hex(PS.out[PS.sel].cols[PS.pick]);psSwatches();
+ if(!PS.sel)toast('The original row stays as drawn. Pick another variant to change colours.')});
+$('psPick').addEventListener('input',()=>{if(!PS.sel||PS.pick<0)return toast('Pick a swatch first');const v=PS.variants[PS.sel];v.flash='';v.over[PS.pick]=ukRgb($('psPick').value);psBuild()});
+$('psFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const c=await fileToCanvas(f);if(!PS.base.length)psDefaults();if(psExtract(c,base(f.name))){
+  if(c.width<=64&&c.height<=64){$('psFw').value=c.width;$('psFh').value=c.height}PS.f=0;psBuild();toast('Opened '+f.name)}}catch(err){toast(err.message)}});
+function psPalette(){const N=PS.base.length,V=PS.out.length,c=mk(N,V),g=cx(c);PS.out.forEach((o,y)=>o.cols.forEach((k,x)=>{g.fillStyle=hex(k);g.fillRect(x,y,1,1)}));return c}
+function psIndexMap(){const c=PS.src,W=c.width,H=c.height,o=mk(W,H),g=cx(o),im=g.createImageData(W,H),q=im.data;
+ for(let p=0;p<W*H;p++){const i=PS.idx[p];if(i<0)continue;q[p*4]=i;q[p*4+1]=PS.d[p*4+3];q[p*4+3]=255}g.putImageData(im,0,0);return o}
+function psFiles(){const N=PS.base.length,V=PS.variants.length,n=base(PS.name),rows=PS.variants.map((v,i)=>`${i}: ${v.name}`);
+ const gd=`shader_type canvas_item;
+
+// Palette swap from Gamekit. The sprite's texture must be ${n}_index.png.
+// Rows in palette.png, chosen with "variant":
+${rows.map(r=>'//   '+r).join('\n')}
+uniform sampler2D palette : filter_nearest;
+uniform int variant = 0;
+const float COLOURS = ${N}.0;
+const float VARIANTS = ${V}.0;
+
+void fragment() {
+	vec4 src = texture(TEXTURE, UV);
+	float index = round(src.r * 255.0);
+	vec4 colour = texture(palette, vec2((index + 0.5) / COLOURS, (float(variant) + 0.5) / VARIANTS));
+	COLOR = vec4(colour.rgb, src.a * src.g * colour.a);
+}
+`;
+ const unity=`// Palette swap from Gamekit. Use ${n}_index.png as the sprite.
+// Rows in palette.png, chosen with _Variant:
+${rows.map(r=>'//   '+r).join('\n')}
+Shader "Gamekit/PaletteSwap"
+{
+    Properties
+    {
+        [PerRendererData] _MainTex ("Index map", 2D) = "white" {}
+        _Palette ("Palette", 2D) = "white" {}
+        _Variant ("Variant", Float) = 0
+    }
+    SubShader
+    {
+        Tags { "Queue"="Transparent" "RenderType"="Transparent" "IgnoreProjector"="True" "CanUseSpriteAtlas"="True" }
+        Cull Off ZWrite Off Blend SrcAlpha OneMinusSrcAlpha
+        Pass
+        {
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "UnityCG.cginc"
+            sampler2D _MainTex;
+            sampler2D _Palette;
+            float _Variant;
+            static const float COLOURS = ${N}.0;
+            static const float VARIANTS = ${V}.0;
+            struct appdata { float4 vertex : POSITION; float2 uv : TEXCOORD0; float4 color : COLOR; };
+            struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float4 color : COLOR; };
+            v2f vert (appdata v) { v2f o; o.pos = UnityObjectToClipPos(v.vertex); o.uv = v.uv; o.color = v.color; return o; }
+            fixed4 frag (v2f i) : SV_Target
+            {
+                fixed4 src = tex2D(_MainTex, i.uv);
+                float index = round(src.r * 255.0);
+                fixed4 colour = tex2D(_Palette, float2((index + 0.5) / COLOURS, (_Variant + 0.5) / VARIANTS));
+                colour.a *= src.a * src.g;
+                return colour * i.color;
+            }
+            ENDCG
+        }
+    }
+}
+`;
+ const readme=`Palette swap from Gamekit
+${N} colours, ${V} variants:
+${rows.join('\n')}
+
+Files
+  palette.png         one row per variant, one column per colour
+  ${n}_index.png      your sprite: red is each pixel's colour number, green is its opacity
+  palette_swap.gdshader  Godot 4
+  PaletteSwap.shader  Unity (built-in render pipeline sprites)
+
+Godot 4
+  1. Use ${n}_index.png as the Sprite2D or AnimatedSprite2D texture and set Texture Filter to Nearest.
+  2. Give it a ShaderMaterial with palette_swap.gdshader and set "palette" to palette.png.
+  3. Switch variants from code: material.set_shader_parameter("variant", 2)
+
+Unity
+  1. Import both PNGs with Filter Mode: Point and Compression: None.
+     On ${n}_index.png also untick "sRGB (Color Texture)", so the colour numbers stay exact.
+  2. Make a material with the shader Gamekit/PaletteSwap and set Palette to palette.png.
+  3. Use the material on the SpriteRenderer that shows ${n}_index.png.
+  4. Switch variants from code: renderer.material.SetFloat("_Variant", 2);
+
+Keep the index map lossless: any compression or filtering changes the colour numbers.
+In a custom shader, read the colour number as round(red * 255) and the opacity from green.
+`;
+ return{gd,unity,readme}}
+$('psPal').onclick=async()=>save(base(PS.name)+'_palette.png',await toBlob(psPalette()));
+$('psSheets').onclick=async()=>{const n=base(PS.name);save(n+'_variants.zip',await zip(await Promise.all(PS.out.map(async(o,i)=>({name:`${n}_${base(PS.variants[i].name).toLowerCase()}.png`,data:await toBlob(o.c)})))))};
+$('psPack').onclick=async()=>{const n=base(PS.name),f=psFiles();save(n+'_palette_swap.zip',await zip([{name:'palette.png',data:await toBlob(psPalette())},{name:n+'_index.png',data:await toBlob(psIndexMap())},{name:'palette_swap.gdshader',data:f.gd},{name:'PaletteSwap.shader',data:f.unity},{name:'README.txt',data:f.readme}]))};
+
+/* ---------- readability lens ---------- */
+const RL={sp:null,bg:null,sp2:null,x:104,y:90,name:'slime'};
+function rlScene(){const W=240,H=135,c=mk(W,H),g=cx(c),T=sampleTiles(),r=rng(11);const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#5d93d6');sky.addColorStop(.6,'#cfe8ff');g.fillStyle=sky;g.fillRect(0,0,W,H);
+ [['#8fb4d0',58,.012],['#5f9a6a',74,.02]].forEach(([col,base,f],k)=>{g.fillStyle=col;g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=4)g.lineTo(x,base-Math.sin(x*f+k*2)*10-Math.sin(x*f*3.1)*4);g.lineTo(W,H);g.fill()});
+ for(let y=88;y<H;y+=16)for(let x=0;x<W;x+=16)g.drawImage(T[r()<.6?0:1],x,y);
+ for(let i=0;i<30;i++){g.fillStyle=r()<.5?'#2f7d3c':'#6fcf6a';const x=r()*W|0,y=86+(r()*44|0);g.fillRect(x,y,1,3);g.fillRect(x+2,y+1,1,2)}
+ g.fillStyle='#7a5a3a';g.fillRect(30,60,6,30);g.fillStyle='#2f7d3c';g.beginPath();g.arc(33,52,16,0,7);g.fill();g.fillStyle='#3f9b4b';g.beginPath();g.arc(28,48,9,0,7);g.fill();return c}
+function rlTint(src,hue){const c=mk(src.width,src.height),g=cx(c);g.drawImage(src,0,0);const im=g.getImageData(0,0,c.width,c.height),d=im.data;
+ for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const[h,s,l]=psHsl(d[i],d[i+1],d[i+2]),[r,gg,b]=psRgb(h+hue,s,l);d[i]=r;d[i+1]=gg;d[i+2]=b}g.putImageData(im,0,0);return c}
+function rlInit(){if(RL.sp)return;RL.sp=SLF[0];RL.bg=rlScene();RL.sp2=rlTint(SLF[0],85)}
+const rlLin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};
+const rlY=(r,g,b)=>.2126*rlLin(r)+.7152*rlLin(g)+.0722*rlLin(b);
+function rlLab(r,g,b){const R=rlLin(r),G=rlLin(g),B=rlLin(b),l=Math.cbrt(.4122214708*R+.5363325363*G+.0514459929*B),m=Math.cbrt(.2119034982*R+.6806995451*G+.1073969566*B),s=Math.cbrt(.0883024619*R+.2817188376*G+.6299787005*B);
+ return[.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.8086757660*s]}
+function rlCrop(){const bg=RL.bg,sp=RL.sp,cw=Math.min(bg.width,Math.max(sp.width*3,120)),ch=Math.min(bg.height,Math.max(sp.height*2,80));
+ RL.x=Math.max(0,Math.min(bg.width-sp.width,RL.x|0));RL.y=Math.max(0,Math.min(bg.height-sp.height,RL.y|0));
+ const x0=Math.max(0,Math.min(bg.width-cw,RL.x+sp.width/2-cw/2|0)),y0=Math.max(0,Math.min(bg.height-ch,RL.y+sp.height/2-ch/2|0));return{x0,y0,cw,ch}}
+function rlMask(c){const d=pix(c).data,m=new Uint8Array(c.width*c.height);for(let p=0;p<m.length;p++)m[p]=d[p*4+3]>=128?1:0;return m}
+function rlMeasure(){const sp=RL.sp,bg=pix(RL.bg).data,BW=RL.bg.width,BH=RL.bg.height,s=pix(sp).data,W=sp.width,H=sp.height,m=rlMask(sp),pairs=[];
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!m[y*W+x])continue;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<W&&Y<H&&m[Y*W+X])continue;
+  const bx=RL.x+X,by=RL.y+Y;if(bx<0||by<0||bx>=BW||by>=BH)continue;const i=(y*W+x)*4,j=(by*BW+bx)*4;pairs.push([s[i],s[i+1],s[i+2],bg[j],bg[j+1],bg[j+2]])}}
+ if(!pairs.length)return null;
+ const ratio=pairs.map(([a,b,c,d,e,f])=>{const l1=rlY(a,b,c),l2=rlY(d,e,f);return(Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)}).sort((a,b)=>a-b);
+ const blend=k=>{let n=0,sum=0;for(const[a,b,c,d,e,f]of pairs){const p=cgCvd(a/255,b/255,c/255,k).map(v=>v*255),q=cgCvd(d/255,e/255,f/255,k).map(v=>v*255),A=rlLab(...p),B=rlLab(...q),de=Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2]);sum+=de;if(de<.08)n++}return[n/pairs.length,sum/pairs.length]};
+ const base=blend(''),cvd=['protan','deutan','tritan'].map(k=>{const[share,mean]=blend(k);return[k,share,Math.max(0,1-mean/Math.max(1e-6,base[1]))]}).sort((a,b)=>b[2]-a[2]);
+ return{median:ratio[ratio.length>>1],blend:base[0],worst:cvd[0]}}
+function rlPair(){if(!RL.sp2)return null;const a=RL.sp,b=RL.sp2,ma=rlMask(a),mb=rlMask(b),bb=m=>{let x0=1e9,x1=-1,y1=-1;for(let p=0;p<m.length;p++)if(m[p]){const W=m===ma?a.width:b.width,x=p%W,y=p/W|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y1=Math.max(y1,y)}return{cx:(x0+x1)/2,y1}};
+ const A=bb(ma),B=bb(mb);if(A.y1<0||B.y1<0)return null;const ox=Math.round(A.cx-B.cx),oy=A.y1-B.y1;let inter=0,uni=0;const set=new Set();
+ for(let p=0;p<ma.length;p++)if(ma[p])set.add((p%a.width)+','+(p/a.width|0));
+ const setB=new Set();for(let p=0;p<mb.length;p++)if(mb[p])setB.add((p%b.width+ox)+','+((p/b.width|0)+oy));
+ for(const k of set)if(setB.has(k))inter++;uni=set.size+setB.size-inter;return inter/uni}
+function rlBlur(im,r){if(!r)return im;const W=im.width,H=im.height,d=im.data,t=new Float32Array(d.length),R=Math.round(r);
+ for(let pass=0;pass<2;pass++){const src=pass?t:d,dst=pass?d:t;for(let y=0;y<H;y++)for(let x=0;x<W;x++)for(let ch=0;ch<4;ch++){let s=0,n=0;for(let k=-R;k<=R;k++){const X=pass?x:x+k,Y=pass?y+k:y;if(X<0||Y<0||X>=W||Y>=H)continue;s+=src[(Y*W+X)*4+ch];n++}dst[(y*W+x)*4+ch]=s/n}}return im}
+function rlViews(){const{x0,y0,cw,ch}=rlCrop(),base=mk(cw,ch),g=cx(base);g.drawImage(RL.bg,x0,y0,cw,ch,0,0,cw,ch);g.drawImage(RL.sp,RL.x-x0,RL.y-y0);
+ const sil=mk(cw,ch),sg=cx(sil);sg.fillStyle='#e6e6e6';sg.fillRect(0,0,cw,ch);const m=mk(RL.sp.width,RL.sp.height),mg=cx(m);mg.drawImage(RL.sp,0,0);mg.globalCompositeOperation='source-in';mg.fillStyle='#15161b';mg.fillRect(0,0,m.width,m.height);
+ if(RL.sp2){const m2=mk(RL.sp2.width,RL.sp2.height),g2=cx(m2);g2.drawImage(RL.sp2,0,0);g2.globalCompositeOperation='source-in';g2.fillStyle='#15161b';g2.fillRect(0,0,m2.width,m2.height);sg.drawImage(m,cw/2-m.width-4|0,ch/2-m.height/2|0);sg.drawImage(m2,cw/2+4|0,ch/2-m2.height/2|0)}
+ else sg.drawImage(m,cw/2-m.width/2|0,ch/2-m.height/2|0);
+ const filt=k=>{const c=mk(cw,ch),cg=cx(c);cg.drawImage(base,0,0);if(!k)return c;const im=cg.getImageData(0,0,cw,ch),d=im.data;for(let i=0;i<d.length;i+=4){const v=cgCvd(d[i]/255,d[i+1]/255,d[i+2]/255,k);d[i]=v[0]*255;d[i+1]=v[1]*255;d[i+2]=v[2]*255}cg.putImageData(im,0,0);return c};
+ return[['In game',filt('')],['Silhouette',sil],['Values only',filt('grey')],['Protanopia',filt('protan')],['Deuteranopia',filt('deutan')],['Tritanopia',filt('tritan')]].map(([n,c])=>[n,c,{x0,y0}])}
+function rlDraw(){rlInit();const z=+$('rlZ').value,sq=+$('rlSq').value,views=rlViews(),box=$('rlGrid');$('rlSqv').textContent=sq?sq+' px':'off';
+ if(box.children.length!==views.length)box.innerHTML=views.map(([n],i)=>`<figure${i?'':' class="rl-main"'}><canvas${i?'':' title="Click to move the sprite"'}></canvas><figcaption class="cap">${n}</figcaption></figure>`).join('');
+ views.forEach(([n,c],i)=>{if(sq&&i!==1){const g=cx(c);g.putImageData(rlBlur(g.getImageData(0,0,c.width,c.height),sq),0,0)}show(box.children[i].querySelector('canvas'),c,z)});RL.views=views;
+ const r=rlMeasure(),pr=rlPair(),NAME={protan:'Protanopia',deutan:'Deuteranopia',tritan:'Tritanopia'};
+ $('rlEdge').textContent=r?r.median.toFixed(1)+':1':'–';$('rlBlend').textContent=r?Math.round(r.blend*100)+'%':'–';
+ $('rlCvd').textContent=r?(r.worst[2]<.05?'All similar':NAME[r.worst[0]]):'–';$('rlPair').textContent=pr==null?'No second sprite':Math.round(pr*100)+'%';
+ const notes=[];if(r){if(r.median<1.5)notes.push('Low value contrast: the sprite stands out by colour alone. A darker outline or a lighter body would help.');else if(r.median<3)notes.push('Fair value contrast. It reads, but a busier background could swallow it.');else notes.push('Strong value contrast against this background.');
+  if(r.blend>.2)notes.push(`${Math.round(r.blend*100)}% of its edges are close in colour to the background.`);
+  if(r.worst[2]>=.05)notes.push(`${NAME[r.worst[0]]} loses the most: ${Math.round(r.worst[2]*100)}% of the colour difference at the edges${r.worst[1]>r.blend+.05?`, and ${Math.round(r.worst[1]*100)}% of the edges blend in`:''}.`)}
+ if(pr!=null)notes.push(pr>=.85?'The two silhouettes are almost identical: players will tell them apart only by colour.':pr>=.7?'The two silhouettes are similar. A different pose or shape detail would help.':'The two silhouettes are clearly different.');
+ $('rlCap').textContent=notes.join(' ');RL.notes=notes;RL.r=r;RL.pr=pr}
+$('rlGrid').addEventListener('click',e=>{const v=e.target.closest('.rl-main canvas');if(!v||!RL.views)return;const b=v.getBoundingClientRect(),{x0,y0}=RL.views[0][2],c=RL.views[0][1];
+ RL.x=x0+(e.clientX-b.left)/b.width*c.width-RL.sp.width/2;RL.y=y0+(e.clientY-b.top)/b.height*c.height-RL.sp.height/2;rlDraw()});
+['rlZ','rlSq'].forEach(id=>$(id).addEventListener('input',rlDraw));
+async function rlOpen(e,key){const f=e.target.files[0];e.target.value='';if(!f)return;try{rlInit();const c=await fileToCanvas(f);if(c.width*c.height>4e6)return toast('That image is too large for this tool');
+ RL[key]=c;if(key==='sp'){RL.name=base(f.name);if(c.width>RL.bg.width||c.height>RL.bg.height)toast('The sprite is bigger than the background')}if(key==='bg'){RL.x=c.width/2-RL.sp.width/2;RL.y=c.height*.6-RL.sp.height/2}rlDraw();toast('Opened '+f.name)}catch(err){toast(err.message)}}
+$('rlFile').addEventListener('change',e=>rlOpen(e,'sp'));$('rlBg').addEventListener('change',e=>rlOpen(e,'bg'));$('rlFile2').addEventListener('change',e=>rlOpen(e,'sp2'));
+$('rlEx').onclick=async()=>{rlDraw();const v=RL.views,cw=v[0][1].width,ch=v[0][1].height,z=Math.max(1,Math.min(3,Math.floor(300/cw))),pw=cw*z,ph=ch*z,pad=24,W=pad*4+pw*3,H=120+(ph+40)*2+30+RL.notes.length*22,c=mk(W,H),g=c.getContext('2d');
+ g.fillStyle='#ffffff';g.fillRect(0,0,W,H);g.fillStyle='#15161b';g.font='27px "Jersey 15",sans-serif';g.fillText('Readability report: '+RL.name,pad,46);
+ g.font='600 15px Inter,sans-serif';g.fillText(`Value contrast ${$('rlEdge').textContent}   ·   Edges that blend in ${$('rlBlend').textContent}   ·   Hardest colour vision ${$('rlCvd').textContent}   ·   Silhouette match ${$('rlPair').textContent}`,pad,82);
+ g.imageSmoothingEnabled=false;v.forEach(([n,cv],i)=>{const x=pad+(i%3)*(pw+pad),y=110+Math.floor(i/3)*(ph+40);g.drawImage(cv,x,y,pw,ph);g.strokeStyle='#d2d2ca';g.strokeRect(x+.5,y+.5,pw-1,ph-1);g.fillStyle='#575c67';g.font='14px Inter,sans-serif';g.fillText(n,x,y+ph+22)});
+ g.fillStyle='#15161b';g.font='15px Inter,sans-serif';RL.notes.forEach((t,i)=>g.fillText(t,pad,110+(ph+40)*2+18+i*22));save(base(RL.name)+'_readability.png',await toBlob(c))};
+
+/* ---------- pity and shuffle-bag tuner ---------- */
+const PT={feel:[],sys:'prd',gen:null,cfg:null};
+const PTNAME={true:'True random',prd:'Pseudo-random distribution',bag:'Shuffle bag',pity:'Pity timer'};
+function ptPrdRate(C){let surv=1,e=0;for(let n=1;n<=10000&&surv>1e-12;n++){const q=Math.min(1,C*n);e+=n*surv*q;surv*=1-q}return 1/e}
+function ptPityRate(b,cap){let surv=1,e=0;for(let n=1;n<=cap;n++){e+=n*surv*b;surv*=1-b}e+=(cap+1)*surv;return 1/e}
+function ptSolve(f,target,hi){let lo=0;for(let i=0;i<60;i++){const m=(lo+hi)/2;f(m)<target?lo=m:hi=m}return(lo+hi)/2}
+function ptConfig(){const p=Math.max(1,Math.min(90,num('ptP',20)))/100,N=Math.max(2,Math.min(200,Math.round(num('ptBag',10)))),cap=Math.max(1,Math.min(500,Math.round(num('ptCap',8))));
+ const C=ptSolve(ptPrdRate,p,p),capOnly=ptPityRate(0,cap)>=p,b=capOnly?0:ptSolve(c=>ptPityRate(c,cap),p,p),k=Math.max(1,Math.min(N,Math.round(p*N)));return{p,N,cap,C,b,k,capOnly}}
+function ptMake(sys,c,r){if(sys==='true')return()=>r()<c.p;
+ if(sys==='prd'){let n=0;return()=>{n++;if(r()<c.C*n){n=0;return true}return false}}
+ if(sys==='pity'){let m=0;return()=>{if(m>=c.cap||r()<c.b){m=0;return true}m++;return false}}
+ let bag=[];return()=>{if(!bag.length){bag=Array.from({length:c.N},(_,i)=>i<c.k);for(let i=bag.length-1;i>0;i--){const j=r()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}return bag.pop()}}
+function ptSim(sys,c){const roll=ptMake(sys,c,rng(sys.length*7919+Math.round(c.p*1000))),gaps=[];let hits=0,run=0;const R=200000;
+ for(let i=0;i<R;i++){if(roll()){hits++;gaps.push(run);run=0}else run++}
+ gaps.sort((a,b)=>a-b);return{rate:hits/R,p99:gaps[Math.min(gaps.length-1,Math.floor(gaps.length*.99))]??R,gaps}}
+function ptDraw(){const c=ptConfig();PT.cfg=c;const sims={};['true','prd','bag','pity'].forEach(s=>sims[s]=ptSim(s,c));PT.sims=sims;
+ const worst={true:'No limit',prd:Math.ceil(1/c.C)-1+' misses',bag:2*(c.N-c.k)+' misses',pity:c.cap+' misses'};
+ const tune={true:`${(c.p*100).toFixed(0)}% every roll`,prd:`Starts at ${(c.C*100).toFixed(2)}%, adds that much after each miss`,bag:`${c.k} hits in every ${c.N} rolls`,pity:c.capOnly?'The timer alone beats the target: base chance 0%':`${(c.b*100).toFixed(2)}% per roll, certain after ${c.cap} misses`};
+ $('ptRows').innerHTML=['true','prd','bag','pity'].map(s=>`<tr${s===$('ptSys').value?' data-success="true"':''}><th scope="row">${PTNAME[s]}</th><td>${(sims[s].rate*100).toFixed(1)}%</td><td>${sims[s].p99} misses</td><td>${worst[s]}</td><td>${tune[s]}</td></tr>`).join('');
+ const v=$('ptPlot'),g=cx(v),L=44,T=14,W=v.width-L-150,H=v.height-54;g.clearRect(0,0,v.width,v.height);
+ const xmax=Math.max(10,Math.ceil(Math.max(sims.true.p99*1.15,c.cap+2,2*(c.N-c.k)+2)));
+ g.strokeStyle=cssv('--hover-line');g.lineWidth=1;g.beginPath();g.moveTo(L,T);g.lineTo(L,T+H);g.lineTo(L+W,T+H);g.stroke();
+ g.fillStyle=cssv('--mute');g.font='13px Inter,sans-serif';g.textAlign='right';['100%','50%','0%'].forEach((t,i)=>g.fillText(t,L-6,T+H*i/2+4));
+ g.textAlign='center';for(let x=0;x<=xmax;x+=Math.max(1,Math.ceil(xmax/8)))g.fillText(x,L+W*x/xmax,T+H+16);g.fillText('Misses in a row',L+W/2,T+H+34);g.textAlign='left';
+ const style={true:[cssv('--mute'),[2,3]],prd:[catNow('pity'),[]],bag:[cssv('--cat2')||'#3a8',[8,4]],pity:[cssv('--cat5')||'#c62',[3,2,8,2]]};
+ Object.entries(sims).forEach(([s,sim],li)=>{const G=sim.gaps,n=G.length;let j=0;g.strokeStyle=style[s][0];g.setLineDash(style[s][1]);g.lineWidth=2.5;g.beginPath();
+  for(let m=0;m<=xmax;m++){while(j<n&&G[j]<m)j++;const y=T+H*(1-(n-j)/n);m?g.lineTo(L+W*m/xmax,y):g.moveTo(L,y)}g.stroke();
+  g.beginPath();g.moveTo(L+W+14,T+12+li*22);g.lineTo(L+W+40,T+12+li*22);g.stroke();g.setLineDash([]);g.fillStyle=cssv('--ink');g.fillText(PTNAME[s].replace('Pseudo-random distribution','Pseudo-random'),L+W+46,T+16+li*22)});
+ g.setLineDash([]);
+ $('ptNote').textContent=`At ${(c.p*100).toFixed(0)}%, one dry spell in 100 lasts ${sims.true.p99} misses or more with true randomness. `+
+  ({prd:`Pseudo-random cuts that to ${sims.prd.p99}.`,bag:`A bag of ${c.N} cuts that to ${sims.bag.p99}, but players who count can predict the last hit.`,pity:`The pity timer caps it at ${c.cap}.`,true:'Pick another system to compare.'}[$('ptSys').value])+
+  (c.capOnly?` The pity timer alone already gives ${(100/(c.cap+1)).toFixed(1)}%: set it to ${Math.ceil(1/c.p)} misses or more to reach ${(c.p*100).toFixed(0)}%.`:'')+(c.k/c.N!==c.p?` The bag can only hit ${c.k} in ${c.N}, so its rate is ${(c.k/c.N*100).toFixed(1)}%: change the size to match exactly.`:'');
+ ptFeel()}
+function ptFeel(){const f=PT.feel.slice(-40);let best=0,run=0;PT.feel.forEach(h=>{run=h?0:run+1;best=Math.max(best,run)});
+ $('ptFeel').innerHTML=`<div class="pt-strip">${f.map(h=>`<span class="${h?'hit':''}" title="${h?'Hit':'Miss'}"></span>`).join('')}</div><p class="cap">${PT.feel.length?`${PT.feel.length} rolls, ${PT.feel.filter(Boolean).length} hits. Longest dry spell: ${best} misses.`:'Roll to feel the system. Filled squares are hits.'}</p>`}
+function ptRoll(n){if(!PT.gen||PT.sys!==$('ptSys').value){PT.sys=$('ptSys').value;PT.gen=ptMake(PT.sys,PT.cfg||ptConfig(),Math.random)}for(let i=0;i<n;i++)PT.feel.push(PT.gen());if(PT.feel.length>400)PT.feel=PT.feel.slice(-400);ptFeel()}
+$('t-pity').querySelector('.ctl').addEventListener('input',e=>{if(e.target.id==='ptLang')return;PT.gen=null;if(e.target.id==='ptSys')PT.feel=[];ptDraw()});
+$('ptRoll').onclick=()=>ptRoll(1);$('ptRoll10').onclick=()=>ptRoll(10);$('ptClear').onclick=()=>{PT.feel=[];PT.gen=null;ptFeel()};
+function ptCode(sys,lang){const c=PT.cfg||ptConfig(),pc=(c.p*100).toFixed(0),f=v=>(+v.toFixed(6)).toString(),fl=v=>{const s=f(v);return s.includes('.')?s:s+'.0'},
+ head=`${PTNAME[sys]} from Gamekit, tuned for a ${pc}% chance per roll.`;
+ const Cls={true:'TrueRandomRoll',prd:'PseudoRandomRoll',bag:'ShuffleBagRoll',pity:'PityTimerRoll'}[sys];
+ if(lang==='gd'){const body={
+  true:`const CHANCE := ${fl(c.p)}\n\nfunc roll() -> bool:\n\treturn randf() < CHANCE`,
+  prd:`## Chance grows by STEP after every miss and resets on a hit.\nconst STEP := ${fl(c.C)}\nvar _attempt := 0\n\nfunc roll() -> bool:\n\t_attempt += 1\n\tif randf() < STEP * _attempt:\n\t\t_attempt = 0\n\t\treturn true\n\treturn false`,
+  bag:`## ${c.k} hits shuffled into every ${c.N} rolls.\nconst SIZE := ${c.N}\nconst HITS := ${c.k}\nvar _bag: Array[bool] = []\n\nfunc roll() -> bool:\n\tif _bag.is_empty():\n\t\tfor i in SIZE:\n\t\t\t_bag.append(i < HITS)\n\t\t_bag.shuffle()\n\treturn _bag.pop_back()`,
+  pity:`## A hit is certain after MAX_MISSES misses in a row.\nconst BASE_CHANCE := ${fl(c.b)}\nconst MAX_MISSES := ${c.cap}\nvar _misses := 0\n\nfunc roll() -> bool:\n\tif _misses >= MAX_MISSES or randf() < BASE_CHANCE:\n\t\t_misses = 0\n\t\treturn true\n\t_misses += 1\n\treturn false`}[sys];
+  return[`${Cls.replace(/([a-z])([A-Z])/g,'$1_$2').toLowerCase()}.gd`,`class_name ${Cls}\nextends RefCounted\n## ${head}\n## Usage: var drop := ${Cls}.new() then drop.roll() returns true on a hit.\n\n${body}\n`]}
+ if(lang==='cs'){const body={
+  true:`    const double Chance = ${f(c.p)};\n\n    public bool Roll() => random.NextDouble() < Chance;`,
+  prd:`    // Chance grows by Step after every miss and resets on a hit.\n    const double Step = ${f(c.C)};\n    int attempt;\n\n    public bool Roll()\n    {\n        attempt++;\n        if (random.NextDouble() < Step * attempt) { attempt = 0; return true; }\n        return false;\n    }`,
+  bag:`    // ${c.k} hits shuffled into every ${c.N} rolls.\n    const int Size = ${c.N};\n    const int Hits = ${c.k};\n    readonly List<bool> bag = new List<bool>();\n\n    public bool Roll()\n    {\n        if (bag.Count == 0)\n        {\n            for (int i = 0; i < Size; i++) bag.Add(i < Hits);\n            for (int i = bag.Count - 1; i > 0; i--) { int j = random.Next(i + 1); bool swap = bag[i]; bag[i] = bag[j]; bag[j] = swap; }\n        }\n        bool hit = bag[bag.Count - 1];\n        bag.RemoveAt(bag.Count - 1);\n        return hit;\n    }`,
+  pity:`    // A hit is certain after MaxMisses misses in a row.\n    const double BaseChance = ${f(c.b)};\n    const int MaxMisses = ${c.cap};\n    int misses;\n\n    public bool Roll()\n    {\n        if (misses >= MaxMisses || random.NextDouble() < BaseChance) { misses = 0; return true; }\n        misses++;\n        return false;\n    }`}[sys];
+  return[Cls+'.cs',`using System;\nusing System.Collections.Generic;\n\n// ${head}\n// Usage: var drop = new ${Cls}(); then drop.Roll() returns true on a hit.\npublic class ${Cls}\n{\n    readonly Random random;\n\n    public ${Cls}(int? seed = null) { random = seed.HasValue ? new Random(seed.Value) : new Random(); }\n\n${body}\n}\n`]}
+ const body={
+  true:`  roll() { return this.random() < ${f(c.p)}; }`,
+  prd:`  // Chance grows by step after every miss and resets on a hit.\n  step = ${f(c.C)};\n  attempt = 0;\n  roll() {\n    this.attempt++;\n    if (this.random() < this.step * this.attempt) { this.attempt = 0; return true; }\n    return false;\n  }`,
+  bag:`  // ${c.k} hits shuffled into every ${c.N} rolls.\n  size = ${c.N};\n  hits = ${c.k};\n  bag = [];\n  roll() {\n    if (!this.bag.length) {\n      this.bag = Array.from({ length: this.size }, (_, i) => i < this.hits);\n      for (let i = this.bag.length - 1; i > 0; i--) {\n        const j = Math.floor(this.random() * (i + 1));\n        [this.bag[i], this.bag[j]] = [this.bag[j], this.bag[i]];\n      }\n    }\n    return this.bag.pop();\n  }`,
+  pity:`  // A hit is certain after maxMisses misses in a row.\n  baseChance = ${f(c.b)};\n  maxMisses = ${c.cap};\n  misses = 0;\n  roll() {\n    if (this.misses >= this.maxMisses || this.random() < this.baseChance) { this.misses = 0; return true; }\n    this.misses++;\n    return false;\n  }`}[sys];
+ return[Cls+'.js',`// ${head}\n// Usage: const drop = new ${Cls}(); then drop.roll() returns true on a hit.\nexport class ${Cls} {\n  constructor(random = Math.random) { this.random = random; }\n\n${body}\n}\n`]}
+$('ptEx').onclick=()=>{const[n,t]=ptCode($('ptSys').value,$('ptLang').value);save(n,t)};
+
+/* ---------- build size inspector ---------- */
+const BS={files:[],old:null,name:'',path:[],rects:[],sample:true,hover:null};
+const BSTYPE={image:'png jpg jpeg webp gif bmp tga dds ktx ktx2 astc exr hdr psd tif tiff svg ico basis',audio:'wav ogg mp3 flac aiff aif m4a aac opus bank fsb wem bnk',video:'mp4 webm mov avi mkv ogv bk2 usm',code:'exe dll so dylib js wasm pck pdb jar class lua py gd cs mjs node',data:'assets resource resources unity3d bundle pak json xml dat bin db sqlite csv txt cfg ini res tres tscn scn glb gltf fbx obj mesh ress'};
+const BSEXT={};Object.entries(BSTYPE).forEach(([t,s])=>s.split(' ').forEach(e=>BSEXT[e]=t));
+const BSLABEL={image:'Images',audio:'Audio',video:'Video',code:'Code and libraries',data:'Game data',other:'Other'};
+const bsType=p=>BSEXT[(p.match(/\.([^./]+)$/)||[])[1]?.toLowerCase()]||'other';
+const bsMB=b=>{const a=Math.abs(b);return a>=1e9?(b/1e9).toFixed(2)+' GB':a>=1e6?(b/1e6).toFixed(a>=1e8?0:1)+' MB':a>=1e3?(b/1e3).toFixed(0)+' KB':b+' B'};
+function bsColour(t){return t==='other'?'#8a8f9c':cssv('--cat'+{image:1,audio:4,video:5,code:3,data:2}[t])||'#888'}
+function bsStrip(files){const first=files.map(f=>f.path.split('/')[0]),root=first.length&&first.every(r=>r===first[0])&&files.every(f=>f.path.includes('/'))?first[0]:'';
+ return{root,files:root?files.map(f=>({...f,path:f.path.slice(root.length+1)})):files}}
+function bsSample(old){const M=1e6,f=[['MossAndEmber.exe',.65],['UnityPlayer.dll',30.1],['GameAssembly.dll',old?44.9:48.2],['UnityCrashHandler64.exe',1.2],['D3D12/D3D12Core.dll',4.8],
+ ['MossAndEmber_Data/sharedassets0.assets',old?55.1:62.4],['MossAndEmber_Data/sharedassets1.assets',41.3],['MossAndEmber_Data/resources.assets',23.7],['MossAndEmber_Data/level0',3.1],['MossAndEmber_Data/level1',old?3.9:4.4],['MossAndEmber_Data/globalgamemanagers.assets',2.2],
+ ['MossAndEmber_Data/il2cpp_data/Metadata/global-metadata.dat',9.3],['MossAndEmber_Data/Plugins/x86_64/steam_api64.dll',.3],['MossAndEmber_Data/Resources/unity_builtin_extra',4.1],
+ ['MossAndEmber_Data/StreamingAssets/Video/intro.mp4',88.4,'intro'],['MossAndEmber_Data/StreamingAssets/Audio/music_forest.wav',52.9],['MossAndEmber_Data/StreamingAssets/Audio/sfx.bank',14.2],
+ ['MossAndEmber_Data/StreamingAssets/Art/key_art.png',8.6],['MossAndEmber_Data/StreamingAssets/Localization/strings.json',.4]];
+ if(!old)f.push(['MossAndEmber_Data/StreamingAssets/Video/intro_backup.mp4',88.4,'intro'],['MossAndEmber_Data/StreamingAssets/Audio/music_boss.wav',38.6],['MossAndEmber_Data/StreamingAssets/Art/key_art.psd',46.2],
+  ['MossAndEmber_BackUpThisFolder_ButDontShipItWithYourGame/GameAssembly.pdb',96.5],['MossAndEmber_BackUpThisFolder_ButDontShipItWithYourGame/il2cppOutput/Bulk_Generics_0.cpp',12.8]);
+ else f.push(['MossAndEmber_Data/StreamingAssets/Audio/music_forest_old.ogg',6.1]);
+ return f.map(([p,mb,h])=>({path:'MossAndEmber/'+p,size:Math.round(mb*M),key:h||null}))}
+async function bsHash(files){const groups={};files.forEach(f=>{if(f.file&&f.size>=1024&&f.size<=512e6)(groups[f.size]??=[]).push(f)});
+ for(const g of Object.values(groups)){if(g.length<2)continue;for(const f of g){try{const d=await crypto.subtle.digest('SHA-256',await f.file.arrayBuffer());f.key=[...new Uint8Array(d)].slice(0,12).map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){}}}}
+async function bsReadZip(file){const rd=async(a,b)=>new DataView(await file.slice(a,b).arrayBuffer()),len=file.size,tail=Math.min(len,65557),t=await rd(len-tail,len);let e=-1;
+ for(let i=t.byteLength-22;i>=0;i--)if(t.getUint32(i,true)===0x06054b50){e=i;break}if(e<0)throw new Error('That file is not a zip this tool can read');
+ let n=t.getUint16(e+10,true),size=t.getUint32(e+12,true),off=t.getUint32(e+16,true);
+ if((n===0xffff||size===0xffffffff||off===0xffffffff)&&e>=20&&t.getUint32(e-20,true)===0x07064b50){const z=Number(t.getBigUint64(e-12,true)),z64=await rd(z,z+56);n=Number(z64.getBigUint64(32,true));size=Number(z64.getBigUint64(40,true));off=Number(z64.getBigUint64(48,true))}
+ const cd=await rd(off,off+size),dec=new TextDecoder(),out=[];let p=0;
+ for(let i=0;i<n&&p+46<=cd.byteLength;i++){if(cd.getUint32(p,true)!==0x02014b50)break;const crc=cd.getUint32(p+16,true);let usize=cd.getUint32(p+24,true);const nl=cd.getUint16(p+28,true),xl=cd.getUint16(p+30,true),cl=cd.getUint16(p+32,true);
+  const name=dec.decode(new Uint8Array(cd.buffer,cd.byteOffset+p+46,nl));
+  if(usize===0xffffffff){let q=p+46+nl;const end=q+xl;while(q+4<=end){const id=cd.getUint16(q,true),sz=cd.getUint16(q+2,true);if(id===1){usize=Number(cd.getBigUint64(q+4,true));break}q+=4+sz}}
+  if(!name.endsWith('/')&&!/(^|\/)__MACOSX\//.test(name))out.push({path:name.replace(/\\/g,'/'),size:usize,key:usize>=1024?crc+':'+usize:null});p+=46+nl+xl+cl}
+ return out}
+async function bsEntries(items){const out=[],walk=async(en,pre)=>{if(en.isFile){const f=await new Promise((r,j)=>en.file(r,j));out.push({path:pre+f.name,size:f.size,file:f})}
+  else if(en.isDirectory){const rd=en.createReader();let batch;do{batch=await new Promise((r,j)=>rd.readEntries(r,j));for(const c of batch)await walk(c,pre+en.name+'/')}while(batch.length)}};
+ for(const en of items)if(en)await walk(en,'');return out}
+async function bsLoad(raw,old,label){if(!raw.length)return toast('No files found there');$('bsTip').textContent='Reading…';
+ await bsHash(raw);const{root,files}=bsStrip(raw);const set={files,name:root||label||'build'};
+ if(old)BS.old=set;else{if(BS.sample)BS.old=null;BS.sample=false;BS.files=files;BS.name=set.name;BS.path=[]}
+ bsDraw();toast(`Read ${raw.length} files`)}
+async function bsInput(e,old){const fs=[...e.target.files];e.target.value='';if(!fs.length)return;try{
+ if(e.target.id.includes('Zip'))await bsLoad(await bsReadZip(fs[0]),old,base(fs[0].name));
+ else await bsLoad(fs.map(f=>({path:f.webkitRelativePath||f.name,size:f.size,file:f})),old)}catch(err){toast(err.message);$('bsTip').textContent=''}}
+['bsDir','bsZip'].forEach(id=>$(id).addEventListener('change',e=>bsInput(e,false)));['bsOldDir','bsOldZip'].forEach(id=>$(id).addEventListener('change',e=>bsInput(e,true)));
+$('bsStage').addEventListener('dragover',e=>{e.preventDefault();e.stopPropagation()});
+$('bsStage').addEventListener('drop',async e=>{e.preventDefault();e.stopPropagation();dragDepth=0;document.body.classList.remove('dragging');
+ const items=[...(e.dataTransfer.items||[])].map(i=>i.webkitGetAsEntry?.()).filter(Boolean),fs=[...e.dataTransfer.files];try{
+ if(fs.length===1&&/\.zip$/i.test(fs[0].name)&&!items[0]?.isDirectory)await bsLoad(await bsReadZip(fs[0]),false,base(fs[0].name));
+ else if(items.length)await bsLoad(await bsEntries(items),false);else await bsLoad(fs.map(f=>({path:f.name,size:f.size,file:f})),false)}catch(err){toast(err.message)}});
+function bsTree(files){const root={name:'',kids:{},size:0,files:[]};files.forEach(f=>{let n=root;n.size+=f.size;const parts=f.path.split('/');parts.slice(0,-1).forEach(s=>{n=n.kids[s]??={name:s,kids:{},size:0,files:[]};n.size+=f.size});n.files.push(f)});return root}
+function bsNode(){let n=bsTree(BS.files);for(const s of BS.path){if(!n.kids[s]){BS.path=[];return bsTree(BS.files)}n=n.kids[s]}return n}
+function bsItems(n){return[...Object.values(n.kids).map(k=>({dir:k,size:k.size,name:k.name})),...n.files.map(f=>({file:f,size:f.size,name:f.path.split('/').pop()}))].filter(i=>i.size>0).sort((a,b)=>b.size-a.size)}
+function bsSquarify(items,x,y,w,h){const out=[],total=items.reduce((a,i)=>a+i.size,0);if(!total||w<1||h<1)return out;const scale=w*h/total;let rest=items.map(i=>({...i,a:i.size*scale}));
+ const worst=(row,side)=>{const s=row.reduce((a,r)=>a+r.a,0),mx=Math.max(...row.map(r=>r.a)),mn=Math.min(...row.map(r=>r.a));return Math.max(side*side*mx/(s*s),s*s/(side*side*mn))};
+ while(rest.length){const side=Math.min(w,h);let row=[rest[0]],i=1;while(i<rest.length&&worst([...row,rest[i]],side)<=worst(row,side)){row.push(rest[i]);i++}
+  const s=row.reduce((a,r)=>a+r.a,0);if(w>=h){const rw=s/h;let yy=y;row.forEach(r=>{const rh=r.a/rw;out.push({...r,x,y:yy,w:rw,h:rh});yy+=rh});x+=rw;w-=rw}
+  else{const rh=s/w;let xx=x;row.forEach(r=>{const rw=r.a/rh;out.push({...r,x:xx,y,w:rw,h:rh});xx+=rw});y+=rh;h-=rh}rest=rest.slice(i)}return out}
+function bsLum(c){const m=/^#?([0-9a-f]{6})$/i.exec(c.trim());if(!m)return .5;const k=parseInt(m[1],16);return rlY(k>>16&255,k>>8&255,k&255)}
+function bsMap(){const v=$('bsMap'),W=Math.max(300,Math.min(1100,Math.round(stageW('bsMap')))),H=Math.round(W*(W<560?.9:.52));if(v.width!==W||v.height!==H){v.width=W;v.height=H}
+ const g=v.getContext('2d'),node=bsNode(),rects=[];g.clearRect(0,0,W,H);g.fillStyle=cssv('--bg2');g.fillRect(0,0,W,H);
+ const label=(t,x,y,w,h,col,font)=>{g.fillStyle=col;g.font=font;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillText(t,x+3,y+13);g.restore()};
+ const lay=(items,x,y,w,h,depth,rel)=>bsSquarify(items,x,y,w,h).forEach(r=>{
+  if(r.file){const col=bsColour(bsType(r.file.path));g.fillStyle=col;g.fillRect(r.x+1,r.y+1,Math.max(0,r.w-2),Math.max(0,r.h-2));rects.push({...r,rel});
+   if(r.w>56&&r.h>18){const ink=bsLum(col)>.18?'#15161b':'#ffffff';label(r.name,r.x+2,r.y+2,r.w-4,r.h-4,ink,'12px Inter,sans-serif');if(r.h>34)label(bsMB(r.size),r.x+2,r.y+17,r.w-4,r.h-19,ink,'12px Inter,sans-serif')}return}
+  const into=[...rel,r.name],head=r.h>36&&r.w>50?17:0;g.fillStyle=depth%2?cssv('--bg2'):cssv('--panel')||'#fff';g.fillRect(r.x+1,r.y+1,Math.max(0,r.w-2),Math.max(0,r.h-2));
+  if(depth<4&&r.w>12&&r.h>12+head)lay(bsItems(r.dir),r.x+2,r.y+2+head,r.w-4,r.h-4-head,depth+1,into);else{g.fillStyle=cssv('--line');g.fillRect(r.x+2,r.y+2+head,Math.max(0,r.w-4),Math.max(0,r.h-4-head))}
+  rects.push({...r,rel:into,folder:true});if(head)label(`${r.name}/  ${bsMB(r.size)}`,r.x+2,r.y+1,r.w-4,head,cssv('--ink'),'600 12px Inter,sans-serif');
+  g.strokeStyle=cssv('--hover-line');g.lineWidth=1;g.strokeRect(r.x+.5,r.y+.5,r.w-1,r.h-1)});
+ lay(bsItems(node),0,0,W,H,0,[]);
+ BS.rects=rects;
+ const crumbs=[BS.name||'build',...BS.path];$('bsCrumb').innerHTML=crumbs.map((s,i)=>i===crumbs.length-1?`<b>${ngEsc(s)}</b>`:`<button type="button" class="btn" data-d="${i}">${ngEsc(s)}</button>`).join('<span aria-hidden="true">/</span>')+
+  (Object.keys(node.kids).length?` <label class="f">Open a folder<select id="bsSub"><option value="">Choose…</option>${Object.values(node.kids).sort((a,b)=>b.size-a.size).map(k=>`<option value="${ngEsc(k.name)}">${ngEsc(k.name)} · ${bsMB(k.size)}</option>`).join('')}</select></label>`:'');
+ const used=new Set(BS.files.map(f=>bsType(f.path)));$('bsKey').innerHTML=Object.keys(BSLABEL).filter(t=>used.has(t)).map(t=>`<span><i style="background:${bsColour(t)}"></i>${BSLABEL[t]}</span>`).join('')}
+function bsHit(e){const v=$('bsMap'),b=v.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*v.width,y=(e.clientY-b.top)/b.height*v.height;
+ return BS.rects.filter(r=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h).sort((a,b)=>a.w*a.h-b.w*b.h)[0]}
+$('bsMap').addEventListener('mousemove',e=>{const r=bsHit(e);$('bsTip').textContent=r?(r.file?`${r.file.path} · ${bsMB(r.size)} · ${BSLABEL[bsType(r.file.path)]}`:`${[...BS.path,...r.rel].join('/')}/ · ${bsMB(r.size)} · click to open`):''});
+$('bsMap').addEventListener('click',e=>{const r=bsHit(e);if(r&&r.rel.length){BS.path.push(...r.rel);bsDraw()}});
+$('bsCrumb').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){BS.path=BS.path.slice(0,+b.dataset.d);bsDraw()}});
+$('bsCrumb').addEventListener('change',e=>{if(e.target.id==='bsSub'&&e.target.value){BS.path.push(e.target.value);bsDraw();$('bsSub')?.focus()}});
+function bsFindings(){const F=BS.files,out=[],sum=a=>a.reduce((s,f)=>s+f.size,0),groups={};
+ F.forEach(f=>{if(f.key)(groups[f.key]??=[]).push(f)});const dups=Object.values(groups).filter(g=>g.length>1),waste=dups.reduce((s,g)=>s+g[0].size*(g.length-1),0);
+ dups.sort((a,b)=>b[0].size*(b.length-1)-a[0].size*(a.length-1)).slice(0,6).forEach(g=>out.push(['bad',`The same file appears ${g.length} times, ${bsMB(g[0].size*(g.length-1))} wasted: ${g.map(f=>f.path).join(', ')}`]));
+ const leftover=/(\.(pdb|psd|blend|blend1|aseprite|ase|kra|xcf|map|log|ilk|exp|lib|cpp|h)$)|(^|\/)(thumbs\.db|\.ds_store)$|\.dsym\/|backupthisfolder_butdontshipitwithyourgame/i,lf=F.filter(f=>leftover.test(f.path));
+ if(lf.length)out.push(['bad',`${lf.length} source or debug file${lf.length>1?'s':''}, ${bsMB(sum(lf))}: ${lf.slice(0,5).map(f=>f.path).join(', ')}${lf.length>5?' and more':''}. Players don't need these.`]);
+ const wav=F.filter(f=>/\.(wav|aiff?)$/i.test(f.path)&&f.size>1e6);if(wav.length)out.push(['bad',`${wav.length} uncompressed audio file${wav.length>1?'s':''}, ${bsMB(sum(wav))}. Ogg Vorbis at good quality is often about a tenth of the size: ${wav.slice(0,4).map(f=>f.path.split('/').pop()).join(', ')}`]);
+ const big=F.filter(f=>bsType(f.path)==='image'&&f.size>4e6&&!leftover.test(f.path));if(big.length)out.push(['warn',`${big.length} image${big.length>1?'s':''} over 4 MB: ${big.slice(0,4).map(f=>f.path.split('/').pop()).join(', ')}. Check the size and compression.`]);
+ const by=t=>sum(F.filter(f=>bsType(f.path)===t)),bud=[['bsBTotal','The whole build',sum(F)],['bsBAudio','Audio',by('audio')],['bsBImage','Images',by('image')],['bsBVideo','Video',by('video')]];
+ bud.forEach(([id,n,s])=>{const v=$(id).value.trim();if(v==='')return;const lim=+v*1e6;if(!Number.isFinite(lim))return;out.push(s>lim?['bad',`${n} is ${bsMB(s)}, over its ${bsMB(lim)} budget by ${bsMB(s-lim)}.`]:['ok',`${n} is ${bsMB(s)}, within its ${bsMB(lim)} budget.`])});
+ if(BS.old){const om=new Map(BS.old.files.map(f=>[f.path,f])),nm=new Set(F.map(f=>f.path)),gone=BS.old.files.filter(f=>!nm.has(f.path)),added=F.filter(f=>!om.has(f.path));
+  out.push(['info',`Compared with ${BS.old.name}${BS.sample?' (a sample older build)':''}: ${added.length} new files (${bsMB(sum(added))}), ${gone.length} removed (${bsMB(sum(gone))}).`])}
+ if(!out.some(o=>o[0]==='bad'))out.push(['ok','No duplicates, leftovers or uncompressed audio found.']);return{out,waste}}
+function bsDraw(){if(!BS.files.length){const{root,files}=bsStrip(bsSample(false));BS.files=files;BS.name=root;BS.old={...bsStrip(bsSample(true)),name:'MossAndEmber 0.8'};BS.old.files=BS.old.files;BS.sample=true}
+ const total=BS.files.reduce((s,f)=>s+f.size,0),{out,waste}=bsFindings(),om=BS.old?new Map(BS.old.files.map(f=>[f.path,f.size])):null;
+ $('bsTotal').textContent=bsMB(total);$('bsCount').textContent=BS.files.length.toLocaleString('en');$('bsDup').textContent=waste?bsMB(waste):'None';
+ $('bsDelta').textContent=om?(()=>{const d=total-BS.old.files.reduce((s,f)=>s+f.size,0);return(d>0?'+':d<0?'−':'')+bsMB(Math.abs(d))})():'No older build';
+ bsMap();$('bsFind').innerHTML=out.map(([k,t])=>`<li class="${k}"><b>${{bad:'Fix',warn:'Check',ok:'Good',info:'Change'}[k]}</b> ${ngEsc(t)}</li>`).join('');
+ const pre=BS.path.length?BS.path.join('/')+'/':'',rows=BS.files.filter(f=>f.path.startsWith(pre)).sort((a,b)=>b.size-a.size).slice(0,60);
+ $('bsRows').innerHTML=rows.map(f=>{const o=om?.get(f.path),d=om?(o==null?'New':f.size-o?(f.size>o?'+':'−')+bsMB(Math.abs(f.size-o)):'Same'):'–';return`<tr><td>${ngEsc(f.path)}</td><td>${bsMB(f.size)}</td><td>${BSLABEL[bsType(f.path)]}</td><td>${d}</td></tr>`}).join('');
+ if(!$('bsTip').textContent||$('bsTip').textContent==='Reading…')$('bsTip').textContent=BS.sample?'This is a made-up sample build. Open your own to inspect it.':'Point at the map to see a file. Click a folder to open it.'}
+['bsBTotal','bsBAudio','bsBImage','bsBVideo'].forEach(id=>$(id).addEventListener('input',bsDraw));
+$('bsCsv').onclick=()=>{const om=BS.old?new Map(BS.old.files.map(f=>[f.path,f.size])):null,q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+ save(base(BS.name)+'_files.csv',['path,bytes,type,change_bytes',...[...BS.files].sort((a,b)=>b.size-a.size).map(f=>[q(f.path),f.size,bsType(f.path),om?(om.has(f.path)?f.size-om.get(f.path):'new'):''].join(','))].join('\n')+'\n')};
+$('bsHtml').onclick=()=>{const{out}=bsFindings(),total=BS.files.reduce((s,f)=>s+f.size,0),byT={};BS.files.forEach(f=>{const t=bsType(f.path);byT[t]=(byT[t]||0)+f.size});
+ const html=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Build report: ${ngEsc(BS.name)}</title><style>body{font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:40px auto;padding:0 20px;color:#15161b}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:4px 8px;border-bottom:1px solid #ddd}td:nth-child(2){white-space:nowrap}.bad b{color:#b3261e}.ok b{color:#1e6b34}li{margin:6px 0}</style></head><body>
+<h1>Build report: ${ngEsc(BS.name)}</h1><p>${bsMB(total)} in ${BS.files.length} files. Made with Gamekit.</p>
+<h2>Findings</h2><ul>${out.map(([k,t])=>`<li class="${k}"><b>${{bad:'Fix',warn:'Check',ok:'Good',info:'Change'}[k]}</b> ${ngEsc(t)}</li>`).join('')}</ul>
+<h2>By type</h2><table>${Object.entries(byT).sort((a,b)=>b[1]-a[1]).map(([t,s])=>`<tr><td>${BSLABEL[t]}</td><td>${bsMB(s)}</td><td>${(s/total*100).toFixed(1)}%</td></tr>`).join('')}</table>
+<h2>Largest files</h2><table><tr><th>File</th><th>Size</th></tr>${[...BS.files].sort((a,b)=>b.size-a.size).slice(0,100).map(f=>`<tr><td>${ngEsc(f.path)}</td><td>${bsMB(f.size)}</td></tr>`).join('')}</table></body></html>\n`;
+ save(base(BS.name)+'_build_report.html',new Blob([html],{type:'text/html'}))};
+
+/* ---------- achievement designer ---------- */
+const ACG={trophy:'#........#|##########|.########.|.########.|..######..|...####...|....##....|....##....|..######..|..######..',
+ sword:'........##|.......###|......###.|.....###..|#...###...|##.###....|.####.....|..##......|.#.##.....|#...#.....',
+ skull:'..######..|.########.|##########|#..##..###|#..##..###|##########|.###..###.|..######..|..#.##.#..|..######..',
+ star:'....##....|....##....|...####...|##########|.########.|..######..|..######..|.###..###.|.##....##.|##......##',
+ heart:'.##....##.|####..####|##########|##########|##########|.########.|..######..|...####...|....##....|..........',
+ gem:'..######..|.##.##.##.|##########|.########.|..######..|...####...|....##....|..........|..........|..........',
+ key:'.####.....|##..##....|##..######|##..######|.####...##|.........#|..........|..........|..........|..........',
+ crown:'#...##...#|##..##..##|###.##.###|##########|##########|##########|..........|##########|##########|..........',
+ flag:'##........|########..|#########.|########..|#######...|##........|##........|##........|##........|##........',
+ bolt:'.....###..|....###...|...###....|..######..|...###....|..###.....|.###......|###.......|##........|#.........',
+ eye:'..........|...####...|.##....##.|##..##..##|#..####..#|##..##..##|.##....##.|...####...|..........|..........'};
+const ACNAME={trophy:'Trophy',sword:'Sword',skull:'Skull',star:'Star',heart:'Heart',gem:'Gem',key:'Key',crown:'Crown',flag:'Flag',bolt:'Bolt',eye:'Eye'};
+const AC={list:[],sel:0,t0:0,icons:new Map(),init:false};
+const acApi=s=>String(s).normalize('NFKD').replace(/[^\w\s]/g,'').trim().replace(/\s+/g,'_').toUpperCase().slice(0,64)||'ACHIEVEMENT';
+function acNew(name,desc,at,glyph,o={}){return{name,desc,api:acApi(name),apiAuto:true,hidden:false,stat:'',target:1,at,glyph,frame:'round',col:'#ffd23f',ink:'#1a1326',img:null,...o}}
+function acDefaults(){AC.list=[acNew('First steps','Finish the tutorial.',3,'flag',{col:'#7bd88f'}),acNew('Spark','Light your first campfire.',4,'bolt',{col:'#ff9f43'}),
+ acNew('Slime time','Defeat 50 slimes.',35,'skull',{stat:'slimes_defeated',target:50,col:'#7bd88f',frame:'square'}),acNew('Keeper of the grove','Beat the Moss Warden.',38,'sword',{frame:'shield',col:'#5aa9e6'}),
+ acNew('Collector','Find all 12 ember gems.',62,'gem',{stat:'gems_found',target:12,frame:'diamond',col:'#c792ea'}),acNew('Untouchable','Beat a boss without taking damage.',70,'heart',{col:'#ff6b81'}),
+ acNew('Lockpicker','Open every locked chest.',72,'key',{frame:'square'}),acNew('Night owl','Explore the forest at night.',74,'eye',{col:'#5aa9e6',frame:'diamond'}),
+ acNew('Ember heart','Finish the game.',95,'trophy',{frame:'shield'}),acNew('The true ending','Find what the Warden was guarding.',99,'crown',{hidden:true,col:'#ff9f43'})]}
+function acMask(frame,x,y){const cx_=15.5,cy=15.5,dx=Math.abs(x-cx_),dy=Math.abs(y-cy);
+ return frame==='round'?dx*dx+dy*dy<=15.6*15.6:frame==='square'?dx<=14.5&&dy<=14.5&&!(dx>12.5&&dy>12.5):frame==='diamond'?dx+dy<=16:(y<=18?dx<=14.5&&!(y<2&&dx>12.5):dx<=14.5-(y-18)*1.05)}
+function acDark(k,f){return(Math.round((k>>16&255)*f)<<16)|(Math.round((k>>8&255)*f)<<8)|Math.round((k&255)*f)}
+function acIcon(a,locked){const key=[a.glyph,a.frame,a.col,a.ink,locked,!!a.img].join();if(!a.img&&AC.icons.has(key))return AC.icons.get(key);
+ let c;if(a.img){const s=Math.max(a.img.width,a.img.height);c=mk(s,s);const g=c.getContext('2d');g.drawImage(a.img,(s-a.img.width)/2,(s-a.img.height)/2)}
+ else{c=mk(32,32);const g=cx(c),im=g.createImageData(32,32),d=im.data,col=ukRgb(a.col),ink=ukRgb(a.ink),edge=acDark(col,.55),hi=col===0?0x444444:Math.min(0xffffff,acDark(col,1)),gl=ACG[a.glyph].split('|');
+  const set=(x,y,k)=>{const i=(y*32+x)*4;d[i]=k>>16&255;d[i+1]=k>>8&255;d[i+2]=k&255;d[i+3]=255};
+  for(let y=0;y<32;y++)for(let x=0;x<32;x++){if(!acMask(a.frame,x,y))continue;const border=[[1,0],[-1,0],[0,1],[0,-1]].some(([u,v])=>!acMask(a.frame,x+u,y+v)),inner=[[2,0],[-2,0],[0,2],[0,-2]].some(([u,v])=>!acMask(a.frame,x+u,y+v));
+   set(x,y,border?edge:inner&&y<16?(hi&0xfefefe)/2+0x7f7f7f|0:col)}
+  for(let gy=0;gy<10;gy++)for(let gx=0;gx<10;gx++)if(gl[gy][gx]==='#')for(let u=0;u<2;u++)for(let v=0;v<2;v++)set(6+gx*2+u,6+gy*2+v,ink);
+  g.putImageData(im,0,0)}
+ if(locked){const g=c.getContext('2d'),im=g.getImageData(0,0,c.width,c.height),d=im.data;for(let i=0;i<d.length;i+=4){const l=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])*.55+20;d[i]=d[i+1]=d[i+2]=l}g.putImageData(im,0,0)}
+ if(!a.img)AC.icons.set(key,c);return c}
+function acScaled(a,locked,size){const src=acIcon(a,locked),c=mk(size,size),g=c.getContext('2d');g.imageSmoothingEnabled=!!a.img;g.imageSmoothingQuality='high';g.drawImage(src,0,0,size,size);return c}
+function acList(){$('acList').innerHTML=AC.list.map((a,i)=>`<button type="button" role="option" aria-selected="${i===AC.sel}" data-i="${i}">${ngEsc(a.name)}<small>${a.at}%</small></button>`).join('')}
+function acFields(){const a=AC.list[AC.sel],none=!a;['acName','acDesc','acApi','acHidden','acStat','acTarget','acAt','acGlyph','acFrame','acCol','acInk','acImg','acImgOff','acUp','acDel'].forEach(id=>$(id).disabled=none);if(none)return;
+ $('acName').value=a.name;$('acDesc').value=a.desc;$('acApi').value=a.api;$('acHidden').checked=a.hidden;$('acStat').value=a.stat;$('acTarget').value=a.target;$('acAt').value=a.at;$('acAtv').textContent=a.at+'% of the way through';
+ $('acGlyph').value=a.glyph;$('acFrame').value=a.frame;$('acCol').value=a.col;$('acInk').value=a.ink;$('acImgOff').disabled=!a.img;$('acUp').disabled=AC.sel===0}
+function acGrid(){$('acGrid').innerHTML=AC.list.map((a,i)=>`<button type="button" class="ac-card${i===AC.sel?' on':''}" data-i="${i}" aria-label="${ngEsc(a.name)}"><span class="ac-ic"><canvas></canvas><canvas></canvas></span><b>${ngEsc(a.hidden?a.name+' (hidden)':a.name)}</b><small>${ngEsc(a.desc)}${a.stat?` · ${ngEsc(a.stat)} ${a.target}`:''}</small></button>`).join('');
+ [...$('acGrid').children].forEach((b,i)=>{const[u,l]=b.querySelectorAll('canvas');show(u,acScaled(AC.list[i],false,32),2);show(l,acScaled(AC.list[i],true,32),2)})}
+function acPace(){const v=$('acPace'),g=cx(v),L=20,R=20,T=24,W=v.width-L-R,y0=v.height-56;g.clearRect(0,0,v.width,v.height);
+ const pts=AC.list.map((a,i)=>({a,i,x:Math.max(0,Math.min(100,+a.at))})).sort((p,q)=>p.x-q.x),notes=[],bad=cssv('--bad')||'#c33';
+ for(let i=1;i<pts.length;i++){const gp=pts[i].x-pts[i-1].x;if(gp>25){g.fillStyle=bad;g.globalAlpha=.16;g.fillRect(L+W*pts[i-1].x/100,T,W*gp/100,y0-T);g.globalAlpha=1;notes.push(`Nothing unlocks between ${pts[i-1].x}% and ${pts[i].x}% of the game. Players go ${gp} points without a reward.`)}}
+ for(let i=0;i+2<pts.length;i++){let j=i;while(j+1<pts.length&&pts[j+1].x-pts[i].x<=5)j++;if(j-i>=2){g.strokeStyle=bad;g.setLineDash([4,3]);g.lineWidth=2;g.strokeRect(L+W*pts[i].x/100-8,T+2,W*(pts[j].x-pts[i].x)/100+16,y0-T-4);g.setLineDash([]);notes.push(`${j-i+1} unlock within 5% of each other around ${pts[i].x}%. Spread them out so each one lands.`);i=j}}
+ g.strokeStyle=cssv('--hover-line');g.lineWidth=1;g.beginPath();g.moveTo(L,y0);g.lineTo(L+W,y0);g.stroke();g.fillStyle=cssv('--mute');g.font='13px Inter,sans-serif';
+ [0,25,50,75,100].forEach(p=>{g.textAlign=p?p===100?'right':'center':'left';g.fillText(p+'%',L+W*p/100,y0+18)});g.textAlign='center';g.fillText('How far through the game a typical player is',L+W/2,y0+38);g.textAlign='left';
+ g.imageSmoothingEnabled=false;const lanes=[];pts.forEach(p=>{const x=L+W*p.x/100;let lane=0;while(lanes[lane]!=null&&x-lanes[lane]<26)lane++;lanes[lane]=x;const y=y0-30-lane*28;
+  g.strokeStyle=cssv('--line');g.beginPath();g.moveTo(x,y+24);g.lineTo(x,y0);g.stroke();g.drawImage(acIcon(p.a,false),x-12,y,24,24);if(p.i===AC.sel){g.strokeStyle=catNow('ach');g.lineWidth=2;g.strokeRect(x-14.5,y-2.5,29,29);g.lineWidth=1}});
+ const apis=AC.list.map(a=>a.api),dup=apis.filter((a,i)=>apis.indexOf(a)!==i);if(dup.length)notes.push(`API names must be unique: ${[...new Set(dup)].join(', ')} is used twice.`);
+ $('acNote').textContent=!AC.list.length?'No achievements yet. Add one to start.':notes.length?notes.join(' '):`${AC.list.length} achievement${AC.list.length>1?'s':''}, evenly paced.`}
+function acToastDraw(ts){const v=$('acToastView'),g=cx(v),W=v.width,H=v.height,T=sampleTiles(),a=AC.list[AC.sel];if(!a)return;
+ const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#24304a');sky.addColorStop(1,'#4a5d7a');g.fillStyle=sky;g.fillRect(0,0,W,H);
+ for(let x=0;x<W;x+=32)g.drawImage(T[0],x,H-32,32,32);g.drawImage(SLF[Math.floor((ts||0)/125)%8],80,H-32-64+8,64,64);
+ const t=AC.t0?(ts-AC.t0)/1000:1,slide=t<.35?1-Math.pow(1-t/.35,3):t>2.6?Math.max(0,1-(t-2.6)/.35):1;if(AC.t0&&t>3.2)AC.t0=0;
+ const bw=260,bh=56,bx=W-bw-12,by=-bh+(bh+12)*(calm?1:slide);g.fillStyle='rgba(12,14,22,.92)';g.fillRect(bx,by,bw,bh);g.strokeStyle=a.col;g.lineWidth=2;g.strokeRect(bx+1,by+1,bw-2,bh-2);
+ g.imageSmoothingEnabled=!!a.img;g.drawImage(acIcon(a,false),bx+8,by+8,40,40);g.imageSmoothingEnabled=false;
+ const fam=$('acFont').value,sz={'Jersey 15':27,'Silkscreen':16,'Press Start 2P':8,'Pixelify Sans':16,'VT323':20,'Inter':14}[fam]||16,small=Math.max(8,Math.round(sz*(fam==='Jersey 15'?.6:.75)));
+ g.fillStyle='#c9cbd6';g.font=`${fam==='Press Start 2P'?8:12}px "${fam==='Jersey 15'?'Silkscreen':fam}",sans-serif`;g.fillText('ACHIEVEMENT UNLOCKED',bx+58,by+21);
+ g.fillStyle='#ffffff';g.font=`${sz}px "${fam}",sans-serif`;g.save();g.beginPath();g.rect(bx+56,by,bw-62,bh);g.clip();g.fillText(a.name,bx+58,by+44);g.restore()}
+function acTick(ts){if(AC.t0||!calm)acToastDraw(ts)}
+function acRender(){if(!AC.init){AC.init=true;acDefaults()}if(!AC.list.length){acList();acFields();$('acGrid').innerHTML='';acPace();return}AC.sel=Math.min(AC.sel,AC.list.length-1);acList();acFields();acGrid();acPace();acToastDraw(performance.now())}
+function acSel(i){AC.sel=Math.max(0,Math.min(AC.list.length-1,i));acRender()}
+$('acGlyph').innerHTML=Object.keys(ACG).map(k=>`<option value="${k}">${ACNAME[k]}</option>`).join('');
+$('acList').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)acSel(+b.dataset.i)});
+$('acList').addEventListener('keydown',e=>{const k={ArrowDown:1,ArrowUp:-1}[e.key];if(!k)return;e.preventDefault();acSel(AC.sel+k);$('acList').querySelector(`[data-i="${AC.sel}"]`)?.focus()});
+$('acGrid').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)acSel(+b.dataset.i)});
+$('t-ach').querySelector('.ctl').addEventListener('input',e=>{const a=AC.list[AC.sel],id=e.target.id;if(!a||!id||['acFont','acImg'].includes(id))return;
+ if(id==='acApi'){a.api=acApi($('acApi').value)||a.api;a.apiAuto=false}
+ Object.assign(a,{name:$('acName').value.trim()||'Achievement',desc:$('acDesc').value,hidden:$('acHidden').checked,stat:$('acStat').value.trim().replace(/[^\w]/g,'_'),target:Math.max(1,Math.round(num('acTarget',1))),at:Math.round(num('acAt',10)),glyph:$('acGlyph').value,frame:$('acFrame').value,col:$('acCol').value,ink:$('acInk').value});
+ if(a.apiAuto&&id==='acName'){a.api=acApi(a.name);$('acApi').value=a.api}
+ $('acAtv').textContent=a.at+'% of the way through';acList();acGrid();acPace();acToastDraw(performance.now())});
+$('acAdd').onclick=()=>{AC.list.splice(AC.sel+1,0,acNew('New achievement','Describe how to earn it.',Math.min(100,(AC.list[AC.sel]?.at??0)+5),'star'));AC.sel++;acRender();$('acName').select()};
+$('acDel').onclick=()=>{if(!AC.list.length)return;AC.list.splice(AC.sel,1);AC.sel=Math.max(0,AC.sel-1);acRender()};
+$('acUp').onclick=()=>{const i=AC.sel;if(i<1)return;[AC.list[i-1],AC.list[i]]=[AC.list[i],AC.list[i-1]];AC.sel--;acRender()};
+$('acImg').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!AC.list[AC.sel])return;try{const c=await fileToCanvas(f);AC.list[AC.sel].img=c;acRender();toast('Opened '+f.name)}catch(err){toast(err.message)}});
+$('acImgOff').onclick=()=>{if(AC.list[AC.sel]){AC.list[AC.sel].img=null;acRender()}};
+$('acToast').onclick=()=>{AC.t0=performance.now();if(calm)acToastDraw(AC.t0)};
+$('acFont').addEventListener('input',()=>acToastDraw(performance.now()));
+$('acIcons').onclick=async()=>{if(!AC.list.length)return toast('Add an achievement first');const sizes=[...document.querySelectorAll('.ac-sizes input:checked')].map(i=>+i.value);if(!sizes.length)return toast('Pick at least one icon size');
+ const files=[];for(const s of sizes)for(const a of AC.list){files.push({name:`${s}/${a.api.toLowerCase()}.png`,data:await toBlob(acScaled(a,false,s))},{name:`${s}/${a.api.toLowerCase()}_locked.png`,data:await toBlob(acScaled(a,true,s))})}
+ save('achievement_icons.zip',await zip(files))};
+$('acList2').onclick=async()=>{if(!AC.list.length)return toast('Add an achievement first');const q=s=>'"'+String(s).replace(/"/g,'""')+'"',rows=AC.list.map(a=>({api_name:a.api,name:a.name,description:a.desc,hidden:a.hidden,stat:a.stat,target:a.target,unlock_point_percent:a.at}));
+ const csv=['api_name,name,description,hidden,stat,target,unlock_point_percent',...rows.map(r=>Object.values(r).map(v=>typeof v==='string'?q(v):v).join(','))].join('\n')+'\n';
+ save('achievements.zip',await zip([{name:'achievements.csv',data:csv},{name:'achievements.json',data:JSON.stringify({achievements:rows},null,2)+'\n'}]))};
+$('acCode').onclick=async()=>{if(!AC.list.length)return toast('Add an achievement first');const J=JSON.stringify,L=AC.list;
+ const gd=`extends Node
+## Achievements from Gamekit. Add this script as an autoload named Achievements.
+## Achievements.unlock("${L[0].api}") or Achievements.add_stat("${L.find(a=>a.stat)?.stat||'enemies_defeated'}") from anywhere.
+## Progress is saved to user://achievements.cfg. Connect to the unlocked signal to show a pop-up or call your store's SDK.
+
+signal unlocked(id: String)
+
+const SAVE_PATH := "user://achievements.cfg"
+const LIST := {
+${L.map(a=>`\t${J(a.api)}: {"name": ${J(a.name)}, "description": ${J(a.desc)}, "hidden": ${a.hidden}, "stat": ${J(a.stat)}, "target": ${a.target}},`).join('\n')}
+}
+
+var _done := {}
+var _stats := {}
+
+func _ready() -> void:
+\tvar cfg := ConfigFile.new()
+\tif cfg.load(SAVE_PATH) == OK:
+\t\tfor id in LIST:
+\t\t\t_done[id] = cfg.get_value("unlocked", id, false)
+\t\tif cfg.has_section("stats"):
+\t\t\tfor stat in cfg.get_section_keys("stats"):
+\t\t\t\t_stats[stat] = cfg.get_value("stats", stat, 0)
+
+func is_unlocked(id: String) -> bool:
+\treturn _done.get(id, false)
+
+func unlock(id: String) -> void:
+\tif not LIST.has(id) or is_unlocked(id):
+\t\treturn
+\t_done[id] = true
+\t_save()
+\tunlocked.emit(id)
+
+func get_stat(stat: String) -> int:
+\treturn _stats.get(stat, 0)
+
+func add_stat(stat: String, amount: int = 1) -> void:
+\t_stats[stat] = get_stat(stat) + amount
+\tfor id in LIST:
+\t\tif LIST[id]["stat"] == stat and _stats[stat] >= LIST[id]["target"]:
+\t\t\tunlock(id)
+\t_save()
+
+func _save() -> void:
+\tvar cfg := ConfigFile.new()
+\tfor id in LIST:
+\t\tcfg.set_value("unlocked", id, is_unlocked(id))
+\tfor stat in _stats:
+\t\tcfg.set_value("stats", stat, _stats[stat])
+\tcfg.save(SAVE_PATH)
+`;
+ const cs=`using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+// Achievements from Gamekit, saved with PlayerPrefs.
+// Achievements.Unlock("${L[0].api}") or Achievements.AddStat("${L.find(a=>a.stat)?.stat||'enemies_defeated'}") from anywhere.
+// Subscribe to Achievements.Unlocked to show a pop-up or sync with your store's SDK.
+public static class Achievements
+{
+    public readonly struct Info
+    {
+        public readonly string Name, Description, Stat;
+        public readonly bool Hidden;
+        public readonly int Target;
+        public Info(string name, string description, bool hidden, string stat, int target)
+        { Name = name; Description = description; Hidden = hidden; Stat = stat; Target = target; }
+    }
+
+    public static readonly Dictionary<string, Info> List = new Dictionary<string, Info>
+    {
+${L.map(a=>`        { ${J(a.api)}, new Info(${J(a.name)}, ${J(a.desc)}, ${a.hidden}, ${J(a.stat)}, ${a.target}) },`).join('\n')}
+    };
+
+    public static event Action<string> Unlocked;
+
+    public static bool IsUnlocked(string id) => PlayerPrefs.GetInt("achievement_" + id, 0) == 1;
+
+    public static void Unlock(string id)
+    {
+        if (!List.ContainsKey(id) || IsUnlocked(id)) return;
+        PlayerPrefs.SetInt("achievement_" + id, 1);
+        PlayerPrefs.Save();
+        Unlocked?.Invoke(id);
+    }
+
+    public static int GetStat(string stat) => PlayerPrefs.GetInt("stat_" + stat, 0);
+
+    public static void AddStat(string stat, int amount = 1)
+    {
+        int value = GetStat(stat) + amount;
+        PlayerPrefs.SetInt("stat_" + stat, value);
+        foreach (var pair in List)
+            if (pair.Value.Stat == stat && value >= pair.Value.Target) Unlock(pair.Key);
+        PlayerPrefs.Save();
+    }
+}
+`;
+ save('achievements_code.zip',await zip([{name:'achievements.gd',data:gd},{name:'Achievements.cs',data:cs}]))};
+
 /* ---------- pixel viewport planner ---------- */
 function viewportPlan(){
   const game={width:boundedInput('vpGameW',320),height:boundedInput('vpGameH',180)};
@@ -6250,7 +7052,7 @@ new IntersectionObserver(([entry])=>{sparkDemo.visible=entry.isIntersecting}).ob
 buildSparkDemo();
 updateSparkPlayLabel();
 
-function loop(ts){requestAnimationFrame(loop);if(cur==='home')tickSparkDemo(ts);if(cur==='home'&&!calm&&!$('featWrap').hidden&&ts-sceneT>120){sceneT=ts;sceneF++;drawSheetPv(sceneF)}if(cur==='sheet')tickAnim(ts);if(cur==='anim')anTick(ts);if(cur==='vfx')vxTick(ts);if(cur==='ease')ezTick(ts);if(cur==='shake')skTick(ts);if(cur==='prompt'&&!calm)ipTick(ts);if(cur==='jump')jtTick(ts);if(cur==='dead')dzTick(ts);else SK.last=0;if(cur==='hit')hbTick(ts);if(MU.playing){if(cur!=='music')muStop();else if(ts-(MU.lt||0)>60){MU.lt=ts;muDraw()}}if(cur==='para'&&PA.layers.length)paTick(ts);if(cur==='normal'&&!NM.light&&!calm&&NM.N&&NM.src.width*NM.src.height<200000){NM.auto+=.03;light()}}
+function loop(ts){requestAnimationFrame(loop);if(cur==='home')tickSparkDemo(ts);if(cur==='home'&&!calm&&!$('featWrap').hidden&&ts-sceneT>120){sceneT=ts;sceneF++;drawSheetPv(sceneF)}if(cur==='sheet')tickAnim(ts);if(cur==='anim')anTick(ts);if(cur==='vfx')vxTick(ts);if(cur==='ease')ezTick(ts);if(cur==='shake')skTick(ts);if(cur==='prompt'&&!calm)ipTick(ts);if(cur==='jump')jtTick(ts);if(cur==='dead')dzTick(ts);else SK.last=0;if(cur==='hit')hbTick(ts);if(cur==='swap')psTick(ts);if(cur==='ach')acTick(ts);if(MU.playing){if(cur!=='music')muStop();else if(ts-(MU.lt||0)>60){MU.lt=ts;muDraw()}}if(cur==='para'&&PA.layers.length)paTick(ts);if(cur==='normal'&&!NM.light&&!calm&&NM.N&&NM.src.width*NM.src.height<200000){NM.auto+=.03;light()}}
 go(location.hash.slice(1)||'home');applyEngine();requestAnimationFrame(loop);
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!inClaude)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
