@@ -2,6 +2,8 @@
 
 40 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and the page makes no requests to any other site: fonts are bundled, and there are no analytics or trackers.
 
+It comes in light and dark themes, or follows your system setting: use the sun, moon and screen icons at the top right. Text meets WCAG AA contrast in both themes.
+
 The whole app is one self-contained file, `index.html`. Open it in a browser, or host it on any static host. When it is hosted, `sw.js` lets it work offline after the first visit.
 
 ## Tools

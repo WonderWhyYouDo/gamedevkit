@@ -1,6 +1,6 @@
 // Kitbash offline support. The page registers this when it is served over http(s).
 // Network first, so a new version shows up as soon as you are online; the cached copy is used offline.
-const CACHE = 'kitbash-v21';
+const CACHE = 'kitbash-v22';
 const CORE = ['./', 'index.html', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
