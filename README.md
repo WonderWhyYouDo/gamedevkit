@@ -1,10 +1,10 @@
 # Gamekit
 
-55 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and the page makes no requests to any other site: fonts are bundled, and there are no analytics or trackers.
+65 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and the page makes no requests to any other site: fonts are bundled, and there are no analytics or trackers.
 
 It comes in light and dark themes, or follows your system setting: use the sun, moon and screen icons at the top right. Text meets WCAG AA contrast in both themes.
 
-The whole app is one self-contained file, `index.html`. Open it in a browser, or host it on any static host. When it is hosted, `sw.js` lets it work offline after the first visit.
+Open `index.html` in a browser, or host the project on any static host. The 55 original tools are bundled in the page. Keep the `gamekit-3d*` files and the `vendor/` directory next to it so the 3D editors can load on demand. When hosted, `sw.js` caches the main app after the first visit and each wave of 3D files the first time you open one of its editors online.
 
 ## Tools
 
@@ -75,12 +75,29 @@ The whole app is one self-contained file, `index.html`. Open it in a browser, or
 - **Build size inspector**: open a build folder or zip to see a map of every file, duplicates, uncompressed audio, leftover source and debug files and size budgets, compare two builds, and export a CSV or HTML report
 - **Pseudo-localiser**: turn JSON, CSV (including Godot translation files), gettext `.po`, `key = value` or Apple `.strings` files into longer, accented test text with placeholders kept intact, and check every string against a box width in a chosen font
 
+**3D**
+
+- **Voxel Modeller** builds and paints block models with mirroring, fill and undo. Export MagicaVoxel, GLB, OBJ with materials or horizontal PNG slices, or send the model directly to Sprite Stack Studio.
+- **PBR Material Maker** derives normal, height, roughness and occlusion maps from a texture. It previews a sphere, cube or plane and exports Godot and Unreal ORM, Unity masks, or separate PNGs. Open its source texture in Seamless Checker for an edge check.
+- **Skybox Converter** converts panoramas, six named faces and both cross layouts. Paint a new sky with a sun and stars, look around inside it and export Unity face textures or a Godot Sky resource.
+- **Trim Sheet Designer** lays out power-of-two texture strips at a chosen texel density and previews their tiling on a wall. Export a texture template, UV guide, JSON and a textured OBJ.
+- **Heightmap Terrain Forge** generates four types of landscapes, runs hydraulic or thermal erosion in a worker, and paints elevation or splat maps. Export a 16-bit heightmap, RGBA splat map, Godot mesh and collision scene, or Unity RAW with a C# terrain helper.
+- **Model to Sprite Baker** renders GLB, glTF and OBJ to orthographic direction sheets with flat or toon colours, optional palette lock, a one-pixel outline and glTF animation frames. Download a PNG with frame metadata, a GIF or send it to Sprite Sheet Studio.
+- **Model Inspector** checks imported meshes against mobile, handheld and desktop budgets. It estimates texture memory and draw calls, reports missing UVs and topology issues, and downloads CSV and HTML reports.
+- **Toon Shader Studio** previews discrete light bands, rim and specular effects and outlines under a moving light. Export a ramp and matching shader for Godot 4 or Unity URP.
+- **Lighting and Fog Lab** previews sun, exposure, ambient light and distance fog on the sample ruins or an imported model. Export a Godot Environment and sun scene, a Unity helper or JSON.
+- **Third-Person Camera Lab** tunes distance, shoulder offset, damping, camera collision and sprint FOV on a playable course. It can use the jump tuning settings and exports Godot SpringArm3D or Unity camera code.
+
+Wave 2 uses a bundled Three.js viewer and loads it only when a Wave 2 editor opens. To open a model with external dependencies, select its textures, BIN or MTL files together with the model. Use a self-contained, uncompressed GLB when possible. Remote texture URLs and Draco, Meshopt and KTX2 decoders are outside this build.
+
 ## Engines
 
 Godot, Unity, GameMaker, Defold, Phaser, LÖVE, Bevy, Unreal, MonoGame, pygame, Construct 3, GDevelop and RPG Maker, plus Tiled. Pick yours on the home screen and every tool defaults to its exports.
 
 ## How the exports were tested
 
+- **3D Wave 1**: Godot 4.7.2 imported the voxel GLB, StandardMaterial3D and its texture channels, panorama Sky, trim OBJ and UVs, and the terrain scene. A physics ray matched the exported height field. Unity packages were checked as files, and import into the Unity Editor remains unverified.
+- **3D Wave 2**: Chromium rendered the live viewers, opened local GLB, glTF and OBJ files, rejected remote resource URLs and baked transparent animated sprite sheets. Godot 4.7.2 loaded the toon material and outline, loaded the lighting scene and fog settings, and ran the SpringArm3D camera against an obstacle. Unity Editor imports remain unverified.
 - **Godot**: every Godot export was imported into Godot 4.5.1. The generated TileSet painted 884 random terrain cells with no wrong tiles, a painted level matched Godot's own terrain painter exactly, and the hitbox script landed a hit with real physics.
 - **Generated code**: XP and loot code was compiled or parsed and run in GDScript, C#, JavaScript, Python, C++, Rust and Lua. Every easing curve (32 variants) was compiled and run in JavaScript, Python, C++ and Rust and matched the in-browser curve; its GDScript, C#, GML and Lua output has not been run yet. The screen shake code for JavaScript, Python, C++ and Rust was run against the in-browser simulation for all 6 presets and matched; the Godot, Unity, MonoGame, GameMaker and Lua versions have not been run yet.
 - **Bevy**: the animation and collider code compiles against Bevy 0.15 and bevy_rapier2d 0.28.
@@ -100,6 +117,8 @@ Upload these files to any static host, all in the same folder:
 - `apple-touch-icon.png`: the icon for "Add to Home Screen"
 
 Cloudflare Pages (the live site): Workers & Pages → Create → Pages → Connect to Git, pick this repository, set the project name to `gamedevkit`, framework preset None, no build command, build output directory `/`. The site is at `https://gamedevkit.pages.dev/` and redeploys on every push to the production branch. Leave Cloudflare Web Analytics and Rocket Loader off: they add scripts to the page.
+
+The Wave 2 runtime bundle is checked in, so the deployed site is still buildless. To regenerate `vendor/gamekit-three.js` after changing the pinned libraries or `tooling/three-entry.js`, run `npm ci` and `npm run build:three`. Three.js is distributed under the MIT license in `vendor/THREE-LICENSE.txt`.
 
 Any other static host works too (GitHub Pages, Netlify, itch.io). If the site moves to another address, change the two `og.png` addresses near the top of `index.html` (`og:image` and `twitter:image`) to match. Link previews need the full address.
 
