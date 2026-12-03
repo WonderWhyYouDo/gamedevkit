@@ -81,7 +81,7 @@ Upload these files to any static host, all in the same folder:
 - `og.png`: the picture shown when someone shares a link
 - `apple-touch-icon.png`: the icon for "Add to Home Screen"
 
-Cloudflare Pages (the live site): Workers & Pages → Create → Pages → Connect to Git, pick this repository, set the project name to `gamekit`, framework preset None, no build command, build output directory `/`. The site is at `https://gamekit.pages.dev/` and redeploys on every push to the production branch. Leave Cloudflare Web Analytics and Rocket Loader off: they add scripts to the page.
+Cloudflare Pages (the live site): Workers & Pages → Create → Pages → Connect to Git, pick this repository, set the project name to `gamekit-tools`, framework preset None, no build command, build output directory `/`. The site is at `https://gamekit-tools.pages.dev/` and redeploys on every push to the production branch. Leave Cloudflare Web Analytics and Rocket Loader off: they add scripts to the page.
 
 Any other static host works too (GitHub Pages, Netlify, itch.io). If the site moves to another address, change the two `og.png` addresses near the top of `index.html` (`og:image` and `twitter:image`) to match. Link previews need the full address.
 
