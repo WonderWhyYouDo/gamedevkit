@@ -125,6 +125,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <style>
 .fig{position:relative;min-height:300px;width:100%;background:var(--bg2)}.fig>canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:auto;max-width:none}
 .tip{position:absolute;pointer-events:none;background:var(--edge);color:var(--ink);font:13px/1.4 Inter,sans-serif;padding:7px 10px;box-shadow:0 0 0 2px var(--gold);white-space:nowrap;z-index:2}
+.ng-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px;width:100%}.ng-grid button{background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 12px;text-align:left;font:500 15px/1.3 Inter,sans-serif;cursor:pointer;min-height:44px}.ng-grid button:hover{border-color:var(--mute)}.ng-grid button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 3px 0 0 var(--gold)}.ng-grid button small{display:block;color:var(--mute);font-size:12px;font-weight:400}
+.ng-kept{width:100%;display:grid;gap:10px;justify-items:start}.ng-kept h3{margin:0}.ng-chips{display:flex;flex-wrap:wrap;gap:6px}.ng-chips button{background:var(--gold);color:var(--accInk);border:0;border-radius:6px;padding:6px 10px;font:600 14px Inter,sans-serif;cursor:pointer;min-height:36px}.ng-chips button::after{content:" ×";opacity:.6}
 .kpis{display:flex;flex-wrap:wrap;gap:10px;width:100%}.kpis div{background:var(--bg2);padding:8px 12px;font-size:13px;color:var(--mute);flex:1 1 140px}.kpis b{display:block;font:600 22px "Pixelify Sans",sans-serif;color:var(--ink)}
 .seg{display:flex;gap:8px;flex-wrap:wrap;width:100%}.seg .btn{flex:1 1 auto;min-height:40px;padding:7px 12px 10px;font-size:15px}.seg .btn[aria-pressed=true]{background:var(--gold);color:var(--accInk)}
 .tbl{width:100%;max-height:260px;overflow:auto;background:var(--bg2)}.tbl table{width:100%;border-collapse:collapse;font-size:13px}.tbl th,.tbl td{padding:5px 10px;text-align:right;border-bottom:1px solid var(--panel)}.tbl th{position:sticky;top:0;background:var(--panel);color:var(--mute);font-weight:600}.tbl td:first-child,.tbl th:first-child{text-align:left}
@@ -1350,6 +1352,33 @@ body[data-browsing=true] .library { margin-top:0; padding-top:0; border-top:0 }
   </div>
 </section>
 
+<section class="tool" id="t-prompt">
+  <header><h2>Input prompt maker</h2><p>Make matching pixel-art button prompts for keyboard, mouse, Xbox and PlayStation controllers, packed into one atlas with a map for your engine.</p></header>
+  <div class="work">
+    <div class="ctl">
+      <h3>Prompt sets</h3>
+      <div class="row" id="ipSets"></div>
+      <h3>Style</h3>
+      <div class="row"><label class="f">Size<select id="ipSize"><option value="16" selected>16 px</option><option value="24">24 px</option><option value="32">32 px</option></select></label><label class="f">Look<select id="ipLook"><option value="cap">Keycap</option><option value="flat">Flat</option></select></label></div>
+      <label class="ck"><input type="checkbox" id="ipPressed" checked>Add pressed versions</label>
+      <label class="ck"><input type="checkbox" id="ipColour" checked>Coloured face buttons</label>
+      <div class="row"><label class="f">Key<input type="color" id="ipKey" value="#e9e4f2"></label><label class="f">Label<input type="color" id="ipLabel" value="#2a2140"></label></div>
+      <div class="row"><label class="f">Outline<input type="color" id="ipLine" value="#140f22"></label><label class="f">Highlight<input type="color" id="ipHi" value="#ffd23f"></label></div>
+      <h3>Export</h3>
+      <div class="row"><label class="f">Export scale<select id="ipScale"><option value="1">×1</option><option value="2" selected>×2</option><option value="3">×3</option><option value="4">×4</option></select></label><label class="f">Padding<input type="number" id="ipPad" value="1" min="0" max="8"></label></div>
+      <div class="btns"><button class="btn pri" id="ipGodot">Godot .zip</button><button class="btn" id="ipUnity">Unity sliced .zip</button><button class="btn" id="ipAtlas">Atlas + JSON .zip</button><button class="btn" id="ipPngs">Separate PNGs .zip</button></div>
+      <label class="f">Godot folder<input type="text" id="ipRes" value="res://ui/prompts/"></label>
+      <p class="hint">Godot gets the atlas and a script that hands out AtlasTextures by name, such as <code>InputPrompts.icon("pad_a")</code>. Unity gets the atlas with every prompt already sliced and named.</p>
+    </div>
+    <div class="stage">
+      <canvas id="ipDemo"></canvas>
+      <div class="cap">Prompts in a game HUD, pressing one at a time</div>
+      <canvas id="ipAtlasC"></canvas>
+      <div class="cap" id="ipInfo"></div>
+    </div>
+  </div>
+</section>
+
 <section class="tool" id="t-font">
   <header><h2>Bitmap font maker</h2><p>Bake any font into a texture atlas plus BMFont files: the text .fnt for Godot and LÖVE, and the XML version for Phaser and MonoGame.Extended.</p></header>
   <div class="work">
@@ -1527,6 +1556,29 @@ body[data-browsing=true] .library { margin-top:0; padding-top:0; border-top:0 }
   </div>
 </section>
 
+<section class="tool" id="t-names">
+  <header><h2>Name generator</h2><p>Roll names for characters, places, taverns, weapons, spells, monsters and starships, keep the ones you like, and export the list for your game.</p></header>
+  <div class="work">
+    <div class="ctl">
+      <h3>Names</h3>
+      <div class="row"><label class="f">Kind<select id="ngKind"><option value="people">Characters</option><option value="places">Places</option><option value="taverns">Taverns and shops</option><option value="weapons">Weapons</option><option value="spells">Spells</option><option value="monsters">Monsters</option><option value="potions">Potions</option><option value="planets">Planets</option><option value="ships">Starships</option></select></label>
+      <label class="f">Sound<select id="ngFlav"><option value="fantasy">Classic fantasy</option><option value="elven">Elven</option><option value="dwarven">Dwarven</option><option value="orcish">Orcish</option><option value="norse">Norse</option><option value="scifi">Sci-fi</option><option value="cute">Cute</option></select></label></div>
+      <div class="row"><label class="f">Length<select id="ngLen"><option value="1">Short</option><option value="2" selected>Medium</option><option value="3">Long</option></select></label><label class="f">How many<select id="ngCount"><option>12</option><option selected>24</option><option>48</option></select></label></div>
+      <div class="row"><label class="f">Starts with<input type="text" id="ngStart" maxlength="2" placeholder="Any"></label><label class="f">Seed<input type="number" id="ngSeed" value="1" min="0"></label></div>
+      <div class="btns"><button class="btn pri" id="ngRoll">Roll new names</button></div>
+      <p class="hint">The sound changes the made-up words in every kind, so an orcish weapon is named after an orc. The same seed always gives the same list.</p>
+      <h3>Export</h3>
+      <p class="hint" id="ngWhat"></p>
+      <div class="btns"><button class="btn" id="ngCopy">Copy</button><button class="btn" id="ngTxt">.txt</button><button class="btn" id="ngJson">.json</button><button class="btn" id="ngCsv">.csv</button><button class="btn" id="ngGd">Godot .gd</button><button class="btn" id="ngCs">Unity .cs</button></div>
+    </div>
+    <div class="stage">
+      <div class="cap">Click a name to keep it. Kept names stay when you roll again.</div>
+      <div class="ng-grid" id="ngList"></div>
+      <div class="ng-kept" id="ngKeptWrap" hidden><h3>Kept <span id="ngKeptN"></span></h3><div class="ng-chips" id="ngKept"></div><button class="btn" id="ngClear">Clear kept names</button></div>
+    </div>
+  </div>
+</section>
+
 <section class="tool" id="t-viewport">
   <header><h2>Pixel viewport planner</h2><p>Plan how a low-resolution game frame fits different displays. Compare integer scaling, letterboxing, and cropping.</p></header>
   <div class="work">
@@ -1620,11 +1672,13 @@ const TOOLS=[
  ['xp','XP curve designer','Levelling and grind time'],
  ['loot','Loot table designer','Drop odds and code'],
  ['dice','Dice odds calculator','Exact roll probabilities'],
+ ['names','Name generator','Characters, places, loot'],
  ['ease','Easing curve lab','Tweens with game feel'],
  ['shake','Screen shake designer','Trauma-based camera shake'],
  ['ramp','Colour ramps','Hue-shifted palettes'],
  ['nine','9-slice UI panels','Stretchy UI borders'],
  ['uikit','Pixel UI kit','Buttons, panels, bars'],
+ ['prompt','Input prompt maker','Key and gamepad icons'],
  ['font','Bitmap font maker','TTF → atlas + .fnt'],
  ['sfx','Retro SFX','8-bit sounds → WAV'],
  ['music','Music loop maker','Chiptune loops → WAV'],
@@ -3424,6 +3478,172 @@ $('ukGodot').onclick=async()=>{if(!UK.list)return;const s=+$('ukScale').value;le
   save(`ui_kit_${base(UK.name)}_godot.zip`,await zip([...await ukPngs(s),{name:'ui_kit_theme.tres',data:ukTheme(dir,s)},{name:'README.txt',data:readme}]))};
 $('ukNine').onclick=()=>{if(!UK.list)return;const s=+$('ukScale').value,pc=UK.pieces.panel;NS.src=ukScaled(pc,s);NS.name='kit_panel';go('nine',true);$('nsL').value=pc.L*s;$('nsR').value=pc.R*s;$('nsT').value=pc.T*s;$('nsB').value=pc.B*s;nsRun();toast('Panel sent to the 9-slice tool')};
 
+/* ---------- input prompt maker ---------- */
+const IPG={up:['...#...','..###..','.#####.','...#...','...#...','...#...'],cross:['#.....#','.#...#.','..#.#..','...#...','..#.#..','.#...#.','#.....#'],circle:['..###..','.#...#.','#.....#','#.....#','#.....#','.#...#.','..###..'],
+  square:['#######','#.....#','#.....#','#.....#','#.....#','#.....#','#######'],triangle:['...#...','..#.#..','..#.#..','.#...#.','.#...#.','#######'],menu:['#######','.......','#######','.......','#######'],view:['####...','#..#...','#.####.','####.#.','..#..#.','..####.']};
+{const rot=b=>{const H=b.length,W=b[0].length;return Array.from({length:W},(_,x)=>Array.from({length:H},(_,y)=>b[H-1-y][x]).join(''))};IPG.right=rot(IPG.up);IPG.down=rot(IPG.right);IPG.left=rot(IPG.down)}
+const IPSETS={
+  letters:['Letters',()=>[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(k=>({id:'key_'+k.toLowerCase(),kind:'key',label:k}))],
+  numbers:['Numbers',()=>[...'0123456789'].map(k=>({id:'key_'+k,kind:'key',label:k}))],
+  arrows:['Arrow keys',()=>['up','down','left','right'].map(k=>({id:'key_'+k,kind:'key',glyph:k}))],
+  special:['Special keys',()=>[['space','SPACE'],['enter','ENTER'],['esc','ESC'],['tab','TAB'],['shift','SHIFT'],['ctrl','CTRL'],['alt','ALT'],['backspace','BKSP']].map(([k,l])=>({id:'key_'+k,kind:'key',label:l}))],
+  fkeys:['F1 to F12',()=>Array.from({length:12},(_,i)=>({id:'key_f'+(i+1),kind:'key',label:'F'+(i+1)}))],
+  mouse:['Mouse',()=>['mouse','mouse_left','mouse_right','mouse_middle'].map(k=>({id:k,kind:'mouse',part:k.slice(6)}))],
+  xbox:['Xbox',()=>[...[['a','#4cc46e'],['b','#ff5a4e'],['x','#4d8bff'],['y','#ffd23f']].map(([k,c])=>({id:'pad_'+k,kind:'round',label:k.toUpperCase(),tint:c})),
+    ...['lb','rb'].map(k=>({id:'pad_'+k,kind:'shoulder',label:k.toUpperCase()})),...['lt','rt'].map(k=>({id:'pad_'+k,kind:'trigger',label:k.toUpperCase()})),{id:'pad_menu',kind:'round',glyph:'menu'},{id:'pad_view',kind:'round',glyph:'view'}]],
+  ps:['PlayStation',()=>[...[['cross','#7fb2ff'],['circle','#ff6a6a'],['square','#e58bd8'],['triangle','#4fd1a8']].map(([k,c])=>({id:'ps_'+k,kind:'round',glyph:k,glyphTint:c})),
+    ...['l1','r1'].map(k=>({id:'ps_'+k,kind:'shoulder',label:k.toUpperCase()})),...['l2','r2'].map(k=>({id:'ps_'+k,kind:'trigger',label:k.toUpperCase()})),{id:'ps_options',kind:'round',glyph:'menu'},{id:'ps_share',kind:'round',glyph:'view'}]],
+  dpad:['D-pad',()=>['','up','down','left','right'].map(k=>({id:'dpad'+(k?'_'+k:''),kind:'dpad',dir:k}))],
+  sticks:['Sticks',()=>[['stick_l','L',0],['stick_r','R',0],['stick_l_press','L',1],['stick_r_press','R',1]].map(([id,l,p])=>({id,kind:'stick',label:l,click:p}))]};
+const IP={on:new Set(['letters','arrows','special','mouse','xbox','ps','dpad']),items:[],atlas:null,t:0,i:0};
+const ipMask={
+  key:(w,h,c)=>(x,y)=>Math.min(x,w-1-x)+Math.min(y,h-1-y)>=c,
+  pill:(w,h)=>{const R=Math.floor(h/2)-1;return(x,y)=>{const cx=x<R?R:x>w-1-R?w-1-R:x;return(x+.5-(cx+.5))**2+(y+.5-h/2)**2<=(h/2)**2||(x>=R&&x<=w-1-R)}},
+  trigger:(w,h)=>{const R=Math.floor(Math.min(w,h)/2.4);return(x,y)=>{if(y>=R)return Math.min(x,w-1-x)+Math.max(0,y-(h-2))>=0&&!(y===h-1&&(x===0||x===w-1));const cx=x<R?R:x>w-1-R?w-1-R:x;return(x+.5-(cx+.5))**2+(y+.5-R)**2<=R*R+.5}},
+  circle:(w,h)=>(x,y)=>(x+.5-w/2)**2+(y+.5-h/2)**2<=(Math.min(w,h)/2)**2,
+  cross:(w,h)=>{const a=Math.round(w/3),b=w-a;return(x,y)=>(x>=a&&x<b)||(y>=Math.round(h/3)&&y<h-Math.round(h/3))}};
+function ipShade(c,t){return ukMix(c,t>0?0xffffff:0x140a2e,Math.abs(t))}
+/* generic pixel shape: outline, bottom edge for the keycap look, a highlight row, a face; dy pushes it down for pressed */
+function ipShape(w,h,mk0,o){const c=mk(w,h),g=cx(c),id=g.createImageData(w,h),d=id.data,dy=o.dy||0,m=mk0(w,h-dy),inside=(x,y)=>x>=0&&y>=dy&&x<w&&y<h&&m(x,y-dy);
+  const bottom=new Int16Array(w).fill(-1);for(let x=0;x<w;x++)for(let y=dy;y<h;y++)if(inside(x,y))bottom[x]=y;
+  const edgeOf=(x,y)=>!inside(x-1,y)||!inside(x+1,y)||!inside(x,y-1)||!inside(x,y+1);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!inside(x,y))continue;let col;
+    if(edgeOf(x,y))col=o.line;else if(o.E&&y>bottom[x]-1-o.E)col=o.edge;else if(o.hi!=null&&inside(x,y-1)&&edgeOf(x,y-1))col=o.accent&&o.accent(x,y-dy)?ipShade(o.accentCol,.35):o.hi;
+    else col=o.accent&&o.accent(x,y-dy)?o.accentCol:o.face;
+    const i=(y*w+x)*4;d[i]=col>>16&255;d[i+1]=col>>8&255;d[i+2]=col&255;d[i+3]=255}
+  g.putImageData(id,0,0);return c}
+function ipLabel(g,t,cx0,cy0,col,px){const f=px+'px Silkscreen',k=cx(mk(1,1));k.font=f;const w=Math.ceil(k.measureText(t).width)+4,h=px*2,c=mk(w,h),q=cx(c);q.font=f;q.textBaseline='middle';q.fillStyle='#000';q.fillText(t,2,h/2);
+  const im=q.getImageData(0,0,w,h),d=im.data;let x0=w,x1=-1,y0=h,y1=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const on=d[(y*w+x)*4+3]>=110;d[(y*w+x)*4+3]=on?255:0;if(on){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}}
+  if(x1<0)return;for(let i=0;i<d.length;i+=4){d[i]=col>>16&255;d[i+1]=col>>8&255;d[i+2]=col&255}q.putImageData(im,0,0);
+  g.drawImage(c,x0,y0,x1-x0+1,y1-y0+1,Math.round(cx0-(x1-x0+1)/2),Math.round(cy0-(y1-y0+1)/2),x1-x0+1,y1-y0+1)}
+function ipLabelW(t,px){const k=cx(mk(1,1));k.font=px+'px Silkscreen';return Math.ceil(k.measureText(t).width)}
+function ipGlyph(g,name,cx0,cy0,col,u){const b=IPG[name],H=b.length,W=b[0].length,x0=Math.round(cx0-W*u/2),y0=Math.round(cy0-H*u/2);g.fillStyle=hex(col);b.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='#')g.fillRect(x0+x*u,y0+y*u,u,u)}))}
+function ipDraw(it,pressed){const s=+$('ipSize').value,cap=$('ipLook').value==='cap',u=Math.max(1,Math.floor(s/16)),px=s>=24?16:8,E=cap?Math.max(2,Math.round(s/8)):0,dy=pressed?(cap?E-1:0):0,
+  key=ukRgb($('ipKey').value),lab=ukRgb($('ipLabel').value),line=ukRgb($('ipLine').value),hiC=ukRgb($('ipHi').value),colour=$('ipColour').checked;
+  let face=pressed&&!cap?ipShade(key,-.2):key,labC=lab,w=s,mask;
+  if(it.kind==='key'){w=it.label?Math.max(s,Math.ceil((ipLabelW(it.label,px)+6*u)/2)*2):s;mask=(W,H)=>ipMask.key(W,H,s>=32?2:1)}
+  else if(it.kind==='shoulder'){w=Math.max(Math.round(s*1.5),ipLabelW(it.label,px)+8*u);mask=ipMask.pill}
+  else if(it.kind==='trigger'){w=Math.max(Math.round(s*1.25),ipLabelW(it.label,px)+6*u);mask=ipMask.trigger}
+  else if(it.kind==='round'||it.kind==='stick')mask=ipMask.circle;else if(it.kind==='dpad')mask=ipMask.cross;
+  else if(it.kind==='mouse'){const mw=Math.round(s*.68)&~1,ox=(s-mw)/2;mask=(W,H)=>{const m=ipMask.pill(H,mw);return(x,y)=>x>=ox&&x<ox+mw&&m(y,x-ox)}}
+  if(it.kind==='round'&&it.tint&&colour){face=ukRgb(it.tint);if(pressed&&!cap)face=ipShade(face,-.2);labC=ukLum(face)>.6?lab:0xffffff}
+  if(it.kind==='round'&&it.glyphTint&&colour)labC=ukRgb(it.glyphTint);
+  let accent=null;const h=s;
+  if(it.kind==='dpad'&&it.dir){const a=Math.round(w/3),b=w-a,t=Math.round(h/3),bb=h-t;accent={up:(x,y)=>y<t,down:(x,y)=>y>=bb,left:(x,y)=>x<a,right:(x,y)=>x>=b}[it.dir]}
+  if(it.kind==='mouse'&&it.part){const mw=Math.round(s*.68)&~1,ox=(s-mw)/2,split=Math.round(h*.45),mid=s/2;accent={left:(x,y)=>y<split&&x<mid-1,right:(x,y)=>y<split&&x>=mid+1,middle:(x,y)=>y>=Math.round(h*.12)&&y<split-1&&x>=mid-1&&x<mid+1}[it.part]}
+  if(it.kind==='stick'&&it.click)accent=null;
+  const c=ipShape(w,h,mask,{line,face,edge:ipShade(face,-.32),hi:cap?ipShade(face,.45):null,E,dy,accent,accentCol:hiC}),g=cx(c),fcy=dy+(h-dy-1-E)/2+.5;
+  if(it.kind==='mouse'){const mw=Math.round(s*.68)&~1,split=Math.round(h*.45),mid=s/2;g.fillStyle=hex(line);g.fillRect(Math.round((s-mw)/2)+1,dy+split,mw-2,1);g.fillRect(mid-(it.part==='middle'?0:0),dy+1,1,split-1);if(it.part!=='middle'){g.fillStyle=hex(ipShade(face,-.32));g.fillRect(mid-1,dy+Math.round(h*.12),2,Math.max(2,split-Math.round(h*.12)-2))}}
+  else if(it.kind==='stick'){const r=s*.3,ccx=w/2,ccy=fcy;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dd=(x+.5-ccx)**2+(y+.5-ccy)**2;if(dd<=r*r){g.fillStyle=hex(dd>(r-1)**2?line:it.click?hiC:ipShade(face,-.12));g.fillRect(x,y,1,1)}}ipLabel(g,it.label,ccx,ccy,it.click?(ukLum(hiC)>.6?line:0xffffff):labC,px)}
+  else if(it.glyph)ipGlyph(g,it.glyph,w/2,fcy,labC,u);else if(it.label)ipLabel(g,it.label,w/2,fcy,labC,px);
+  return c}
+function ipBuild(){const items=[];for(const k of Object.keys(IPSETS))if(IP.on.has(k))items.push(...IPSETS[k][1]());const pressed=$('ipPressed').checked,s=+$('ipSize').value,pad=Math.max(0,num('ipPad',1)|0),out=[];
+  for(const it of items){out.push({name:it.id,c:ipDraw(it,false),it});if(pressed)out.push({name:it.id+'_pressed',c:ipDraw(it,true),it})}
+  const maxW=s*16;let x=pad,y=pad,rowH=0,W=0;for(const o of out){if(x+o.c.width+pad>maxW&&x>pad){x=pad;y+=rowH+pad;rowH=0}o.x=x;o.y=y;x+=o.c.width+pad;rowH=Math.max(rowH,o.c.height);W=Math.max(W,x)}
+  const A=mk(Math.max(1,W),Math.max(1,y+rowH+pad)),g=cx(A);out.forEach(o=>g.drawImage(o.c,o.x,o.y));IP.items=out;IP.atlas=A;IP.byName=Object.fromEntries(out.map(o=>[o.name,o]));
+  const v=$('ipAtlasC');show(v,A,fit(A.width,stageW('ipAtlasC'),6));$('ipInfo').textContent=`${out.length} prompts · atlas ${A.width}×${A.height} px at ×1, ${A.width*+$('ipScale').value}×${A.height*+$('ipScale').value} px exported`;IP.i=0;ipDemo(performance.now())}
+function ipDemo(ts){if(!IP.atlas)return;const s=+$('ipSize').value,W=s>=24?440:300,px=s>=24?16:8;
+  const rows=[['key_space','JUMP'],['pad_a','JUMP'],['ps_cross','JUMP'],['mouse_left','SHOOT'],['key_e','USE'],['pad_x','USE'],['dpad_left','MOVE'],['key_esc','MENU']].filter(([n])=>IP.byName[n]);
+  const pos=[];{let x=8,y=8;rows.forEach(([n,label])=>{const o=IP.byName[n],lw=ipLabelW(label,px)+6;if(x+o.c.width+lw+10>W){x=8;y+=s+8}pos.push([x,y,lw]);x+=o.c.width+lw+12})}
+  const H=(pos.length?pos[pos.length-1][1]:8)+s+18,c=IP.demo&&IP.demo.width===W&&IP.demo.height===H?IP.demo:(IP.demo=mk(W,H)),g=cx(c);
+  g.fillStyle='#1b2a3f';g.fillRect(0,0,W,H);g.fillStyle='#24395a';for(let i=0;i<W;i+=8)g.fillRect(i,(i*7)%H,2,2);g.fillStyle='#2e5a3a';g.fillRect(0,H-10,W,10);g.fillStyle='#4cc46e';g.fillRect(0,H-10,W,2);
+  const step=Math.floor(ts/650);rows.forEach(([n,label],i)=>{const press=i===step%rows.length&&IP.byName[n+'_pressed'],o=IP.byName[press?n+'_pressed':n],[x,y,lw]=pos[i];
+    g.drawImage(o.c,x,y);ipLabel(g,label,x+o.c.width+4+lw/2,y+s/2,0xf3effd,px)});
+  if(!rows.length)ipLabel(g,'TICK KEYBOARD OR A PAD',W/2,H/2-5,0xf3effd,8);
+  show($('ipDemo'),c,fit(W,stageW('ipDemo'),4))}
+function ipTick(ts){if(ts-IP.t>650){IP.t=ts;ipDemo(ts)}}
+$('ipSets').innerHTML=Object.entries(IPSETS).map(([k,[l]])=>`<label class="ck"><input type="checkbox" data-ip="${k}"${IP.on.has(k)?' checked':''}>${l}</label>`).join('');
+$('ipSets').addEventListener('input',e=>{const k=e.target.dataset.ip;if(!k)return;e.target.checked?IP.on.add(k):IP.on.delete(k);ipBuild()});
+['ipSize','ipLook','ipPressed','ipColour','ipKey','ipLabel','ipLine','ipHi','ipPad'].forEach(id=>$(id).addEventListener('input',()=>ipBuild()));
+$('ipScale').addEventListener('input',()=>{if(IP.atlas)ipBuild()});
+async function ipRender(){try{await document.fonts.load('8px Silkscreen')}catch(e){}ipBuild()}
+function ipScaled(c,s){const o=mk(c.width*s,c.height*s);cx(o).drawImage(c,0,0,o.width,o.height);return o}
+function ipMap(s){const f={};IP.items.forEach(o=>f[o.name]={x:o.x*s,y:o.y*s,w:o.c.width*s,h:o.c.height*s});return f}
+$('ipAtlas').onclick=async()=>{if(!IP.atlas)return;const s=+$('ipScale').value;save(`input_prompts_x${s}.zip`,await zip([{name:'input_prompts.png',data:await toBlob(ipScaled(IP.atlas,s))},{name:'input_prompts.json',data:JSON.stringify({image:'input_prompts.png',size:{w:IP.atlas.width*s,h:IP.atlas.height*s},scale:s,frames:ipMap(s)},null,1)+'\n'}]))};
+$('ipPngs').onclick=async()=>{if(!IP.atlas)return;const s=+$('ipScale').value,files=[];for(const o of IP.items)files.push({name:o.name+'.png',data:await toBlob(ipScaled(o.c,s))});save(`input_prompts_png_x${s}.zip`,await zip(files))};
+$('ipGodot').onclick=async()=>{if(!IP.atlas)return;const s=+$('ipScale').value;let dir=($('ipRes').value||'res://ui/prompts/').trim();if(!dir.endsWith('/'))dir+='/';const f=ipMap(s);
+  const gd=`# Input prompts from Kitbash. Put input_prompts.png and this file in ${dir}\n# Usage: $TextureRect.texture = InputPrompts.icon("pad_a")\n# Set the texture filter to Nearest (Project Settings > Rendering > Textures) so the pixels stay sharp.\nclass_name InputPrompts\nextends RefCounted\n\nconst ATLAS: Texture2D = preload("${dir}input_prompts.png")\n\nconst REGIONS := {\n${Object.entries(f).map(([k,r])=>`\t"${k}": Rect2(${r.x}, ${r.y}, ${r.w}, ${r.h}),`).join('\n')}\n}\n\nstatic var _cache := {}\n\nstatic func icon(prompt: String) -> AtlasTexture:\n\tif _cache.has(prompt):\n\t\treturn _cache[prompt]\n\tif not REGIONS.has(prompt):\n\t\tpush_warning("No input prompt named " + prompt)\n\t\treturn null\n\tvar t := AtlasTexture.new()\n\tt.atlas = ATLAS\n\tt.region = REGIONS[prompt]\n\t_cache[prompt] = t\n\treturn t\n`;
+  save(`input_prompts_godot.zip`,await zip([{name:'input_prompts.png',data:await toBlob(ipScaled(IP.atlas,s))},{name:'input_prompts.gd',data:gd}]))};
+$('ipUnity').onclick=async()=>{if(!IP.atlas)return;const s=+$('ipScale').value,A=ipScaled(IP.atlas,s),H=A.height,hx=()=>Array.from({length:32},()=>'0123456789abcdef'[Math.random()*16|0]).join(''),fr=IP.items.map(o=>({n:o.name,x:o.x*s,y:o.y*s,w:o.c.width*s,h:o.c.height*s}));
+  const sp=fr.map((f,i)=>`    - serializedVersion: 2\n      name: ${f.n}\n      rect:\n        serializedVersion: 2\n        x: ${f.x}\n        y: ${H-f.y-f.h}\n        width: ${f.w}\n        height: ${f.h}\n      alignment: 0\n      pivot: {x: 0.5, y: 0.5}\n      border: {x: 0, y: 0, z: 0, w: 0}\n      outline: []\n      physicsShape: []\n      tessellationDetail: 0\n      bones: []\n      spriteID: ${hx()}\n      internalID: ${21300000+i*2}\n      vertices: []\n      indices: \n      edges: []\n      weights: []`).join('\n');
+  const meta=`fileFormatVersion: 2\nguid: ${hx()}\nTextureImporter:\n  internalIDToNameTable: []\n  externalObjects: {}\n  serializedVersion: 12\n  mipmaps:\n    mipMapMode: 0\n    enableMipMap: 0\n    sRGBTexture: 1\n  isReadable: 0\n  textureFormat: 1\n  maxTextureSize: 2048\n  textureSettings:\n    serializedVersion: 2\n    filterMode: 0\n    aniso: 1\n    mipBias: 0\n    wrapU: 1\n    wrapV: 1\n    wrapW: 1\n  nPOTScale: 0\n  lightmap: 0\n  compressionQuality: 50\n  spriteMode: 2\n  spriteExtrude: 1\n  spriteMeshType: 0\n  alignment: 0\n  spritePivot: {x: 0.5, y: 0.5}\n  spritePixelsToUnits: ${(+$('ipSize').value)*s}\n  spriteBorder: {x: 0, y: 0, z: 0, w: 0}\n  spriteGenerateFallbackPhysicsShape: 0\n  alphaUsage: 1\n  alphaIsTransparency: 1\n  textureType: 8\n  textureShape: 1\n  platformSettings:\n  - serializedVersion: 3\n    buildTarget: DefaultTexturePlatform\n    maxTextureSize: 2048\n    resizeAlgorithm: 0\n    textureFormat: -1\n    textureCompression: 0\n    compressionQuality: 50\n    crunchedCompression: 0\n  spriteSheet:\n    serializedVersion: 2\n    sprites:\n${sp}\n    outline: []\n    physicsShape: []\n    bones: []\n    spriteID: \n    internalID: 0\n    vertices: []\n    indices: \n    edges: []\n    weights: []\n    secondaryTextures: []\n    nameFileIdTable:\n${fr.map((f,i)=>`      ${f.n}: ${21300000+i*2}`).join('\n')}\n  spritePackingTag: \n  pSDRemoveMatte: 0\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n`;
+  save('input_prompts_unity.zip',await zip([{name:'input_prompts.png',data:await toBlob(A)},{name:'input_prompts.png.meta',data:meta}]))};
+
+/* ---------- name generator ---------- */
+const NGF={
+  fantasy:{on:['b','br','c','d','dr','f','g','gr','h','k','l','m','n','p','r','s','st','t','th','v','w',''],v:['a','e','i','o','u','ae','ei','ia','ou'],co:['','','n','r','l','s','th','nd','rn','ld'],p:['an','or','wyn','ric','mund','iel','a','ara','eth','in','ius','elle','win','ard'],pl:['ford','holm','mere','wick','vale','stead','burg','haven','fell','moor','ton','dale','gate','reach']},
+  elven:{on:['l','th','s','f','n','m','v','r','gl','',''],v:['a','e','i','ae','ie','ia','ea','y','ue'],co:['','','l','n','r','s','th','nd'],p:['iel','wen','las','dir','rian','ion','wyn','ael','ith','orn','eth','iriel'],pl:['lond','dor','thil','ielle','oth','enor','alin','ess','aris','ethil']},
+  dwarven:{on:['b','d','g','gr','k','kh','th','br','dr','t','n','m','br','h'],v:['a','o','u','i','e','au'],co:['r','rn','k','m','n','d','ld','rk','nd','l'],p:['in','ur','ak','grim','dan','li','rik','bor','mir','dal','ok','ga'],pl:['heim','dum','gard','hold','deep','forge','mount','rock','delve','barak']},
+  orcish:{on:['g','gr','k','kr','z','zh','sh','r','b','m','dr','sk','gh',''],v:['a','u','o','a','u','i'],co:['g','k','z','sh','rg','th','gg','rz','b','m','rk'],p:['ak','ug','nash','gul','rok','dush','mog','grub','gash','uk','zog'],pl:['gash','mok','rot','skar','grim','gor','zul','bog','krag','mar']},
+  norse:{on:['b','bj','d','e','f','g','h','hr','k','l','r','s','sk','sv','t','th','v','y','',''],v:['a','e','i','o','u','ei','au','y'],co:['r','rn','lf','nd','ld','k','g','f','n','st','rd'],p:['ulf','vald','ar','grid','hild','mund','stein','bjorn','dis','rik','frid','gar'],pl:['vik','heim','fjord','gard','by','stad','holt','nes','dal','vang']},
+  scifi:{on:['k','x','z','v','t','tr','dr','qu','ph','s','n','r','c','j','ly','ky','v'],v:['a','e','i','o','y','ae','io','u'],co:['x','n','r','s','k','th','','','l'],p:['ix','on','ara','yx','ia','ex','is','an','or','ek','ova','ux'],pl:['on','ia','os','ar','is','us','ex','ion','ara','eon']},
+  cute:{on:['b','p','m','n','f','l','w','ch','s','t','pl','fl','bl','d'],v:['a','o','i','u','ee','oo','ai'],co:['','','n','m','p','b','ff','ck'],p:['y','ie','ko','bun','pip','mo','lo','sy','bean','puff','kins','bee'],pl:['dell','burrow','nook','vale','patch','glen','hollow','cove','bottom','meadow']}};
+const NGW={
+  tAdj:['Rusty','Drunken','Sleeping','Golden','Crooked','Laughing','Gilded','Silver','Wandering','Hungry','Lucky','Broken','Merry','Hidden','Salty','Copper','Thirsty','Jolly','Muddy','Howling','Velvet','Weary'],
+  tNoun:['Dragon','Goblet','Anchor','Boar','Lantern','Kettle','Barrel','Wyvern','Fox','Crown','Mermaid','Stag','Tankard','Rooster','Owl','Griffin','Toad','Hammer','Moth','Bard','Badger','Candle'],
+  shop:['Forge','Curios','Provisions','Remedies','Arms','Trinkets','Scrolls','Outfitters','Bakery','Apothecary','Pawn','Tailors'],
+  root:['Dawn','Storm','Grave','Soul','Frost','Ash','Night','Doom','Star','Blood','Thorn','Moon','Iron','Ember','Void','Sun','Dusk','Wolf','Hollow','Wind'],
+  agent:['breaker','fang','bane','reaver','song','caller','edge','cleaver','bringer','splitter','whisper','brand','fall','bite','keeper','shard'],
+  mat:['Iron','Steel','Bronze','Bone','Obsidian','Ironwood','Silver','Crystal','Rune-etched','Ashen','Moonsilver','Blackened','Gilded','Rusted','Glass','Dragonbone'],
+  wpn:['Sword','Axe','Bow','Dagger','Spear','Mace','Hammer','Staff','Wand','Scythe','Halberd','Shield','Greatsword','Crossbow','Flail','Sickle'],
+  of:['Embers','the Deep','Whispers','the Last Dawn','Ten Winters','the Hollow King','Ash','Storms','Mercy','the Tide','Sorrow','the North Wind','Ruin','the Lost','First Light','Thunder'],
+  el:['Frost','Flame','Storm','Shadow','Arcane','Stone','Venom','Holy','Void','Thunder','Tide','Blood','Star','Spirit','Wind','Ember','Moon','Thorn'],
+  shape:['Lance','Nova','Bolt','Ward','Burst','Chain','Veil','Storm','Orb','Spiral','Rain','Grasp','Wave','Barrier','Mark','Bloom','Pulse','Snare'],
+  mAdj:['Giant','Cave','Bloated','Crystal','Feral','Hollow','Plague','Spectral','Molten','Lesser','Elder','Gloom','Armoured','Rabid','Ancient','Swamp'],
+  mon:['Slime','Bat','Spider','Ooze','Wraith','Golem','Imp','Wolf','Serpent','Crab','Toad','Mimic','Beetle','Wisp','Rat','Shambler','Harpy','Troll'],
+  mRoot:['Gloom','Bog','Bone','Rot','Ash','Frost','Cave','Thorn','Mire','Grave','Dusk','Ember','Moss','Rust','Murk','Sludge'],
+  mBody:['fang','maw','crawler','stalker','wing','shell','lurker','hound','spitter','horror','beetle','wight','slug','toad','claw','tail'],
+  title:['the Devourer','the Unbroken','the Grey','of the Mire','the Hungry','the Old','the Burning','the Pale','Many-Eyes','the Patient'],
+  eff:['Swiftness','Night Sight','Iron Skin','Small Luck','Featherfall','Embers','Clarity','Mending','Second Wind','Water Breathing','Giant Strength','Shadows','Calm','Fire Ward','Echoes'],
+  pot:['Elixir','Tonic','Draught','Brew','Philter','Tincture','Potion','Cordial'],
+  pAdj:['Lesser','Greater','Bubbling','Murky','Shimmering','Fizzy','Bitter','Sweet','Glowing','Smoky'],
+  sAdj:['Distant','Silent','Restless','Bright','Iron','Last','Wandering','Crimson','Errant','Quiet','Endless','Hidden','Lucky','Burning','Patient','Stubborn'],
+  sNoun:['Horizon','Vigil','Comet','Promise','Meridian','Lantern','Drifter','Gambit','Sparrow','Tempest','Requiem','Halcyon','Verdict','Orbit','Nomad','Ember'],
+  sPre:['','','','ISV ','SS ','HMS ','CSV ','The ']};
+const NG_BAD=/fag|nig|cum|rape|shit|fuk|fuck|cunt|dick|cock|porn|anal|nazi|kkk|slut|whor|twat|piss|homo|jew|spic|kike|coon|gook|tard/i;
+const NG={list:[],kept:[]};try{NG.kept=JSON.parse(localStorage.getItem('kbNames')||'[]')}catch(e){}
+function ngPick(r,a){return a[Math.floor(r()*a.length)]}
+function ngCap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function ngStem(r,F,len,start){const n=len===1?1:len===2?(r()<.6?1:2):(r()<.5?2:3),full=F.on.filter(Boolean),on=[];for(let i=0;i<n;i++)on.push(ngPick(r,F.on));let s='';
+  for(let i=0;i<n;i++){s+=on[i]+ngPick(r,F.v);if(i<n-1){let c=r()<.5?'':ngPick(r,F.co);if(c.length+on[i+1].length>2)c='';if(!c&&!on[i+1])on[i+1]=ngPick(r,full);s+=c}}
+  if(start){const st=start.toLowerCase();let rest=s.replace(/^[^aeiouy]+/,'');if(/[aeiouy]$/.test(st))rest=rest.replace(/^[aeiouy]+/,'');s=st+rest}return s}
+function ngClean(s){s=s.replace(/(.)\1\1+/g,'$1$1').replace(/([^aeiouy]{3})[^aeiouy]+/g,'$1').replace(/([aeiouy])\1(?=[aeiouy])/g,'$1').replace(/([aeiouy]{2})[aeiouy]+/g,'$1');return ngCap(s)}
+function ngWord(r,F,len,start,end){let s=ngStem(r,F,len,start),e=end||'';if(/[aeiouy]$/.test(s)&&/^[aeiouy]/.test(e)){if(start&&s.length<=start.length)e=e.replace(/^[aeiouy]+/,'');else s=s.slice(0,-1)}return ngClean(s+e)}
+function ngOne(r,kind,F,len,start){const W=NGW,P=a=>ngPick(r,a),who=()=>ngWord(r,F,len,'',P(F.p)),S=start&&start.toUpperCase();
+  const sw=a=>{if(!S)return P(a);const f=a.filter(x=>x.toUpperCase().startsWith(S));return f.length?P(f):P(a)};
+  switch(kind){
+    case 'people':{const n=ngWord(r,F,len,start,P(F.p));return[n,r()<.3?'from '+ngWord(r,F,len,'',P(F.pl)):'']}
+    case 'places':{const n=ngWord(r,F,len,start,P(F.pl));return[!start&&r()<.12?P(['Old ','North ','East ','Upper ','Low ','Port '])+n:n,'']}
+    case 'taverns':{const f=r();if(f<.55)return['The '+sw(W.tAdj)+' '+P(W.tNoun),'Tavern'];if(f<.75){const x=sw(W.tNoun);return['The '+x+' and '+P(W.tNoun.filter(y=>y!==x)),'Tavern']};const o=ngWord(r,F,len,start,P(F.p));return[o+"'s "+P(W.shop),'Shop']}
+    case 'weapons':{const f=r();if(f<.35)return[sw(W.root)+P(W.agent),P(W.wpn)];if(f<.6)return[sw(W.mat)+' '+P(W.wpn),''];if(f<.8)return[P(W.wpn)+' of '+P(W.of),''];return[ngWord(r,F,len,start,P(F.p))+"'s "+P(W.wpn),'']}
+    case 'spells':{const f=r();if(f<.7)return[sw(W.el)+' '+P(W.shape),''];return[ngWord(r,F,len,start,P(F.p))+"'s "+P(W.el)+' '+P(W.shape),'']}
+    case 'monsters':{const f=r();if(f<.4)return[sw(W.mRoot)+P(W.mBody),''];if(f<.75)return[sw(W.mAdj)+' '+P(W.mon),''];return[ngWord(r,F,len,start,P(F.p))+' '+P(W.title),'Boss']}
+    case 'potions':{const f=r();if(f<.45)return[P(['Potion','Flask','Vial','Draught'])+' of '+sw(W.eff),''];if(f<.75)return[sw(W.pAdj)+' '+P(W.pot),''];return[who()+"'s "+P(W.pot),'']}
+    case 'planets':{const n=ngWord(r,F,len,start,P(r()<.5?F.pl:NGF.scifi.pl)),f=r();return[f<.25?n+' '+P(['II','III','IV','V','VI','IX','Prime','Minor','Major']):f<.4?n+'-'+(1+Math.floor(r()*99)):n,P(['Ocean world','Desert world','Ice moon','Gas giant','Jungle world','Ruined colony','Mining moon','Storm world','Garden world','Dead rock'])]}
+    case 'ships':{const f=r();if(f<.6)return[P(W.sPre)+sw(W.sAdj)+' '+P(W.sNoun),P(['Freighter','Corvette','Scout','Cruiser','Hauler','Frigate','Shuttle','Carrier'])];return[P(W.sPre)+ngWord(r,F,len,start,P(F.p)),P(['Freighter','Corvette','Scout','Cruiser','Hauler','Frigate','Shuttle','Carrier'])]}}}
+function ngRoll(){const kind=$('ngKind').value,F=NGF[$('ngFlav').value],len=+$('ngLen').value,n=+$('ngCount').value,start=($('ngStart').value||'').replace(/[^a-z]/gi,'').slice(0,2),r=rng((Math.imul(num('ngSeed',1)|0,2654435761)^Math.imul(kind.length*31+len,40503))>>>0),seen=new Set(),out=[];
+  for(let t=0;out.length<n&&t<n*40;t++){const[a,b]=ngOne(r,kind,F,len,start);if(!a||a.length<3||a.length>34||NG_BAD.test(a.replace(/[^a-z]/gi,''))||seen.has(a))continue;seen.add(a);out.push([a,b])}
+  NG.list=out;ngShow()}
+function ngShow(){const kept=new Set(NG.kept);$('ngList').innerHTML=NG.list.map(([a,b],i)=>`<button type="button" data-i="${i}" aria-pressed="${kept.has(a)}">${ngEsc(a)}${b?`<small>${ngEsc(b)}</small>`:''}</button>`).join('');
+  $('ngKeptWrap').hidden=!NG.kept.length;$('ngKeptN').textContent=`(${NG.kept.length})`;$('ngKept').innerHTML=NG.kept.map((a,i)=>`<button type="button" data-k="${i}" title="Remove">${ngEsc(a)}</button>`).join('');
+  $('ngWhat').textContent=NG.kept.length?`Exports your ${NG.kept.length} kept name${NG.kept.length>1?'s':''}.`:`Nothing kept yet, so exports all ${NG.list.length} names on screen.`;try{localStorage.setItem('kbNames',JSON.stringify(NG.kept))}catch(e){}}
+function ngEsc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+$('ngList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=NG.list[+b.dataset.i][0],i=NG.kept.indexOf(a);i<0?NG.kept.push(a):NG.kept.splice(i,1);ngShow()});
+$('ngKept').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;NG.kept.splice(+b.dataset.k,1);ngShow()});
+$('ngClear').onclick=()=>{NG.kept=[];ngShow()};
+$('ngRoll').onclick=()=>{$('ngSeed').value=1+Math.floor(Math.random()*99999);ngRoll()};
+['ngKind','ngFlav','ngLen','ngCount','ngStart','ngSeed'].forEach(id=>$(id).addEventListener('input',ngRoll));
+const ngOut=()=>NG.kept.length?NG.kept.slice():NG.list.map(x=>x[0]),ngFile=()=>'names_'+$('ngKind').value;
+const ngQ=s=>'"'+s.replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"';
+$('ngCopy').onclick=async()=>{try{await navigator.clipboard.writeText(ngOut().join('\n'));toast('Copied')}catch(e){toast('Copy was blocked here')}};
+$('ngTxt').onclick=()=>save(ngFile()+'.txt',ngOut().join('\n')+'\n');
+$('ngJson').onclick=()=>save(ngFile()+'.json',JSON.stringify(ngOut(),null,1)+'\n');
+$('ngCsv').onclick=()=>save(ngFile()+'.csv','name\n'+ngOut().map(s=>/[",]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s).join('\n')+'\n');
+$('ngGd').onclick=()=>{const k=$('ngKind').value;save(ngFile()+'.gd',`# ${ngOut().length} names from Kitbash\n# Usage: var n = preload("res://${ngFile()}.gd").pick()\nextends RefCounted\n\nconst NAMES: Array[String] = [\n${ngOut().map(s=>'\t'+ngQ(s)+',').join('\n')}\n]\n\nstatic func pick() -> String:\n\treturn NAMES.pick_random()\n`)};
+$('ngCs').onclick=()=>{const c={people:'CharacterNames',places:'PlaceNames',taverns:'TavernNames',weapons:'WeaponNames',spells:'SpellNames',monsters:'MonsterNames',potions:'PotionNames',planets:'PlanetNames',ships:'ShipNames'}[$('ngKind').value];
+  save(c+'.cs',`// ${ngOut().length} names from Kitbash\n// Usage: string n = ${c}.Pick();\npublic static class ${c}\n{\n    public static readonly string[] All =\n    {\n${ngOut().map(s=>'        '+ngQ(s)+',').join('\n')}\n    };\n\n    public static string Pick() => All[UnityEngine.Random.Range(0, All.Length)];\n}\n`)};
+function ngRender(){if(!NG.list.length)ngRoll();else ngShow()}
+
 /* ---------- routing, loading, drop ---------- */
 const PAL={k:'#1a1326',w:'#f3effd',y:'#ffd23f',r:'#ff5a4e',g:'#4cc46e',b:'#4d8bff',p:'#9b6bff',c:'#3fd0e0',s:'#8a8f98',d:'#4a4458',n:'#9b6a45'};
 const ICONS={sheet:`kkkkkkkkkk|kbbbkkbbbk|kbgbkkbggk|kbbbkkbbbk|kkkkkkkkkk|kkkkkkkkkk|kbbbkkbbbk|kggbkkbgbk|kbbbkkbbbk|kkkkkkkkkk`,
@@ -3456,6 +3676,8 @@ pivot:`...r......|...r......|..kwkkkk..|rrwrrrrr..|..krbbbk..|..krbgbk..|..krbbb
 dice:`..........|..kkkkkk..|.kwwwwwwk.|.kwkwwkwk.|.kwwwwwwk.|.kwwkwwwk.|.kwwwwwwk.|.kwkwwkwk.|..kkkkkk..|..........`,
 viewport:`..........|kkkkkkkkkk|kbbccccbbk|kbbccccbbk|kbbcyccbbk|kbbccccbbk|kkkkkkkkkk|....kk....|..kkkkkk..|..........`,
 vfx:`..r....r..|...r..r...|.r.yyyy.r.|..yywwyy..|..ywwwwy..|..ywwwwy..|..yywwyy..|.r.yyyy.r.|...r..r...|..r....r..`,
+names:`..........|.yyyyyyyy.|.yddddddy.|.yyyyyyyy.|..........|.wwwwwwww.|.wkkkkkkw.|.wwwwwwww.|..........|..........`,
+prompt:`..........|.kkkkkkkk.|.kwwwwwwk.|.kwwkkwwk.|.kwkwwkwk.|.kwkkkkwk.|.kwkwwkwk.|.kddddddk.|.kkkkkkkk.|..........`,
 uikit:`kkkkkkkkkk|kyyyyyyyyk|kddddddddk|kdkkkkkkdk|kdkccccdk.|kdkkkkkkdk|kdddrrrddk|kddrrrrrdk|kkkkkkkkkk|..........`,
 steam:`kkkkkkkkkk|kbbbbbbbbk|kbbbbbyybk|kbbbbbyybk|kbbpbbbbbk|kbpppbbpbk|kppppppppk|kkkkkkkkkk|..k....k..|.kkk..kkk.`};
 const ICON={};for(const id in ICONS){const c=mk(10,10),g=cx(c);ICONS[id].split('|').forEach((r,y)=>[...r].slice(0,10).forEach((ch,x)=>{if(PAL[ch]){g.fillStyle=PAL[ch];g.fillRect(x,y,1,1)}}));ICON[id]=c.toDataURL()}
@@ -3463,11 +3685,11 @@ const CATS=[
   ['Sprites & animation','#ff957e','sprites',['sheet','anim','vfx','hit','pivot','pack','fx','normal','coll']],
   ['Pixel art','#bb9dff','pixel',['fix','scale','rot','palette','ramp','font']],
   ['Levels & maps','#76db97','layers',['level','auto','tiles','para','seamless','viewport']],
-  ['Game design','#ffb877','design',['xp','loot','dice','ease','shake']],
-  ['UI & audio','#76dbe8','audio',['uikit','nine','sfx','music']],
+  ['Game design','#ffb877','design',['xp','loot','dice','names','ease','shake']],
+  ['UI & audio','#76dbe8','audio',['uikit','prompt','nine','sfx','music']],
   ['Publishing','#f3d675','ship',['steam','icon']]
 ];
-const EX={uikit:'Godot theme · 9-slice PNGs',pivot:'Pixel origin · Unity · Godot',dice:'Exact counts · CSV',viewport:'Integer fit · Letterbox · JSON',sheet:'Godot · Unity · GameMaker · GIF',pack:'JSON atlas · Godot textures',scale:'Nearest · Scale2x · Scale3x',fix:'AI art → true 1× pixels',palette:'.gpl · .pal · .hex',fx:'Outline · flash · shadow',normal:'Godot and Unity lighting',coll:'Godot scene · Unity C#',tiles:'Tiled .tmj · CSV',auto:'Godot TileSet · RPG Maker A2',seamless:'Find seams before players do',font:'BMFont .fnt for Godot',sfx:'WAV · 7 presets',steam:'Steam · itch.io · Google Play',anim:'GIF · WebP · MP4 → PNG sheet',nine:'Godot · Unity · GameMaker · CSS',ramp:'Hue shifting · .gpl · .hex',rot:'RotSprite · 8/16/32 directions',para:'Godot Parallax2D · Unity',icon:'PNG · Windows .ico · macOS .icns',xp:'GDScript · C# · GML · CSV',loot:'Drop odds · GDScript · C# · GML',level:'Godot TileMapLayer · Tiled',music:'Chiptune · seamless WAV loops',hit:'Startup · active · recovery',vfx:'9 effects · sheet · GIF',ease:'Bézier · GDScript · C# · CSS',shake:'Godot Camera2D · Unity · 9 languages'};
+const EX={names:'9 kinds · 7 sounds · Godot · Unity',prompt:'Keyboard · Xbox · PlayStation · Godot · Unity',uikit:'Godot theme · 9-slice PNGs',pivot:'Pixel origin · Unity · Godot',dice:'Exact counts · CSV',viewport:'Integer fit · Letterbox · JSON',sheet:'Godot · Unity · GameMaker · GIF',pack:'JSON atlas · Godot textures',scale:'Nearest · Scale2x · Scale3x',fix:'AI art → true 1× pixels',palette:'.gpl · .pal · .hex',fx:'Outline · flash · shadow',normal:'Godot and Unity lighting',coll:'Godot scene · Unity C#',tiles:'Tiled .tmj · CSV',auto:'Godot TileSet · RPG Maker A2',seamless:'Find seams before players do',font:'BMFont .fnt for Godot',sfx:'WAV · 7 presets',steam:'Steam · itch.io · Google Play',anim:'GIF · WebP · MP4 → PNG sheet',nine:'Godot · Unity · GameMaker · CSS',ramp:'Hue shifting · .gpl · .hex',rot:'RotSprite · 8/16/32 directions',para:'Godot Parallax2D · Unity',icon:'PNG · Windows .ico · macOS .icns',xp:'GDScript · C# · GML · CSV',loot:'Drop odds · GDScript · C# · GML',level:'Godot TileMapLayer · Tiled',music:'Chiptune · seamless WAV loops',hit:'Startup · active · recovery',vfx:'9 effects · sheet · GIF',ease:'Bézier · GDScript · C# · CSS',shake:'Godot Camera2D · Unity · 9 languages'};
 const FEATURED={
   sheet:'Slice and animate a sprite sheet',
   fix:'Restore a crisp pixel grid',
@@ -4522,7 +4744,7 @@ async function renderHome(){
 let sceneF=0,sceneT=0;
 
 const drawn={};
-function render(t){if(t==='home')return renderHome();if(t==='uikit')return ukRender();if(t==='pivot')return drawPivot();if(t==='dice')return drawDice();if(t==='viewport')return drawViewport();if(t==='sheet')drawSheet();else if(t==='pack')pack();else if(t==='scale')doScale();else if(t==='palette')plExtract();else if(t==='normal')doNormal();else if(t==='tiles'){RP.src=RP.src||sampleMap();rip()}else if(t==='seamless'){SM.src=SM.src||sampleBrick();doSeam()}else if(t==='font')buildFont();else if(t==='sfx'){sfUI();sfDraw()}else if(t==='auto'){if(!AT.src){AT.src=sampleAuto();atIsland()}atAll()}else if(t==='steam')stInit();else if(t==='fix'){if(!FXX.src){FXX.src=sampleFake();fxApply(fxDetect())}else fxRun()}else if(t==='fx')efRun();else if(t==='coll'){CO.src=CO.src||sampleRock();coRun()}else if(t==='anim'){if(!AN.raw)anSample();anBuild()}else if(t==='ramp')rmRender();else if(t==='shake')skRender();else if(t==='ease'){EZ.t0=performance.now();ezRender()}else if(t==='vfx'){if(!VX.p)vxLoad('explosion');else vxBuild()}else if(t==='rot'){RO.src=RO.src||sampleShip();roRun()}else if(t==='para'){if(!PA.layers.length&&!PA.init){PA.init=1;PA.layers=sampleLayers();paList()}paAll()}else if(t==='icon'){IC.src=IC.src||sampleIcon();icRun()}else if(t==='xp')xpRender();else if(t==='hit'){if(!S.info)drawSheet();if(!HB.init){HB.init=true;hbSample()}hbDraw()}else if(t==='music'){if(!MU.rolled){MU.rolled=1;muRoll('adventure')}else muDraw()}else if(t==='level'){atReady();if(!LV.g){lvResize(false);lvGen('islands');LV.hist=[]}else lvDraw()}else if(t==='loot'){if(!$('ltList').children.length)ltList();ltRender()}else if(t==='nine'){if(!NS.src){NS.src=samplePanel();nsGuess()}else nsRun()}}
+function render(t){if(t==='home')return renderHome();if(t==='uikit')return ukRender();if(t==='prompt')return ipRender();if(t==='names')return ngRender();if(t==='pivot')return drawPivot();if(t==='dice')return drawDice();if(t==='viewport')return drawViewport();if(t==='sheet')drawSheet();else if(t==='pack')pack();else if(t==='scale')doScale();else if(t==='palette')plExtract();else if(t==='normal')doNormal();else if(t==='tiles'){RP.src=RP.src||sampleMap();rip()}else if(t==='seamless'){SM.src=SM.src||sampleBrick();doSeam()}else if(t==='font')buildFont();else if(t==='sfx'){sfUI();sfDraw()}else if(t==='auto'){if(!AT.src){AT.src=sampleAuto();atIsland()}atAll()}else if(t==='steam')stInit();else if(t==='fix'){if(!FXX.src){FXX.src=sampleFake();fxApply(fxDetect())}else fxRun()}else if(t==='fx')efRun();else if(t==='coll'){CO.src=CO.src||sampleRock();coRun()}else if(t==='anim'){if(!AN.raw)anSample();anBuild()}else if(t==='ramp')rmRender();else if(t==='shake')skRender();else if(t==='ease'){EZ.t0=performance.now();ezRender()}else if(t==='vfx'){if(!VX.p)vxLoad('explosion');else vxBuild()}else if(t==='rot'){RO.src=RO.src||sampleShip();roRun()}else if(t==='para'){if(!PA.layers.length&&!PA.init){PA.init=1;PA.layers=sampleLayers();paList()}paAll()}else if(t==='icon'){IC.src=IC.src||sampleIcon();icRun()}else if(t==='xp')xpRender();else if(t==='hit'){if(!S.info)drawSheet();if(!HB.init){HB.init=true;hbSample()}hbDraw()}else if(t==='music'){if(!MU.rolled){MU.rolled=1;muRoll('adventure')}else muDraw()}else if(t==='level'){atReady();if(!LV.g){lvResize(false);lvGen('islands');LV.hist=[]}else lvDraw()}else if(t==='loot'){if(!$('ltList').children.length)ltList();ltRender()}else if(t==='nine'){if(!NS.src){NS.src=samplePanel();nsGuess()}else nsRun()}}
 function go(t,push){
   if(t!=='home'&&!Object.hasOwn(TN,t))t='home';
   const home=t==='home';
@@ -5116,7 +5338,7 @@ new IntersectionObserver(([entry])=>{sparkDemo.visible=entry.isIntersecting}).ob
 buildSparkDemo();
 updateSparkPlayLabel();
 
-function loop(ts){requestAnimationFrame(loop);if(cur==='home')tickSparkDemo(ts);if(cur==='home'&&!calm&&!$('featWrap').hidden&&ts-sceneT>120){sceneT=ts;sceneF++;drawSheetPv(sceneF)}if(cur==='sheet')tickAnim(ts);if(cur==='anim')anTick(ts);if(cur==='vfx')vxTick(ts);if(cur==='ease')ezTick(ts);if(cur==='shake')skTick(ts);else SK.last=0;if(cur==='hit')hbTick(ts);if(MU.playing){if(cur!=='music')muStop();else if(ts-(MU.lt||0)>60){MU.lt=ts;muDraw()}}if(cur==='para'&&PA.layers.length)paTick(ts);if(cur==='normal'&&!NM.light&&!calm&&NM.N&&NM.src.width*NM.src.height<200000){NM.auto+=.03;light()}}
+function loop(ts){requestAnimationFrame(loop);if(cur==='home')tickSparkDemo(ts);if(cur==='home'&&!calm&&!$('featWrap').hidden&&ts-sceneT>120){sceneT=ts;sceneF++;drawSheetPv(sceneF)}if(cur==='sheet')tickAnim(ts);if(cur==='anim')anTick(ts);if(cur==='vfx')vxTick(ts);if(cur==='ease')ezTick(ts);if(cur==='shake')skTick(ts);if(cur==='prompt'&&!calm)ipTick(ts);else SK.last=0;if(cur==='hit')hbTick(ts);if(MU.playing){if(cur!=='music')muStop();else if(ts-(MU.lt||0)>60){MU.lt=ts;muDraw()}}if(cur==='para'&&PA.layers.length)paTick(ts);if(cur==='normal'&&!NM.light&&!calm&&NM.N&&NM.src.width*NM.src.height<200000){NM.auto+=.03;light()}}
 go(location.hash.slice(1)||'home');applyEngine();requestAnimationFrame(loop);
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!inClaude)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
