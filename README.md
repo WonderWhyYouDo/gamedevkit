@@ -1,6 +1,6 @@
 # Kitbash
 
-28 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and the page makes no requests to any other site: fonts are bundled, and there are no analytics or trackers.
+31 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and the page makes no requests to any other site: fonts are bundled, and there are no analytics or trackers.
 
 The whole app is one self-contained file, `index.html`. Open it in a browser, or host it on any static host. When it is hosted, `sw.js` lets it work offline after the first visit.
 
@@ -11,6 +11,7 @@ The whole app is one self-contained file, `index.html`. Open it in a browser, or
 - **GIF and video to sprite sheet**: split an animated GIF, WebP or video clip into a sheet, with background keying and trimming
 - **Pixel VFX maker**: bake explosions, hit sparks, smoke, fire, dust, pickups, heals, magic and zaps into pixel-art sprite sheets, as one-shot bursts or seamless loops, with dithered colour ramps and outlines; export a sheet, GIF or frames, or send it to the sprite sheet studio for any engine
 - **Hitbox and frame data editor**: draw hurtboxes, hitboxes and pushboxes per frame, see startup, active and recovery frames, export JSON plus a Godot or Unity script
+- **Sprite pivot editor**: place a sprite origin and export pixel coordinates, a Unity pivot and a Godot Sprite2D offset as JSON
 - **Sprite packer**: pack many PNGs into one atlas with a JSON map and Godot AtlasTextures
 - **Sprite effects**: outlines, drop shadows, hit-flash and silhouette versions
 - **Normal map maker**: 2D normal maps with a live lighting preview
@@ -29,11 +30,13 @@ The whole app is one self-contained file, `index.html`. Open it in a browser, or
 - **Autotile builder**: 2×3 RPG Maker A2 autotile to a 47-tile set and a Godot 4 TileSet with terrain bits filled in
 - **Tileset ripper**: map screenshot to unique tiles, CSV and Tiled `.tmj`
 - **Parallax previewer**: layered scrolling backgrounds, export Godot Parallax2D, Unity, Phaser or LÖVE
+- **Pixel viewport planner**: compare integer scaling, letterboxing and cropping for different displays, with JSON plan export
 - **Seamless checker**: tile and offset a texture to find seams
 
 **Game design**
 - **XP curve designer**: levelling curves with grind time, exported as code in 9 languages
 - **Loot table designer**: drop odds, kills to find each item, and a working loot roller in 9 languages
+- **Dice odds calculator**: exact outcome counts and success probabilities for matching dice with modifiers, exported as CSV
 - **Easing curve lab**: 11 easing families in, out and in-out, or a custom Bézier with draggable handles, previewed on a moving sprite, exported as an ease function in 8 languages plus the matching Godot, DOTween, Phaser and CSS built-ins
 - **Screen shake designer**: trauma-based camera shake with smooth noise, 6 presets, a live shaking scene and a timeline, exported as a ready Godot Camera2D script, a Unity camera component, or code for MonoGame, GameMaker, LÖVE, Phaser, pygame, Unreal and Bevy
 
