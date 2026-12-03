@@ -1324,6 +1324,32 @@ body[data-browsing=true] .library { margin-top:0; padding-top:0; border-top:0 }
   </div>
 </section>
 
+<section class="tool" id="t-uikit">
+  <header><h2>Pixel UI kit</h2><p>Generate a matching set of pixel-art panels, buttons, checkboxes, sliders and bars from a few colours. Try it on a live menu, then export 9-slice PNGs and a ready Godot theme.</p></header>
+  <div class="work">
+    <div class="ctl">
+      <h3>Kit style</h3>
+      <div class="sfxp" id="ukPre"></div>
+      <div class="row"><label class="f">Look<select id="ukLook"><option value="bevel">Bevel</option><option value="shadow">Bevel + shadow</option><option value="flat">Flat</option></select></label><label class="f">Corners<select id="ukCorner"><option value="round">Rounded</option><option value="cut">Notched</option><option value="square">Square</option></select></label></div>
+      <div class="row"><label class="f">Outline<select id="ukO"><option value="1">1 px</option><option value="2">2 px</option></select></label><label class="f">Export scale<select id="ukScale"><option value="1">×1</option><option value="2" selected>×2</option><option value="3">×3</option><option value="4">×4</option></select></label></div>
+      <h3>Colours</h3>
+      <div class="row"><label class="f">Panel<input type="color" id="ukPanel"></label><label class="f">Button<input type="color" id="ukButton"></label></div>
+      <div class="row"><label class="f">Accent<input type="color" id="ukAccent"></label><label class="f">Outline<input type="color" id="ukLine"></label></div>
+      <label class="f">Text<input type="color" id="ukText"></label>
+      <h3>Export</h3>
+      <div class="btns"><button class="btn pri" id="ukGodot">Godot theme .zip</button><button class="btn" id="ukZip">PNGs + JSON .zip</button><button class="btn" id="ukNine">Open panel in 9-slice tool</button></div>
+      <label class="f">Godot folder<input type="text" id="ukRes" value="res://ui/kit/"></label>
+      <p class="hint">Every piece is a tiny 9-slice image with its borders recorded, so it stretches to any size. Send a piece to the 9-slice tool for Unity, GameMaker, Defold and CSS exports.</p>
+    </div>
+    <div class="stage">
+      <canvas id="ukDemo" style="cursor:pointer;touch-action:none"></canvas>
+      <div class="cap" id="ukCap">A test menu built from the kit. Hover and press the buttons, tick the boxes, drag the slider.</div>
+      <canvas id="ukSheet"></canvas>
+      <div class="cap" id="ukInfo"></div>
+    </div>
+  </div>
+</section>
+
 <section class="tool" id="t-font">
   <header><h2>Bitmap font maker</h2><p>Bake any font into a texture atlas plus BMFont files: the text .fnt for Godot and LÖVE, and the XML version for Phaser and MonoGame.Extended.</p></header>
   <div class="work">
@@ -1598,6 +1624,7 @@ const TOOLS=[
  ['shake','Screen shake designer','Trauma-based camera shake'],
  ['ramp','Colour ramps','Hue-shifted palettes'],
  ['nine','9-slice UI panels','Stretchy UI borders'],
+ ['uikit','Pixel UI kit','Buttons, panels, bars'],
  ['font','Bitmap font maker','TTF → atlas + .fnt'],
  ['sfx','Retro SFX','8-bit sounds → WAV'],
  ['music','Music loop maker','Chiptune loops → WAV'],
@@ -2854,7 +2881,7 @@ function ezGraph(now){const c=$('ezC'),b=ezBox(),dpr=devicePixelRatio||1;if(c.wi
  if(now!=null){g.fillStyle='#f3effd';g.beginPath();g.arc(b.X(now),b.Y(ezVal(now)),5,0,7);g.fill()}}
 function ezLanes(t){const c=$('ezLanes'),W=Math.max(240,Math.min(460,Math.round(($('ezC').clientWidth||600)/2))),LH=30,H=LH*4,v=ezVal(t),lin=t;if(c.width!==W){c.width=W;c.height=H}const g=cx(c);g.clearRect(0,0,W,H);
  for(let i=0;i<4;i++){g.fillStyle=i%2?'#191430':'#1d1830';g.fillRect(0,i*LH,W,LH)}g.font='8px "Press Start 2P",monospace';g.fillStyle='#6a6290';['MOVE','POP','SPIN','FILL'].forEach((l,i)=>g.fillText(l,4,i*LH+11));
- const sl=SLF[0],x0=46,x1=W-24;g.fillStyle='rgba(255,210,63,.35)';g.fillRect(Math.round(x0+(x1-x0)*lin)+8,LH-5,2,3);g.drawImage(sl,Math.round(x0+(x1-x0)*v)-8,LH-26,32,32);
+ const sl=SLF[0],x0=46,x1=W-60;g.fillStyle='rgba(255,210,63,.35)';g.fillRect(Math.round(x0+(x1-x0)*lin)+8,LH-5,2,3);g.drawImage(sl,Math.round(x0+(x1-x0)*v)-8,LH-26,32,32);
  const s=Math.max(0,v);if(s>.02){const w=Math.round(28*s);g.drawImage(sl,Math.round(W/2+20-w/2),Math.round(LH*2-3-w*.85),w,w)}
  g.save();g.translate(W/2+20,LH*2+LH/2+2);g.rotate(v*Math.PI);g.fillStyle='#9b6bff';g.fillRect(-12,-3,24,6);g.fillStyle='#ffd23f';g.fillRect(8,-3,4,6);g.restore();
  const bx=46,bw=W-70,by=LH*3+10;g.fillStyle='#06040c';g.fillRect(bx-2,by-2,bw+4,14);g.fillStyle='#3a1a26';g.fillRect(bx,by,bw,10);g.fillStyle='#4cc46e';g.fillRect(bx,by,Math.max(0,Math.min(bw+10,Math.round(bw*v))),10);g.fillStyle='#b8f5c4';g.fillRect(bx,by,Math.max(0,Math.min(bw+10,Math.round(bw*v))),2)}
@@ -3279,6 +3306,124 @@ impl ScreenShake {
 `};
  return core[fmt]()}
 
+/* ---------- pixel UI kit ---------- */
+const UKPRE={
+  Fantasy:{panel:'#6b4a35',button:'#a8703f',accent:'#ffd23f',line:'#1e120c',text:'#fff1d0',look:'shadow',corner:'round',o:1},
+  'Sci-fi':{panel:'#1c2a44',button:'#2f5d8c',accent:'#55e6ff',line:'#070b16',text:'#dff8ff',look:'bevel',corner:'cut',o:1},
+  Candy:{panel:'#f7c6d9',button:'#ff8fc0',accent:'#3fcf94',line:'#5a2346',text:'#5a2346',look:'shadow',corner:'round',o:2},
+  Forest:{panel:'#2e4a2f',button:'#5d8a3a',accent:'#e8d36a',line:'#101a10',text:'#eef5d8',look:'bevel',corner:'round',o:1},
+  Night:{panel:'#241b3a',button:'#4b3a78',accent:'#ff5a4e',line:'#0b0714',text:'#f3effd',look:'bevel',corner:'round',o:1},
+  Mono:{panel:'#d8d8d8',button:'#f4f4f4',accent:'#3b82f6',line:'#202020',text:'#202020',look:'flat',corner:'square',o:1}
+};
+const UK={p:null,name:'Fantasy',pieces:null,base:null,z:1,rects:[],hover:null,press:null,focus:null,checks:[true,false],slider:.6,drag:false};
+const ukRgb=h=>parseInt(h.slice(1),16),ukMix=(a,b,t)=>{const A=typeof a==='string'?ukRgb(a):a,B=typeof b==='string'?ukRgb(b):b;return[16,8,0].reduce((v,s)=>v|Math.round((A>>s&255)*(1-t)+(B>>s&255)*t)<<s,0)};
+const ukLight=c=>ukMix(c,0xfff4d6,.3),ukDark=c=>ukMix(c,0x140a2e,.35),ukLum=c=>{const k=typeof c==='string'?ukRgb(c):c;return(.299*(k>>16&255)+.587*(k>>8&255)+.114*(k&255))/255};
+/* one box: outline, a one-pixel bevel (light top-left, dark bottom-right, or swapped when inset), fill, optional drop shadow row */
+function ukBox(w,h,st){const o=st.o,drop=st.drop!=null,c=mk(w,h+(drop?1:0)),g=cx(c),id=g.createImageData(w,c.height),d=id.data;
+  const cut=(x,y)=>{const a=Math.min(x,w-1-x),b=Math.min(y,h-1-y);return st.corner==='round'?a+b<2:st.corner==='cut'?a+b<1:false};
+  const inside=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&!cut(x,y),D=new Int16Array(w*h).fill(-1),q=[];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(inside(x,y)&&(!inside(x-1,y)||!inside(x+1,y)||!inside(x,y-1)||!inside(x,y+1))){D[y*w+x]=0;q.push(x,y)}
+  for(let i=0;i<q.length;i+=2){const x=q[i],y=q[i+1],k=D[y*w+x];for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(inside(X,Y)&&D[Y*w+X]<0){D[Y*w+X]=k+1;q.push(X,Y)}}}
+  const put=(x,y,col)=>{const i=(y*w+x)*4;d[i]=col>>16&255;d[i+1]=col>>8&255;d[i+2]=col&255;d[i+3]=255};
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=D[y*w+x];if(k<0)continue;
+    if(k<o){put(x,y,st.line);continue}if(st.hollow)continue;
+    if(k===o&&st.light!=null){const shallow=(X,Y)=>inside(X,Y)&&D[Y*w+X]<o;const lowSide=shallow(x,y+1)||shallow(x+1,y);put(x,y,lowSide!==!!st.inset?st.dark:st.light);continue}
+    put(x,y,st.fill)}
+  if(drop)for(let x=0;x<w;x++)if(inside(x,h-1))put(x,h,st.drop);
+  g.putImageData(id,0,0);return c}
+function ukBuild(){const p=UK.p,o=+p.o,m=o+2,S=2*m+2,bev=p.look!=='flat',sh=p.look==='shadow',line=ukRgb(p.line),corner=p.corner,pieces=[];
+  const style=(base,extra={})=>({o,line,corner,fill:typeof base==='string'?ukRgb(base):base,light:bev?ukLight(base):null,dark:bev?ukDark(base):null,...extra});
+  const add=(name,c,L,T,R,B,nine=true)=>pieces.push({name,c,L,T,R,B,nine});
+  const panelInset=ukMix(p.panel,p.line,.35),shadowCol=ukMix(p.line,p.panel,.15);
+  add('panel',ukBox(S,S,style(p.panel,{drop:sh?shadowCol:null})),m,m,m,m+(sh?1:0));
+  add('panel_inset',ukBox(S,S,{...style(panelInset),light:bev?ukLight(p.panel):null,dark:bev?ukDark(panelInset):null,inset:true}),m,m,m,m);
+  const btn=(name,base,extra={})=>add(name,ukBox(S,S,style(base,{drop:sh?shadowCol:null,...extra})),m,m,m,m+(sh?1:0));
+  btn('button_normal',p.button);btn('button_hover',ukMix(p.button,0xffffff,.18));
+  {const pressedBase=ukDark(p.button),b=ukBox(S,S,{...style(pressedBase),light:bev?ukLight(p.button):null,dark:bev?ukDark(pressedBase):null,inset:true}),c=mk(S,S+(sh?1:0));cx(c).drawImage(b,0,sh?1:0);add('button_pressed',c,m,m+(sh?1:0),m,m)}
+  {const grey=ukMix(p.button,0x8a8a8a,.65),c=ukBox(S,S,{o,corner,line:ukMix(line,0x8a8a8a,.45),fill:grey,drop:sh?ukMix(shadowCol,0x8a8a8a,.4):null});add('button_disabled',c,m,m,m,m+(sh?1:0))}
+  add('focus',ukBox(S,S+(sh?1:0),{o:1,corner,line:ukRgb(p.accent),hollow:true}),m,m,m,m+(sh?1:0));
+  const C=8+2*o,check=['.....#','....##','#..##.','####..','.##...'];
+  add('checkbox_off',ukBox(C,C,{...style(panelInset),light:bev?ukLight(p.panel):null,dark:bev?ukDark(panelInset):null,inset:true}),0,0,0,0,false);
+  {const c=ukBox(C,C,{...style(panelInset),light:bev?ukLight(p.panel):null,dark:bev?ukDark(panelInset):null,inset:true}),g=cx(c),ox=Math.floor((C-6)/2),oy=Math.floor((C-5)/2);g.fillStyle=p.accent;check.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='#')g.fillRect(ox+x,oy+y,1,1)}));add('checkbox_on',c,0,0,0,0,false)}
+  const th=2*(o+1)+2,tm=Math.floor(th/2);
+  add('slider_track',ukBox(S,th,{...style(panelInset),light:bev?ukLight(p.panel):null,dark:bev?ukDark(panelInset):null,inset:true,corner:corner==='round'&&th<6?'cut':corner}),m,tm,m,th-tm);
+  add('slider_fill',ukBox(S,th,style(p.accent,{corner:corner==='round'&&th<6?'cut':corner})),m,tm,m,th-tm);
+  add('slider_grabber',ukBox(6+2*o,10+2*o,style(p.button)),0,0,0,0,false);
+  add('slider_grabber_hover',ukBox(6+2*o,10+2*o,style(ukMix(p.button,0xffffff,.18))),0,0,0,0,false);
+  add('bar_bg',ukBox(S,S,{...style(panelInset),light:bev?ukLight(p.panel):null,dark:bev?ukDark(panelInset):null,inset:true}),m,m,m,m);
+  add('bar_fill',ukBox(S,S,style(p.accent)),m,m,m,m);
+  const tipFill=ukMix(p.line,p.panel,.3);UK.tipText=ukLum(tipFill)<.5?0xffffff:0x000000;
+  add('tooltip',ukBox(S,S,{o:1,corner,line:ukMix(p.text,p.line,.35),fill:tipFill}),m-1,m-1,m-1,m-1);
+  UK.pieces=Object.fromEntries(pieces.map(x=>[x.name,x]));UK.list=pieces}
+function uk9(g,pc,x,y,w,h){const{c,L,T,R,B}=pc,W=c.width,H=c.height;w=Math.max(w,L+R);h=Math.max(h,T+B);const xs=[[0,L,x,L],[L,W-L-R,x+L,w-L-R],[W-R,R,x+w-R,R]],ys=[[0,T,y,T],[T,H-T-B,y+T,h-T-B],[H-B,B,y+h-B,B]];
+  for(const[sx,sw,dx,dw]of xs)for(const[sy,shh,dy,dh]of ys)if(sw>0&&shh>0&&dw>0&&dh>0)g.drawImage(c,sx,sy,sw,shh,dx,dy,dw,dh)}
+function ukText(g,t,x,y,col,align='left'){const f='8px Silkscreen',m=cx(mk(1,1));m.font=f;const w=Math.ceil(m.measureText(t).width)+2,c=mk(w,12),k=cx(c);k.font=f;k.textBaseline='top';k.fillStyle='#000';k.fillText(t,1,1);
+  const id=k.getImageData(0,0,w,12),d=id.data,rgb=typeof col==='string'?ukRgb(col):col;for(let i=0;i<d.length;i+=4){const on=d[i+3]>=110;d[i]=rgb>>16&255;d[i+1]=rgb>>8&255;d[i+2]=rgb&255;d[i+3]=on?255:0}k.putImageData(id,0,0);
+  g.drawImage(c,Math.round(align==='center'?x-w/2:align==='right'?x-w:x),Math.round(y)-1);return w-2}
+function ukDemo(){const P=UK.pieces,p=UK.p,W=210,H=166,c=UK.base=mk(W,H),g=cx(c),R=UK.rects=[];
+  uk9(g,P.panel,6,6,W-12,H-14);ukText(g,'OPTIONS',W/2,15,p.text,'center');
+  [['FULLSCREEN',0],['V-SYNC',1]].forEach(([t,i])=>{const y=32+i*15,pc=UK.checks[i]?P.checkbox_on:P.checkbox_off;g.drawImage(pc.c,20,y);ukText(g,t,24+pc.c.width+4,y+1,p.text);R.push({id:'check'+i,x:20,y,w:pc.c.width+60,h:pc.c.height})});
+  {const y=68,tx=74,tw=114;ukText(g,'MUSIC',20,y-2,p.text);const tr=P.slider_track,th=tr.c.height,ty=y+1-Math.floor(th/2)+2;uk9(g,tr,tx,ty,tw,th);const fw=Math.round((tw)*UK.slider);if(fw>=P.slider_fill.L+P.slider_fill.R)uk9(g,P.slider_fill,tx,ty,fw,th);
+   const gr=UK.hover==='slider'||UK.drag?P.slider_grabber_hover:P.slider_grabber,gx=Math.round(tx+fw-gr.c.width/2),gy=Math.round(ty+th/2-gr.c.height/2);g.drawImage(gr.c,Math.max(tx-2,Math.min(tx+tw-gr.c.width+2,gx)),gy);R.push({id:'slider',x:tx-4,y:gy-2,w:tw+8,h:gr.c.height+4,tx,tw})}
+  {const y=84;ukText(g,'NAME',20,y+3,p.text);const f=UK.focus==='field'?P.focus:null;uk9(g,P.panel_inset,74,y,114,16);ukText(g,'PLAYER 1',80,y+4,p.text);g.fillStyle=p.accent;if(f)g.fillRect(80+ukText(mk(1,1).getContext('2d'),'PLAYER 1',0,0,0)+1,y+4,1,8);if(f)uk9(g,f,74-1,y-1,116,18);R.push({id:'field',x:74,y,w:114,h:16})}
+  {const y=108,pct=.7;ukText(g,'LOADING',20,y-1,p.text);uk9(g,P.bar_bg,74,y-3,114,12);const fw=Math.round(114*pct);uk9(g,P.bar_fill,74,y-3,fw,12)}
+  const bw=54,by=132,bh=18;[['PLAY',14],['LOAD',78],['ONLINE',142]].forEach(([t,x])=>{const id='btn_'+t,dis=t==='ONLINE',st=dis?'button_disabled':UK.press===id?'button_pressed':UK.hover===id?'button_hover':'button_normal',pc=P[st];
+    uk9(g,pc,x,by,bw,bh+(pc.c.height>pc.T+pc.B+2&&p.look==='shadow'?1:0));const dy=st==='button_pressed'&&p.look!=='shadow'?1:st==='button_pressed'?1:0;
+    ukText(g,t,x+bw/2,by+5+dy,dis?ukMix(p.text,0x8a8a8a,.55):p.text,'center');if(UK.focus===id)uk9(g,P.focus,x,by,bw,bh+(p.look==='shadow'?1:0));R.push({id,x,y:by,w:bw,h:bh,dis})});
+  if(UK.hover==='btn_LOAD'){const t='NO SAVES YET',tw=ukText(cx(mk(1,1)),t,0,0,0),tx=Math.round(78+27-tw/2-5),ty=by-15;uk9(g,P.tooltip,tx,ty,tw+10,13);ukText(g,t,tx+5+tw/2,ty+3,UK.tipText,'center')}
+  const v=$('ukDemo'),z=UK.z=fit(W,stageW('ukDemo'),5);show(v,c,z)}
+function ukSheet(){const L=UK.list,z=6,pad=14,lab=16,maxW=Math.max(320,stageW('ukSheet'));let x=pad,y=pad,rowH=0;const pos=[];
+  for(const pc of L){const w=Math.max(pc.c.width*z,92),h=pc.c.height*z+lab;if(x+w>maxW-pad&&x>pad){x=pad;y+=rowH+pad;rowH=0}pos.push([x,y,w]);x+=w+pad;rowH=Math.max(rowH,h)}
+  const v=$('ukSheet');v.width=maxW;v.height=y+rowH+pad;const g=cx(v);g.clearRect(0,0,v.width,v.height);
+  L.forEach((pc,i)=>{const[x,y,w]=pos[i],ox=x+Math.round((w-pc.c.width*z)/2);g.drawImage(pc.c,ox,y,pc.c.width*z,pc.c.height*z);
+    if(pc.nine){g.strokeStyle='rgba(255,80,140,.8)';g.lineWidth=1;g.beginPath();[pc.L,pc.c.width-pc.R].forEach(a=>{g.moveTo(ox+a*z+.5,y);g.lineTo(ox+a*z+.5,y+pc.c.height*z)});[pc.T,pc.c.height-pc.B].forEach(a=>{g.moveTo(ox,y+a*z+.5);g.lineTo(ox+pc.c.width*z,y+a*z+.5)});g.stroke()}
+    g.fillStyle='#c9c3e0';g.font='12px Inter,sans-serif';g.textAlign='center';g.textBaseline='top';g.fillText(pc.name,x+w/2,y+pc.c.height*z+3)});
+  const s=+$('ukScale').value;$('ukInfo').textContent=`${L.length} pieces · pink lines mark the 9-slice borders · exported at ×${s}, so a ${L[0].c.width} px panel becomes ${L[0].c.width*s} px`}
+function ukRead(){const p=UK.p;p.look=$('ukLook').value;p.corner=$('ukCorner').value;p.o=+$('ukO').value;for(const[k,id]of[['panel','ukPanel'],['button','ukButton'],['accent','ukAccent'],['line','ukLine'],['text','ukText']])p[k]=$(id).value}
+function ukUI(){const p=UK.p;$('ukLook').value=p.look;$('ukCorner').value=p.corner;$('ukO').value=p.o;for(const[k,id]of[['panel','ukPanel'],['button','ukButton'],['accent','ukAccent'],['line','ukLine'],['text','ukText']])$(id).value=p[k];
+  document.querySelectorAll('#ukPre [data-uk]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.uk===UK.name)))}
+async function ukRender(){if(!UK.p){UK.p={...UKPRE.Fantasy};ukUI()}ukBuild();ukDemo();ukSheet();if(!UK.fontOk){UK.fontOk=1;try{await document.fonts.load('8px Silkscreen')}catch(e){}ukDemo()}}
+$('ukPre').innerHTML=Object.keys(UKPRE).map(k=>`<button class="btn" type="button" data-uk="${k}" aria-pressed="false">${k}</button>`).join('');
+$('ukPre').addEventListener('click',e=>{const b=e.target.closest('[data-uk]');if(!b)return;UK.p={...UKPRE[b.dataset.uk]};UK.name=b.dataset.uk;ukUI();ukRender()});
+['ukLook','ukCorner','ukO','ukPanel','ukButton','ukAccent','ukLine','ukText'].forEach(id=>$(id).addEventListener('input',()=>{if(!UK.p)return;ukRead();UK.name='Custom';ukUI();ukRender()}));
+$('ukScale').addEventListener('input',()=>{if(UK.list)ukSheet()});
+function ukAt(e){const r=$('ukDemo').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*UK.base.width,y=(e.clientY-r.top)/r.height*UK.base.height;return{x,y,hit:UK.rects.find(q=>x>=q.x&&y>=q.y&&x<q.x+q.w&&y<q.y+q.h)}}
+function ukSlide(x){const s=UK.rects.find(q=>q.id==='slider');if(s)UK.slider=Math.max(0,Math.min(1,(x-s.tx)/s.tw))}
+$('ukDemo').addEventListener('pointermove',e=>{if(!UK.base)return;const{x,hit}=ukAt(e);if(UK.drag){ukSlide(x);ukDemo();return}const h=hit&&!hit.dis?hit.id:null;if(h!==UK.hover){UK.hover=h;if(!h)UK.press=null;ukDemo()}});
+$('ukDemo').addEventListener('pointerleave',()=>{if(UK.hover||UK.press){UK.hover=UK.press=null;ukDemo()}});
+$('ukDemo').addEventListener('pointerdown',e=>{if(!UK.base)return;const{x,hit}=ukAt(e);if(!hit||hit.dis)return;e.preventDefault();
+  if(hit.id==='slider'){UK.drag=true;$('ukDemo').setPointerCapture(e.pointerId);ukSlide(x)}else if(hit.id.startsWith('check')){const i=+hit.id.slice(5);UK.checks[i]=!UK.checks[i]}else if(hit.id==='field')UK.focus='field';else{UK.press=hit.id;UK.focus=hit.id}ukDemo()});
+$('ukDemo').addEventListener('pointerup',()=>{if(UK.press||UK.drag){if(UK.press==='btn_PLAY')toast('Play pressed');UK.press=null;UK.drag=false;ukDemo()}});
+function ukScaled(pc,s){const c=mk(pc.c.width*s,pc.c.height*s);cx(c).drawImage(pc.c,0,0,c.width,c.height);return c}
+const ukCol=k=>{const v=typeof k==='string'?ukRgb(k):k;return`Color(${[16,8,0].map(s=>+((v>>s&255)/255).toFixed(4)).join(', ')}, 1)`};
+function ukTheme(dir,s){const L=UK.list,p=UK.p,ext=[],sub=[],ids={};let n=0;
+  L.forEach(pc=>{n++;ids[pc.name]=`${n}_${pc.name}`;ext.push(`[ext_resource type="Texture2D" path="${dir}${pc.name}.png" id="${n}_${pc.name}"]`)});
+  const box=(name,extra={})=>{const pc=UK.pieces[name],id=`StyleBoxTexture_${name}`;if(sub.some(x=>x.id===id))return id;const lines=[`[sub_resource type="StyleBoxTexture" id="${id}"]`,`texture = ExtResource("${ids[name]}")`,
+    `texture_margin_left = ${pc.L*s}.0`,`texture_margin_top = ${pc.T*s}.0`,`texture_margin_right = ${pc.R*s}.0`,`texture_margin_bottom = ${pc.B*s}.0`];
+    for(const k of['left','top','right','bottom'])if(extra[k]!=null)lines.push(`content_margin_${k} = ${extra[k]}.0`);sub.push({id,text:lines.join('\n')});return id};
+  const SR=id=>`SubResource("${id}")`,ER=name=>`ExtResource("${ids[name]}")`,b=UK.pieces.button_normal,cm=(pc,dy=0)=>({left:(pc.L+3)*s,right:(pc.R+3)*s,top:(pc.T+1+dy)*s,bottom:Math.max(0,pc.B+1-dy)*s}),txt=ukCol(p.text),dimTxt=ukCol(ukMix(p.text,0x8a8a8a,.55));
+  const props=[
+    `Button/colors/font_color = ${txt}`,`Button/colors/font_disabled_color = ${dimTxt}`,`Button/colors/font_focus_color = ${txt}`,`Button/colors/font_hover_color = ${txt}`,`Button/colors/font_pressed_color = ${txt}`,
+    `Button/styles/disabled = ${SR(box('button_disabled',cm(UK.pieces.button_disabled)))}`,`Button/styles/focus = ${SR(box('focus'))}`,`Button/styles/hover = ${SR(box('button_hover',cm(UK.pieces.button_hover)))}`,
+    `Button/styles/normal = ${SR(box('button_normal',cm(b)))}`,`Button/styles/pressed = ${SR(box('button_pressed',cm(UK.pieces.button_pressed,0)))}`,
+    `CheckBox/colors/font_color = ${txt}`,`CheckBox/colors/font_hover_color = ${txt}`,`CheckBox/colors/font_pressed_color = ${txt}`,`CheckBox/icons/checked = ${ER('checkbox_on')}`,`CheckBox/icons/unchecked = ${ER('checkbox_off')}`,
+    `HSlider/icons/grabber = ${ER('slider_grabber')}`,`HSlider/icons/grabber_highlight = ${ER('slider_grabber_hover')}`,
+    `HSlider/styles/grabber_area = ${SR(box('slider_fill'))}`,`HSlider/styles/grabber_area_highlight = ${SR(box('slider_fill'))}`,`HSlider/styles/slider = ${SR(box('slider_track'))}`,
+    `Label/colors/font_color = ${txt}`,
+    `LineEdit/colors/caret_color = ${ukCol(p.accent)}`,`LineEdit/colors/font_color = ${txt}`,`LineEdit/styles/focus = ${SR(box('focus'))}`,`LineEdit/styles/normal = ${SR(box('panel_inset',cm(UK.pieces.panel_inset)))}`,`LineEdit/styles/read_only = ${SR(box('panel_inset',cm(UK.pieces.panel_inset)))}`,
+    `Panel/styles/panel = ${SR(box('panel',cm(UK.pieces.panel)))}`,`PanelContainer/styles/panel = ${SR(box('panel',cm(UK.pieces.panel)))}`,
+    `ProgressBar/colors/font_color = ${txt}`,`ProgressBar/styles/background = ${SR(box('bar_bg'))}`,`ProgressBar/styles/fill = ${SR(box('bar_fill'))}`,
+    `TooltipLabel/colors/font_color = ${ukCol(UK.tipText)}`,`TooltipPanel/styles/panel = ${SR(box('tooltip',cm(UK.pieces.tooltip)))}`];
+  return`[gd_resource type="Theme" load_steps=${ext.length+sub.length+1} format=3]\n\n${ext.join('\n')}\n\n${sub.map(x=>x.text).join('\n\n')}\n\n[resource]\n${props.join('\n')}\n`}
+function ukJson(s){const p=UK.p;return JSON.stringify({name:'Kitbash pixel UI kit',preset:UK.name,scale:s,colors:{panel:p.panel,button:p.button,accent:p.accent,outline:p.line,text:p.text},
+  note:'slice values are 9-slice borders in pixels at this scale; nineSlice false means draw the image as is',pieces:UK.list.map(pc=>({file:pc.name+'.png',width:pc.c.width*s,height:pc.c.height*s,nineSlice:pc.nine,slice:{left:pc.L*s,top:pc.T*s,right:pc.R*s,bottom:pc.B*s}}))},null,1)+'\n'}
+async function ukPngs(s){const out=[];for(const pc of UK.list)out.push({name:pc.name+'.png',data:await toBlob(ukScaled(pc,s))});return out}
+$('ukZip').onclick=async()=>{if(!UK.list)return;const s=+$('ukScale').value;save(`ui_kit_${base(UK.name)}_x${s}.zip`,await zip([...await ukPngs(s),{name:'kit.json',data:ukJson(s)}]))};
+$('ukGodot').onclick=async()=>{if(!UK.list)return;const s=+$('ukScale').value;let dir=($('ukRes').value||'res://ui/kit/').trim();if(!dir.endsWith('/'))dir+='/';
+  const readme=`Kitbash pixel UI kit for Godot 4\n\n1. Copy these files into ${dir} in your project.\n2. Project Settings > Rendering > Textures > Canvas Textures > Default Texture Filter: Nearest, so the pixels stay sharp.\n3. Select your root Control and set Theme to ui_kit_theme.tres, or set it for the whole game in Project Settings > GUI > Theme > Custom.\n\nThe theme styles Button, CheckBox, HSlider, LineEdit, Panel, PanelContainer, ProgressBar and tooltips.\nAll images were exported at x${s}.\n`;
+  save(`ui_kit_${base(UK.name)}_godot.zip`,await zip([...await ukPngs(s),{name:'ui_kit_theme.tres',data:ukTheme(dir,s)},{name:'README.txt',data:readme}]))};
+$('ukNine').onclick=()=>{if(!UK.list)return;const s=+$('ukScale').value,pc=UK.pieces.panel;NS.src=ukScaled(pc,s);NS.name='kit_panel';go('nine',true);$('nsL').value=pc.L*s;$('nsR').value=pc.R*s;$('nsT').value=pc.T*s;$('nsB').value=pc.B*s;nsRun();toast('Panel sent to the 9-slice tool')};
+
 /* ---------- routing, loading, drop ---------- */
 const PAL={k:'#1a1326',w:'#f3effd',y:'#ffd23f',r:'#ff5a4e',g:'#4cc46e',b:'#4d8bff',p:'#9b6bff',c:'#3fd0e0',s:'#8a8f98',d:'#4a4458',n:'#9b6a45'};
 const ICONS={sheet:`kkkkkkkkkk|kbbbkkbbbk|kbgbkkbggk|kbbbkkbbbk|kkkkkkkkkk|kkkkkkkkkk|kbbbkkbbbk|kggbkkbgbk|kbbbkkbbbk|kkkkkkkkkk`,
@@ -3311,6 +3456,7 @@ pivot:`...r......|...r......|..kwkkkk..|rrwrrrrr..|..krbbbk..|..krbgbk..|..krbbb
 dice:`..........|..kkkkkk..|.kwwwwwwk.|.kwkwwkwk.|.kwwwwwwk.|.kwwkwwwk.|.kwwwwwwk.|.kwkwwkwk.|..kkkkkk..|..........`,
 viewport:`..........|kkkkkkkkkk|kbbccccbbk|kbbccccbbk|kbbcyccbbk|kbbccccbbk|kkkkkkkkkk|....kk....|..kkkkkk..|..........`,
 vfx:`..r....r..|...r..r...|.r.yyyy.r.|..yywwyy..|..ywwwwy..|..ywwwwy..|..yywwyy..|.r.yyyy.r.|...r..r...|..r....r..`,
+uikit:`kkkkkkkkkk|kyyyyyyyyk|kddddddddk|kdkkkkkkdk|kdkccccdk.|kdkkkkkkdk|kdddrrrddk|kddrrrrrdk|kkkkkkkkkk|..........`,
 steam:`kkkkkkkkkk|kbbbbbbbbk|kbbbbbyybk|kbbbbbyybk|kbbpbbbbbk|kbpppbbpbk|kppppppppk|kkkkkkkkkk|..k....k..|.kkk..kkk.`};
 const ICON={};for(const id in ICONS){const c=mk(10,10),g=cx(c);ICONS[id].split('|').forEach((r,y)=>[...r].slice(0,10).forEach((ch,x)=>{if(PAL[ch]){g.fillStyle=PAL[ch];g.fillRect(x,y,1,1)}}));ICON[id]=c.toDataURL()}
 const CATS=[
@@ -3318,10 +3464,10 @@ const CATS=[
   ['Pixel art','#bb9dff','pixel',['fix','scale','rot','palette','ramp','font']],
   ['Levels & maps','#76db97','layers',['level','auto','tiles','para','seamless','viewport']],
   ['Game design','#ffb877','design',['xp','loot','dice','ease','shake']],
-  ['UI & audio','#76dbe8','audio',['nine','sfx','music']],
+  ['UI & audio','#76dbe8','audio',['uikit','nine','sfx','music']],
   ['Publishing','#f3d675','ship',['steam','icon']]
 ];
-const EX={pivot:'Pixel origin · Unity · Godot',dice:'Exact counts · CSV',viewport:'Integer fit · Letterbox · JSON',sheet:'Godot · Unity · GameMaker · GIF',pack:'JSON atlas · Godot textures',scale:'Nearest · Scale2x · Scale3x',fix:'AI art → true 1× pixels',palette:'.gpl · .pal · .hex',fx:'Outline · flash · shadow',normal:'Godot and Unity lighting',coll:'Godot scene · Unity C#',tiles:'Tiled .tmj · CSV',auto:'Godot TileSet · RPG Maker A2',seamless:'Find seams before players do',font:'BMFont .fnt for Godot',sfx:'WAV · 7 presets',steam:'Steam · itch.io · Google Play',anim:'GIF · WebP · MP4 → PNG sheet',nine:'Godot · Unity · GameMaker · CSS',ramp:'Hue shifting · .gpl · .hex',rot:'RotSprite · 8/16/32 directions',para:'Godot Parallax2D · Unity',icon:'PNG · Windows .ico · macOS .icns',xp:'GDScript · C# · GML · CSV',loot:'Drop odds · GDScript · C# · GML',level:'Godot TileMapLayer · Tiled',music:'Chiptune · seamless WAV loops',hit:'Startup · active · recovery',vfx:'9 effects · sheet · GIF',ease:'Bézier · GDScript · C# · CSS',shake:'Godot Camera2D · Unity · 9 languages'};
+const EX={uikit:'Godot theme · 9-slice PNGs',pivot:'Pixel origin · Unity · Godot',dice:'Exact counts · CSV',viewport:'Integer fit · Letterbox · JSON',sheet:'Godot · Unity · GameMaker · GIF',pack:'JSON atlas · Godot textures',scale:'Nearest · Scale2x · Scale3x',fix:'AI art → true 1× pixels',palette:'.gpl · .pal · .hex',fx:'Outline · flash · shadow',normal:'Godot and Unity lighting',coll:'Godot scene · Unity C#',tiles:'Tiled .tmj · CSV',auto:'Godot TileSet · RPG Maker A2',seamless:'Find seams before players do',font:'BMFont .fnt for Godot',sfx:'WAV · 7 presets',steam:'Steam · itch.io · Google Play',anim:'GIF · WebP · MP4 → PNG sheet',nine:'Godot · Unity · GameMaker · CSS',ramp:'Hue shifting · .gpl · .hex',rot:'RotSprite · 8/16/32 directions',para:'Godot Parallax2D · Unity',icon:'PNG · Windows .ico · macOS .icns',xp:'GDScript · C# · GML · CSV',loot:'Drop odds · GDScript · C# · GML',level:'Godot TileMapLayer · Tiled',music:'Chiptune · seamless WAV loops',hit:'Startup · active · recovery',vfx:'9 effects · sheet · GIF',ease:'Bézier · GDScript · C# · CSS',shake:'Godot Camera2D · Unity · 9 languages'};
 const FEATURED={
   sheet:'Slice and animate a sprite sheet',
   fix:'Restore a crisp pixel grid',
@@ -4376,7 +4522,7 @@ async function renderHome(){
 let sceneF=0,sceneT=0;
 
 const drawn={};
-function render(t){if(t==='home')return renderHome();if(t==='pivot')return drawPivot();if(t==='dice')return drawDice();if(t==='viewport')return drawViewport();if(t==='sheet')drawSheet();else if(t==='pack')pack();else if(t==='scale')doScale();else if(t==='palette')plExtract();else if(t==='normal')doNormal();else if(t==='tiles'){RP.src=RP.src||sampleMap();rip()}else if(t==='seamless'){SM.src=SM.src||sampleBrick();doSeam()}else if(t==='font')buildFont();else if(t==='sfx'){sfUI();sfDraw()}else if(t==='auto'){if(!AT.src){AT.src=sampleAuto();atIsland()}atAll()}else if(t==='steam')stInit();else if(t==='fix'){if(!FXX.src){FXX.src=sampleFake();fxApply(fxDetect())}else fxRun()}else if(t==='fx')efRun();else if(t==='coll'){CO.src=CO.src||sampleRock();coRun()}else if(t==='anim'){if(!AN.raw)anSample();anBuild()}else if(t==='ramp')rmRender();else if(t==='shake')skRender();else if(t==='ease'){EZ.t0=performance.now();ezRender()}else if(t==='vfx'){if(!VX.p)vxLoad('explosion');else vxBuild()}else if(t==='rot'){RO.src=RO.src||sampleShip();roRun()}else if(t==='para'){if(!PA.layers.length&&!PA.init){PA.init=1;PA.layers=sampleLayers();paList()}paAll()}else if(t==='icon'){IC.src=IC.src||sampleIcon();icRun()}else if(t==='xp')xpRender();else if(t==='hit'){if(!S.info)drawSheet();if(!HB.init){HB.init=true;hbSample()}hbDraw()}else if(t==='music'){if(!MU.rolled){MU.rolled=1;muRoll('adventure')}else muDraw()}else if(t==='level'){atReady();if(!LV.g){lvResize(false);lvGen('islands');LV.hist=[]}else lvDraw()}else if(t==='loot'){if(!$('ltList').children.length)ltList();ltRender()}else if(t==='nine'){if(!NS.src){NS.src=samplePanel();nsGuess()}else nsRun()}}
+function render(t){if(t==='home')return renderHome();if(t==='uikit')return ukRender();if(t==='pivot')return drawPivot();if(t==='dice')return drawDice();if(t==='viewport')return drawViewport();if(t==='sheet')drawSheet();else if(t==='pack')pack();else if(t==='scale')doScale();else if(t==='palette')plExtract();else if(t==='normal')doNormal();else if(t==='tiles'){RP.src=RP.src||sampleMap();rip()}else if(t==='seamless'){SM.src=SM.src||sampleBrick();doSeam()}else if(t==='font')buildFont();else if(t==='sfx'){sfUI();sfDraw()}else if(t==='auto'){if(!AT.src){AT.src=sampleAuto();atIsland()}atAll()}else if(t==='steam')stInit();else if(t==='fix'){if(!FXX.src){FXX.src=sampleFake();fxApply(fxDetect())}else fxRun()}else if(t==='fx')efRun();else if(t==='coll'){CO.src=CO.src||sampleRock();coRun()}else if(t==='anim'){if(!AN.raw)anSample();anBuild()}else if(t==='ramp')rmRender();else if(t==='shake')skRender();else if(t==='ease'){EZ.t0=performance.now();ezRender()}else if(t==='vfx'){if(!VX.p)vxLoad('explosion');else vxBuild()}else if(t==='rot'){RO.src=RO.src||sampleShip();roRun()}else if(t==='para'){if(!PA.layers.length&&!PA.init){PA.init=1;PA.layers=sampleLayers();paList()}paAll()}else if(t==='icon'){IC.src=IC.src||sampleIcon();icRun()}else if(t==='xp')xpRender();else if(t==='hit'){if(!S.info)drawSheet();if(!HB.init){HB.init=true;hbSample()}hbDraw()}else if(t==='music'){if(!MU.rolled){MU.rolled=1;muRoll('adventure')}else muDraw()}else if(t==='level'){atReady();if(!LV.g){lvResize(false);lvGen('islands');LV.hist=[]}else lvDraw()}else if(t==='loot'){if(!$('ltList').children.length)ltList();ltRender()}else if(t==='nine'){if(!NS.src){NS.src=samplePanel();nsGuess()}else nsRun()}}
 function go(t,push){
   if(t!=='home'&&!Object.hasOwn(TN,t))t='home';
   const home=t==='home';
