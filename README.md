@@ -1,6 +1,6 @@
 # Gamekit
 
-45 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and the page makes no requests to any other site: fonts are bundled, and there are no analytics or trackers.
+55 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and the page makes no requests to any other site: fonts are bundled, and there are no analytics or trackers.
 
 It comes in light and dark themes, or follows your system setting: use the sun, moon and screen icons at the top right. Text meets WCAG AA contrast in both themes.
 
@@ -11,6 +11,8 @@ The whole app is one self-contained file, `index.html`. Open it in a browser, or
 **Sprites and animation**
 - **Sprite sheet studio**: slice a sheet, preview the animation, export frames, a GameMaker strip, a Godot SpriteFrames, a Unity sliced `.meta`, an animated GIF, or files for 13 engines
 - **GIF and video to sprite sheet**: split an animated GIF, WebP or video clip into a sheet, with background keying and trimming
+- **Sprite stack studio**: rotate MagicaVoxel `.vox` models or horizontal PNG slices, adjust spacing and tilt, and bake 8, 16, or 32 directions. Send the result to Sprite Sheet Studio or export a Godot or Unity runtime stack. Loaded and rotated sample slices in Godot 4.7.2. Unity import is unverified.
+- **Idle and juice animator**: stack breathing, bobs, squash, wobble, sway, hit flash, and dissolve. Bake a GIF or pixel-safe sheet, edit it in Sprite Sheet Studio, or export Godot and Unity tween scripts.
 - **Pixel VFX maker**: bake explosions, hit sparks, smoke, fire, dust, pickups, heals, magic and zaps into pixel-art sprite sheets, as one-shot bursts or seamless loops, with dithered colour ramps and outlines; export a sheet, GIF or frames, or send it to the sprite sheet studio for any engine
 - **Hitbox and frame data editor**: draw hurtboxes, hitboxes and pushboxes per frame, see startup, active and recovery frames, export JSON plus a Godot or Unity script
 - **Sprite pivot editor**: place a sprite origin and export pixel coordinates, a Unity pivot and a Godot Sprite2D offset as JSON
@@ -33,6 +35,9 @@ The whole app is one self-contained file, `index.html`. Open it in a browser, or
 **Levels and maps**
 - **Level painter**: paint or generate caves, islands and platformer layouts with your autotiles, export a Godot scene, a Tiled map or a PNG
 - **Dungeon generator**: rooms and corridors, caves or ruins from a seed, with a start, an exit, treasure in dead ends and enemies away from the start, exported for Tiled, as PNG, CSV or JSON, or sent to the level painter
+- **Metroidvania gate planner**: map rooms, one-way doors, abilities and spendable keys. Check reachability, softlocks and skipped pickups, then export JSON, Graphviz DOT, Mermaid or an engine loader. Tested pickup tracking and key consumption with the generated loader in Godot 4.7.2. Unity import is unverified.
+- **Wave function collapse**: paint an example with built-in or imported tiles, pin specific output cells, and replay contradictions. Edit the result in Level Painter or export a Godot scene, Unity Tilemap helper, or Tiled map.
+- **Playtest heatmap**: align a position log to a screenshot, filter deaths and other events by player or time, show flow lines, and export hotspot CSV, PNG, and Godot or Unity markers.
 - **Autotile builder**: 2×3 RPG Maker A2 autotile to a 47-tile set and a Godot 4 TileSet with terrain bits filled in
 - **Tileset ripper**: map screenshot to unique tiles, CSV and Tiled `.tmj`
 - **Parallax previewer**: layered scrolling backgrounds, export Godot Parallax2D, Unity, Phaser or LÖVE
@@ -41,6 +46,8 @@ The whole app is one self-contained file, `index.html`. Open it in a browser, or
 
 **Game design**
 - **XP curve designer**: levelling curves with grind time, exported as code in 9 languages
+- **Encounter balancer**: compare player builds, test three armour formulas, and generate wave lineups for a threat budget at each level. Exports include CSV, JSON and a Godot or Unity combat helper. Ran the percentage armour and time-to-kill helper in Godot 4.7.2. Unity import is unverified.
+- **Economy simulator**: test sources, sinks, conversions, and growing upgrade prices across player profiles. See median wallet and upgrade curves, the first grind wall, and individual runs. Export data or use the Godot and Unity wallet helpers.
 - **Loot table designer**: drop odds, kills to find each item, and a working loot roller in 9 languages
 - **Dice odds calculator**: exact outcome counts and success probabilities for matching dice with modifiers, exported as CSV
 - **Pity and shuffle-bag tuner**: compare true random, pseudo-random distribution, shuffle bags and pity timers at the same hit rate, see how long dry spells get, roll them yourself, and export the one you pick for Godot, Unity or JavaScript
@@ -53,9 +60,12 @@ The whole app is one self-contained file, `index.html`. Open it in a browser, or
 - **Pixel UI kit**: generate matching pixel-art panels, buttons (normal, hover, pressed, disabled, focus), checkboxes, sliders, progress bars and tooltips from five colours, try them on a live menu, and export 9-slice PNGs with a JSON border map or a Godot 4 theme
 - **Input prompt maker**: draw matching pixel-art prompts for letters, numbers, arrows, special keys, F-keys, the mouse, Xbox and PlayStation buttons, the D-pad and sticks, with pressed versions, packed into one atlas for Godot (with a script that hands out icons by name), Unity (pre-sliced), JSON or separate PNGs
 - **Stick deadzone lab**: test a real controller (Gamepad API) or a virtual stick, measure stick drift and how far the stick reaches in every direction, compare axial, radial, scaled radial and hybrid deadzones with response curves and direction snapping, and export the code for Godot or Unity
+- **Haptics designer**: draw low and high rumble plus trigger tracks or derive them from audio. Preview on a controller and export for Godot, Unity Input System, SDL3 or JSON. Ran playback and stop in Godot 4.7.2. Physical rumble, Unity and SDL3 are unverified.
+- **Subtitle and caption lab**: style dialogue over a screenshot, compare viewing distances and colour vision, and export SRT, WebVTT, style JSON, a Godot theme or a Unity UGUI component. Applied the exported theme to a Label in Godot 4.7.2. Unity import is unverified.
 - **9-slice UI panels**: Godot, Unity, GameMaker, Defold, Phaser, LÖVE, Unreal, Construct 3, GDevelop and CSS
 - **Retro SFX**: 8-bit sound effects as WAV
 - **Music loop maker**: chiptune step sequencer with seamless WAV loops
+- **Adaptive music mixer**: layer loops on gain curves, snap intensity changes to a beat or bar, and cue stingers. Export aligned WAV files and a mixer for Godot or Unity.
 
 **Ship it**
 - **Store page art**: Steam capsules, itch.io cover, Google Play feature graphic and icon
@@ -77,6 +87,7 @@ Godot, Unity, GameMaker, Defold, Phaser, LÖVE, Bevy, Unreal, MonoGame, pygame, 
 - **pygame**: the animation module was run in real pygame.
 - **Palette swap studio**: the palette texture and index map were decoded the same way the shaders read them, and matched the recoloured sheets pixel for pixel for every variant, including semi-transparent pixels.
 - **Pity tuner and achievement designer**: the C# and JavaScript code was compiled and run. Each system hit its target rate over 200,000 rolls with dry spells no longer than the tool predicts, and the achievement class unlocked by name and by stat.
+- **Wave 3**: Godot 4.7.2 ran the idle animator with flash and dissolve, loaded a generated WFC map and kept the tile edited in Level Painter, loaded the heatmap markers, ran the economy wallet helpers, and exercised the adaptive mixer's stem loops and stinger queue. Tiled files were checked for tile IDs and layer dimensions. Unity imports and audible playback in Godot are unverified.
 - **Not yet tested in the real engine**: Unity `.meta` imports, Defold tile sources and collision shapes, Unreal Paper2D import, the Pixel UI kit's Godot theme, the Godot and Unity scripts from the input prompt, name, jump and deadzone tools, the colour grading LUTs, the palette swap shaders, and the GDScript from the pity tuner and achievement designer.
 
 ## Hosting
