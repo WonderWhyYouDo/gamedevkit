@@ -1,6 +1,6 @@
 # Kitbash
 
-34 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and the page makes no requests to any other site: fonts are bundled, and there are no analytics or trackers.
+35 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and the page makes no requests to any other site: fonts are bundled, and there are no analytics or trackers.
 
 The whole app is one self-contained file, `index.html`. Open it in a browser, or host it on any static host. When it is hosted, `sw.js` lets it work offline after the first visit.
 
@@ -51,6 +51,7 @@ The whole app is one self-contained file, `index.html`. Open it in a browser, or
 **Ship it**
 - **Store page art**: Steam capsules, itch.io cover, Google Play feature graphic and icon
 - **Game icon maker**: PNGs from 16 to 1024 px, Windows `.ico` and macOS `.icns`
+- **Press kit builder**: fill in your game's facts, add a logo, key art and screenshots, preview the page live, and download a ready-to-host press page with an images folder, a zip of all images for journalists and a Markdown fact sheet
 
 ## Engines
 

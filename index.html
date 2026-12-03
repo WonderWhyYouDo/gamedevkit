@@ -127,6 +127,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .tip{position:absolute;pointer-events:none;background:var(--edge);color:var(--ink);font:13px/1.4 Inter,sans-serif;padding:7px 10px;box-shadow:0 0 0 2px var(--gold);white-space:nowrap;z-index:2}
 .ng-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px;width:100%}.ng-grid button{background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 12px;text-align:left;font:500 15px/1.3 Inter,sans-serif;cursor:pointer;min-height:44px}.ng-grid button:hover{border-color:var(--mute)}.ng-grid button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 3px 0 0 var(--gold)}.ng-grid button small{display:block;color:var(--mute);font-size:12px;font-weight:400}
 .ng-kept{width:100%;display:grid;gap:10px;justify-items:start}.ng-kept h3{margin:0}.ng-chips{display:flex;flex-wrap:wrap;gap:6px}.ng-chips button{background:var(--gold);color:var(--accInk);border:0;border-radius:6px;padding:6px 10px;font:600 14px Inter,sans-serif;cursor:pointer;min-height:36px}.ng-chips button::after{content:" ×";opacity:.6}
+.kt-frame{width:100%;height:760px;border:1px solid var(--line);border-radius:6px;background:#fff}
 .kpis{display:flex;flex-wrap:wrap;gap:10px;width:100%}.kpis div{background:var(--bg2);padding:8px 12px;font-size:13px;color:var(--mute);flex:1 1 140px}.kpis b{display:block;font:600 22px "Pixelify Sans",sans-serif;color:var(--ink)}
 .seg{display:flex;gap:8px;flex-wrap:wrap;width:100%}.seg .btn{flex:1 1 auto;min-height:40px;padding:7px 12px 10px;font-size:15px}.seg .btn[aria-pressed=true]{background:var(--gold);color:var(--accInk)}
 .tbl{width:100%;max-height:260px;overflow:auto;background:var(--bg2)}.tbl table{width:100%;border-collapse:collapse;font-size:13px}.tbl th,.tbl td{padding:5px 10px;text-align:right;border-bottom:1px solid var(--panel)}.tbl th{position:sticky;top:0;background:var(--panel);color:var(--mute);font-weight:600}.tbl td:first-child,.tbl th:first-child{text-align:left}
@@ -1425,6 +1426,44 @@ body[data-browsing=true] .library { margin-top:0; padding-top:0; border-top:0 }
   </div>
 </section>
 
+<section class="tool" id="t-press">
+  <header><h2>Press kit builder</h2><p>Fill in your game's facts, add a logo, key art and screenshots, and download a ready-to-host press page with every image and a fact sheet.</p></header>
+  <div class="work">
+    <div class="ctl">
+      <h3>Game</h3>
+      <label class="f">Title<input type="text" id="ktTitle" placeholder="Moss &amp; Ember"></label>
+      <label class="f">Developer<input type="text" id="ktStudio" placeholder="Tiny Lantern"></label>
+      <label class="f">Short description <span id="ktShortN"></span><textarea id="ktShort" maxlength="300" placeholder="A cosy pixel-art adventure about a slime who tends a sleeping forest, one lantern at a time."></textarea></label>
+      <label class="f">Full description<textarea id="ktDesc" rows="5" placeholder="Leave a blank line between paragraphs."></textarea></label>
+      <label class="f">Key features, one per line<textarea id="ktFeat" rows="4" placeholder="Hand-drawn pixel forest with 40 hidden glades&#10;Relaxed puzzles, no timers&#10;Original soundtrack"></textarea></label>
+      <h3>Fact sheet</h3>
+      <div class="row"><label class="f">Release date<input type="text" id="ktRelease" placeholder="Spring 2027"></label><label class="f">Price<input type="text" id="ktPrice" placeholder="$14.99"></label></div>
+      <label class="f">Platforms<input type="text" id="ktPlatforms" placeholder="Windows, macOS, Linux"></label>
+      <label class="f">Website<input type="text" id="ktWeb" placeholder="https://example.com"></label>
+      <label class="f">Store page<input type="text" id="ktStore" placeholder="https://store.steampowered.com/app/…"></label>
+      <label class="f">Press contact email<input type="text" id="ktEmail" placeholder="press@example.com"></label>
+      <label class="f">Social links, one per line<textarea id="ktSocial" rows="2" placeholder="https://bsky.app/profile/…"></textarea></label>
+      <label class="f">Trailer links, one per line<textarea id="ktVideo" rows="2" placeholder="https://www.youtube.com/watch?v=…"></textarea></label>
+      <label class="f">Team, one per line<textarea id="ktTeam" rows="3" placeholder="Sam Rivera, design and code&#10;Ana Kowalski, art"></textarea></label>
+      <label class="f">History<textarea id="ktHistory" rows="3" placeholder="How the game started, in a paragraph or two."></textarea></label>
+      <label class="ck"><input type="checkbox" id="ktStream" checked>Say streamers and video makers may monetise the game</label>
+      <h3>Pictures</h3>
+      <div class="btns"><label class="btn">Logo<input class="sr-only" type="file" accept="image/*" id="ktLogoIn"></label><label class="btn">Key art<input class="sr-only" type="file" accept="image/*" id="ktArtIn"></label><label class="btn">Screenshots<input class="sr-only" type="file" accept="image/*" multiple id="ktShotsIn"></label></div>
+      <ol class="list" id="ktImgs"></ol>
+      <h3>Look</h3>
+      <div class="row"><label class="f">Accent<input type="color" id="ktAccent" value="#ff957e"></label><label class="f">Page<select id="ktTheme"><option value="dark">Dark</option><option value="light">Light</option></select></label></div>
+      <label class="ck"><input type="checkbox" id="ktPixel" checked>Pixel art (sharp scaling)</label>
+      <h3>Export</h3>
+      <div class="btns"><button class="btn pri" id="ktZip">Press kit .zip</button><button class="btn" id="ktMd">Fact sheet .md</button><button class="btn" id="ktReset">Clear all fields</button></div>
+      <p class="hint">The .zip holds index.html, an images folder, a zip of all images for journalists and the fact sheet. Upload the folder to any static host, such as itch.io, GitHub Pages or your own site. Your text is kept in this browser only.</p>
+    </div>
+    <div class="stage">
+      <div class="cap" id="ktCap"></div>
+      <iframe class="kt-frame" id="ktFrame" title="Press page preview"></iframe>
+    </div>
+  </div>
+</section>
+
 <section class="tool" id="t-icon">
   <header><h2>Game icon maker</h2><p>One image in, every icon your build needs out: PNGs from 16 to 1024 px, a Windows .ico and a macOS .icns, ready for Godot, Unity or GameMaker exports.</p></header>
   <div class="work">
@@ -1683,7 +1722,8 @@ const TOOLS=[
  ['sfx','Retro SFX','8-bit sounds → WAV'],
  ['music','Music loop maker','Chiptune loops → WAV'],
  ['steam','Store page art','Steam · itch.io · Google Play'],
- ['icon','Game icon maker','PNG · .ico · .icns']];
+ ['icon','Game icon maker','PNG · .ico · .icns'],
+ ['press','Press kit builder','Fact sheet and press page']];
 let cur=null;
 
 /* ---------- shared helpers ---------- */
@@ -3644,6 +3684,121 @@ $('ngCs').onclick=()=>{const c={people:'CharacterNames',places:'PlaceNames',tave
   save(c+'.cs',`// ${ngOut().length} names from Kitbash\n// Usage: string n = ${c}.Pick();\npublic static class ${c}\n{\n    public static readonly string[] All =\n    {\n${ngOut().map(s=>'        '+ngQ(s)+',').join('\n')}\n    };\n\n    public static string Pick() => All[UnityEngine.Random.Range(0, All.Length)];\n}\n`)};
 function ngRender(){if(!NG.list.length)ngRoll();else ngShow()}
 
+/* ---------- press kit builder ---------- */
+const KTF=['ktTitle','ktStudio','ktShort','ktDesc','ktFeat','ktRelease','ktPrice','ktPlatforms','ktWeb','ktStore','ktEmail','ktSocial','ktVideo','ktTeam','ktHistory'];
+const KT_SAMPLE={ktDesc:'Moss & Ember is a slow, warm adventure set in a forest that has fallen asleep. You play a small slime with a big lantern, waking each glade by solving gentle light puzzles and helping the creatures who live there.\n\nThere are no timers and no way to fail. Explore at your own pace, decorate your mossy hideout, and uncover what put the forest to sleep.',
+  ktFeat:'A hand-drawn pixel forest with 40 hidden glades\nRelaxed light puzzles with no timers\nDecorate your own mossy hideout\nAn original, calming soundtrack',ktTeam:'Sam Rivera, design and code\nAna Kowalski, art and animation\nJun Park, music and sound',ktHistory:'Moss & Ember began as a weekend game jam entry about a slime afraid of the dark. Players asked for more, so the jam team kept going.',ktSocial:'https://example.com/social',ktVideo:'https://example.com/trailer'};
+const KT={logo:null,art:null,shots:[],sample:null,timer:0};
+const ktEsc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ktUrl=s=>{s=(s||'').trim();if(/^[\w.+-]+@[\w-]+\.[\w.-]+$/.test(s))return'mailto:'+s;if(/^https?:\/\/\S+$/i.test(s))return s;if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(s))return'https://'+s;return''};
+const ktHost=u=>{try{const x=new URL(u);return x.protocol==='mailto:'?x.pathname:x.hostname.replace(/^www\./,'')+(x.pathname.length>1?x.pathname.replace(/\/$/,''):'')}catch(e){return u}};
+function ktVal(id,sample){const v=$(id).value.trim();return v||(sample?(KT_SAMPLE[id]||$(id).placeholder.replace(/…/g,'')):'')}
+function ktData(sample){if(sample&&KTF.some(id=>$(id).value.trim()))sample=false;const d={};KTF.forEach(id=>d[id.slice(2).toLowerCase()]=ktVal(id,sample));d.stream=$('ktStream').checked;d.accent=$('ktAccent').value;d.theme=$('ktTheme').value;d.pixel=$('ktPixel').checked;return d}
+const ktLines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
+function ktExt(f){const m=/\.(png|jpe?g|gif|webp|avif)$/i.exec(f.name||'');return m?m[1].toLowerCase().replace('jpeg','jpg'):({'image/jpeg':'jpg','image/gif':'gif','image/webp':'webp'}[f.type]||'png')}
+function ktFiles(){const o=[];if(KT.logo)o.push({kind:'logo',f:KT.logo.f,name:'logo.'+ktExt(KT.logo.f)});if(KT.art)o.push({kind:'art',f:KT.art.f,name:'key_art.'+ktExt(KT.art.f)});KT.shots.forEach((s,i)=>o.push({kind:'shot',f:s.f,name:`screenshot_${String(i+1).padStart(2,'0')}.${ktExt(s.f)}`}));return o}
+function ktPage(d,img){const L=d.theme==='light',ac=d.accent,acInk=ukLum(ukRgb(ac))>.55?'#111':'#fff',lk=L?(ukLum(ukRgb(ac))>.35?hex(ukMix(ukRgb(ac),0,.45)):ac):(ukLum(ukRgb(ac))<.3?hex(ukMix(ukRgb(ac),0xffffff,.45)):ac),t=ktEsc(d.title||'Untitled game'),para=s=>s.split(/\n\s*\n/).map(p=>`<p>${ktEsc(p.trim()).replace(/\n/g,'<br>')}</p>`).join('\n'),
+  row=(k,v)=>v?`<dt>${k}</dt><dd>${v}</dd>`:'',link=(s,label)=>{const u=ktUrl(s);return u?`<a href="${ktEsc(u)}">${ktEsc(label||ktHost(u))}</a>`:ktEsc(s)},
+  social=ktLines(d.social).map(s=>link(s)).join('<br>'),vids=ktLines(d.video).map(s=>ktUrl(s)).filter(Boolean),team=ktLines(d.team),feats=ktLines(d.feat),pix=d.pixel?'image-rendering:pixelated;':'';
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${t} press kit</title>
+<meta name="description" content="${ktEsc(d.short)}">
+<meta property="og:title" content="${t} press kit">
+<meta property="og:description" content="${ktEsc(d.short)}">
+<style>
+:root{--a:${ac};--ai:${acInk};--lk:${lk};--bg:${L?'#f6f5f2':'#111318'};--fg:${L?'#17191e':'#eceef3'};--mute:${L?'#5c616e':'#9ba1ae'};--card:${L?'#ffffff':'#1a1d25'};--line:${L?'#e2e0da':'#2a2e39'}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--lk)}img{max-width:100%;${pix}}
+.hero{display:block;width:100%;max-height:440px;object-fit:cover;background:#000}
+.wrap{max-width:1060px;margin:0 auto;padding:28px 22px 60px}
+.top{display:flex;flex-wrap:wrap;gap:18px 24px;align-items:center;margin-bottom:26px}.top img{max-height:110px;width:auto}
+h1{margin:0;font-size:clamp(28px,5vw,44px);line-height:1.1}.by{color:var(--mute);margin:4px 0 0}
+.lead{font-size:1.15em;margin:0 0 6px}
+.cols{display:grid;grid-template-columns:270px minmax(0,1fr);gap:36px;align-items:start}
+aside{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px;position:sticky;top:16px}
+aside h2{margin-top:0}dl{margin:0}dt{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}dd{margin:0 0 14px;overflow-wrap:anywhere}
+h2{font-size:20px;margin:34px 0 10px;padding-left:10px;border-left:4px solid var(--a)}main>h2:first-child{margin-top:0}
+ul{padding-left:20px}li{margin:4px 0}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}.shots a{display:block;border-radius:6px;overflow:hidden;border:1px solid var(--line)}.shots img{display:block;width:100%}
+.assets{display:flex;flex-wrap:wrap;gap:12px}.assets a{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;text-decoration:none;color:var(--fg);max-width:240px}.assets img{max-height:120px;width:auto;object-fit:contain}
+.btn{display:inline-block;background:var(--a);color:var(--ai);font-weight:600;padding:11px 18px;border-radius:6px;text-decoration:none;margin-top:6px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 18px}
+footer{color:var(--mute);font-size:13px;margin-top:48px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}aside{position:static}}
+</style>
+</head>
+<body>
+${img.art?`<img class="hero" src="${img.art}" alt="${t} key art">`:''}
+<div class="wrap">
+<header class="top">${img.logo?`<img src="${img.logo}" alt="${t} logo">`:''}<div><h1>${t}</h1>${d.studio?`<p class="by">by ${ktEsc(d.studio)}</p>`:''}</div></header>
+<div class="cols">
+<aside>
+<h2>Fact sheet</h2>
+<dl>
+${[row('Developer',ktEsc(d.studio)),row('Release date',ktEsc(d.release)),row('Platforms',ktEsc(d.platforms)),row('Price',ktEsc(d.price)),row('Website',d.web&&link(d.web)),row('Store',d.store&&link(d.store)),row('Press contact',d.email&&link(d.email,d.email)),row('Social',social)].filter(Boolean).join('\n')}
+</dl>
+</aside>
+<main>
+<h2>About</h2>
+${d.short?`<p class="lead">${ktEsc(d.short)}</p>`:''}
+${d.desc?para(d.desc):''}
+${feats.length?`<h2>Features</h2>\n<ul>\n${feats.map(f=>`<li>${ktEsc(f)}</li>`).join('\n')}\n</ul>`:''}
+${vids.length?`<h2>Trailer</h2>\n<ul>\n${vids.map(u=>`<li><a href="${ktEsc(u)}">${ktEsc(ktHost(u))}</a></li>`).join('\n')}\n</ul>`:''}
+${img.shots.length?`<h2>Screenshots</h2>\n<div class="shots">\n${img.shots.map((u,i)=>`<a href="${u}"><img src="${u}" alt="${t} screenshot ${i+1}" loading="lazy"></a>`).join('\n')}\n</div>`:''}
+${img.logo||img.art?`<h2>Logo and art</h2>\n<div class="assets">\n${img.logo?`<a href="${img.logo}" download><img src="${img.logo}" alt="">Logo</a>`:''}${img.art?`<a href="${img.art}" download><img src="${img.art}" alt="">Key art</a>`:''}\n</div>`:''}
+${img.all?`<p><a class="btn" href="${img.all}" download>Download all images (.zip)</a></p>`:''}
+${d.history?`<h2>History</h2>\n${para(d.history)}`:''}
+${team.length?`<h2>Team</h2>\n<ul>\n${team.map(f=>`<li>${ktEsc(f)}</li>`).join('\n')}\n</ul>`:''}
+${d.stream?`<h2>Streaming and videos</h2>\n<p class="note">You may stream ${t} and publish and monetise videos of it on any platform. A link back${d.store||d.web?` to <a href="${ktEsc(ktUrl(d.store)||ktUrl(d.web))}">the game's page</a>`:''} is appreciated.</p>`:''}
+${d.email?`<h2>Contact</h2>\n<p>For review keys, interviews or anything else, email <a href="mailto:${ktEsc(d.email)}">${ktEsc(d.email)}</a>.</p>`:''}
+</main>
+</div>
+<footer>${t} press kit${d.studio?' · © '+ktEsc(d.studio):''}</footer>
+</div>
+</body>
+</html>
+`}
+function ktMd(d){const L=ktLines,o=[`# ${d.title||'Untitled game'}`,'',d.short,'','## Fact sheet',''];
+  [['Developer',d.studio],['Release date',d.release],['Platforms',d.platforms],['Price',d.price],['Website',d.web],['Store',d.store],['Press contact',d.email]].forEach(([k,v])=>{if(v)o.push(`- **${k}**: ${v}`)});
+  if(d.social)o.push(`- **Social**: ${L(d.social).join(', ')}`);
+  if(d.desc)o.push('','## About','',d.desc);if(d.feat)o.push('','## Features','',...L(d.feat).map(f=>'- '+f));if(d.video)o.push('','## Trailer','',...L(d.video).map(f=>'- '+f));
+  if(d.history)o.push('','## History','',d.history);if(d.team)o.push('','## Team','',...L(d.team).map(f=>'- '+f));
+  if(d.stream)o.push('','## Streaming and videos','',`You may stream ${d.title||'the game'} and publish and monetise videos of it on any platform.`);return o.join('\n').replace(/\n{3,}/g,'\n\n')+'\n'}
+function ktSample(){if(KT.sample)return KT.sample;const T=sampleTiles(),scene=(w,h,seed,sky)=>{const c=mk(w,h),g=cx(c),r=rng(seed);const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,sky[0]);gr.addColorStop(1,sky[1]);g.fillStyle=gr;g.fillRect(0,0,w,h);
+    g.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<30;i++)g.fillRect(r()*w|0,r()*h*.5|0,1,1);const gy=h-32;g.fillStyle='#1f4d2c';for(let x=0;x<w;x+=6){const th=10+r()*26|0;g.fillRect(x,gy-th,6,th)}
+    for(let x=0;x<w;x+=16){g.drawImage(T[0],x,gy);g.drawImage(T[r()<.3?4:1],x,gy+16)}for(let i=0;i<3;i++)g.drawImage(SLF[(seed+i*3)%8],(30+i*90+r()*30)|0,gy-28);
+    g.fillStyle='#ffd23f';for(let i=0;i<5;i++){const x=r()*w|0,y=(20+r()*(gy-50))|0;g.globalAlpha=.25;g.fillRect(x-2,y-2,5,5);g.globalAlpha=1;g.fillRect(x,y,1,1)}return c},up=(c,s)=>{const o=mk(c.width*s,c.height*s),g=cx(o);g.imageSmoothingEnabled=false;g.drawImage(c,0,0,o.width,o.height);return o};
+  const lw=cx(mk(1,1));lw.font='700 24px "Pixelify Sans"';const logo=mk(Math.ceil(lw.measureText('Moss & Ember').width)+10,40),lg=cx(logo);lg.font='700 24px "Pixelify Sans"';lg.textBaseline='middle';lg.fillStyle='#140f22';lg.fillText('Moss & Ember',6,23);lg.fillStyle='#ffd23f';lg.fillText('Moss & Ember',4,20);
+  const shots=[[1,['#1b2a4a','#3b5d8a']],[2,['#3a1f4a','#c76b6b']],[3,['#0f2a2a','#2f7d6c']]].map(([s,k])=>up(scene(320,180,s,k),4).toDataURL());
+  return KT.sample={art:up(scene(480,160,7,['#24163a','#7a4a8a']),3).toDataURL(),logo:up(logo,3).toDataURL(),shots}}
+function ktUrls(){const own=!!(KT.logo||KT.art||KT.shots.length);if(own)return{logo:KT.logo&&KT.logo.u,art:KT.art&&KT.art.u,shots:KT.shots.map(s=>s.u),all:'#'};const s=ktSample();return{...s,all:'#'}}
+function ktList(){const it=[...(KT.logo?[['logo','Logo',KT.logo]]:[]),...(KT.art?[['art','Key art',KT.art]]:[]),...KT.shots.map((s,i)=>['shot'+i,'Screenshot '+(i+1),s])];
+  $('ktImgs').innerHTML=it.map(([k,l,s])=>`<li><span>${l}: ${ktEsc(s.f.name)}</span> <button class="btn" type="button" data-kt="${k}">Remove</button></li>`).join('')}
+function ktShow(){clearTimeout(KT.timer);KT.timer=setTimeout(()=>{const fr=$('ktFrame'),y=fr.contentWindow?fr.contentWindow.scrollY:0;const blank=!KTF.some(id=>$(id).value.trim()),pics=!!(KT.logo||KT.art||KT.shots.length);
+  fr.onload=()=>{try{fr.contentWindow.scrollTo(0,y);fr.contentDocument.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault()})}catch(e){}};fr.srcdoc=ktPage(ktData(true),ktUrls());
+  $('ktCap').textContent=blank&&!pics?'Showing a made-up sample game. Start typing to replace it.':!pics?'Sample pictures shown until you add your own.':blank?'Sample text shown until you type your own.':'Your press page. Links are disabled in the preview.';
+  const n=$('ktShort').value.length;$('ktShortN').textContent=`${n}/300`;try{const o={};KTF.forEach(id=>o[id]=$(id).value);o.stream=$('ktStream').checked;o.accent=$('ktAccent').value;o.theme=$('ktTheme').value;o.pixel=$('ktPixel').checked;localStorage.setItem('kbPressKit',JSON.stringify(o))}catch(e){}},120)}
+try{const o=JSON.parse(localStorage.getItem('kbPressKit')||'null');if(o){KTF.forEach(id=>{if(typeof o[id]==='string')$(id).value=o[id]});$('ktStream').checked=o.stream!==false;if(o.accent)$('ktAccent').value=o.accent;if(o.theme)$('ktTheme').value=o.theme;$('ktPixel').checked=o.pixel!==false}}catch(e){}
+[...KTF,'ktStream','ktAccent','ktTheme','ktPixel'].forEach(id=>$(id).addEventListener('input',ktShow));
+const ktAdd=f=>({f,u:URL.createObjectURL(f)});
+$('ktLogoIn').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(KT.logo)URL.revokeObjectURL(KT.logo.u);KT.logo=ktAdd(f);ktList();ktShow()};
+$('ktArtIn').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(KT.art)URL.revokeObjectURL(KT.art.u);KT.art=ktAdd(f);ktList();ktShow()};
+$('ktShotsIn').onchange=e=>{const fs=[...e.target.files].filter(isImageFile);e.target.value='';KT.shots.push(...fs.map(ktAdd));ktList();ktShow();if(fs.length)toast(`Added ${fs.length} screenshot${fs.length>1?'s':''}`)};
+$('ktImgs').addEventListener('click',e=>{const b=e.target.closest('button[data-kt]');if(!b)return;const k=b.dataset.kt;let s;if(k==='logo'){s=KT.logo;KT.logo=null}else if(k==='art'){s=KT.art;KT.art=null}else{s=KT.shots.splice(+k.slice(4),1)[0]}if(s)URL.revokeObjectURL(s.u);ktList();ktShow()});
+$('ktReset').onclick=()=>{KTF.forEach(id=>$(id).value='');ktShow();toast('Fields cleared')};
+const ktSlug=()=>(($('ktTitle').value.trim()||'game').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||'game');
+$('ktMd').onclick=()=>{if(!$('ktTitle').value.trim())return toast("Add your game's title first");save(ktSlug()+'_factsheet.md',ktMd(ktData(false)))};
+$('ktZip').onclick=async()=>{if(!$('ktTitle').value.trim())return toast("Add your game's title first");const d=ktData(false),files=ktFiles(),slug=ktSlug(),allName=slug+'_images.zip',out=[];
+  const img={logo:null,art:null,shots:[],all:files.length?allName:null};files.forEach(f=>{const p='images/'+f.name;if(f.kind==='logo')img.logo=p;else if(f.kind==='art')img.art=p;else img.shots.push(p)});
+  out.push({name:slug+'_press_kit/index.html',data:ktPage(d,img)},{name:slug+'_press_kit/factsheet.md',data:ktMd(d)});files.forEach(f=>out.push({name:slug+'_press_kit/images/'+f.name,data:f.f}));
+  if(files.length)out.push({name:slug+'_press_kit/'+allName,data:await zip(files.map(f=>({name:f.name,data:f.f})))});
+  save(slug+'_press_kit.zip',await zip(out));if(!files.length)toast('No pictures added, so the page has none')};
+function ktRender(){ktList();ktShow()}
+
 /* ---------- routing, loading, drop ---------- */
 const PAL={k:'#1a1326',w:'#f3effd',y:'#ffd23f',r:'#ff5a4e',g:'#4cc46e',b:'#4d8bff',p:'#9b6bff',c:'#3fd0e0',s:'#8a8f98',d:'#4a4458',n:'#9b6a45'};
 const ICONS={sheet:`kkkkkkkkkk|kbbbkkbbbk|kbgbkkbggk|kbbbkkbbbk|kkkkkkkkkk|kkkkkkkkkk|kbbbkkbbbk|kggbkkbgbk|kbbbkkbbbk|kkkkkkkkkk`,
@@ -3676,6 +3831,7 @@ pivot:`...r......|...r......|..kwkkkk..|rrwrrrrr..|..krbbbk..|..krbgbk..|..krbbb
 dice:`..........|..kkkkkk..|.kwwwwwwk.|.kwkwwkwk.|.kwwwwwwk.|.kwwkwwwk.|.kwwwwwwk.|.kwkwwkwk.|..kkkkkk..|..........`,
 viewport:`..........|kkkkkkkkkk|kbbccccbbk|kbbccccbbk|kbbcyccbbk|kbbccccbbk|kkkkkkkkkk|....kk....|..kkkkkk..|..........`,
 vfx:`..r....r..|...r..r...|.r.yyyy.r.|..yywwyy..|..ywwwwy..|..ywwwwy..|..yywwyy..|.r.yyyy.r.|...r..r...|..r....r..`,
+press:`..........|.wwwwwwww.|.wyyyyyyw.|.wyyyyyyw.|.wwwwwwww.|.wkkkkkkw.|.wwwwwwww.|.wkkkkwww.|.wwwwwwww.|..........`,
 names:`..........|.yyyyyyyy.|.yddddddy.|.yyyyyyyy.|..........|.wwwwwwww.|.wkkkkkkw.|.wwwwwwww.|..........|..........`,
 prompt:`..........|.kkkkkkkk.|.kwwwwwwk.|.kwwkkwwk.|.kwkwwkwk.|.kwkkkkwk.|.kwkwwkwk.|.kddddddk.|.kkkkkkkk.|..........`,
 uikit:`kkkkkkkkkk|kyyyyyyyyk|kddddddddk|kdkkkkkkdk|kdkccccdk.|kdkkkkkkdk|kdddrrrddk|kddrrrrrdk|kkkkkkkkkk|..........`,
@@ -3687,9 +3843,9 @@ const CATS=[
   ['Levels & maps','#76db97','layers',['level','auto','tiles','para','seamless','viewport']],
   ['Game design','#ffb877','design',['xp','loot','dice','names','ease','shake']],
   ['UI & audio','#76dbe8','audio',['uikit','prompt','nine','sfx','music']],
-  ['Publishing','#f3d675','ship',['steam','icon']]
+  ['Publishing','#f3d675','ship',['steam','icon','press']]
 ];
-const EX={names:'9 kinds · 7 sounds · Godot · Unity',prompt:'Keyboard · Xbox · PlayStation · Godot · Unity',uikit:'Godot theme · 9-slice PNGs',pivot:'Pixel origin · Unity · Godot',dice:'Exact counts · CSV',viewport:'Integer fit · Letterbox · JSON',sheet:'Godot · Unity · GameMaker · GIF',pack:'JSON atlas · Godot textures',scale:'Nearest · Scale2x · Scale3x',fix:'AI art → true 1× pixels',palette:'.gpl · .pal · .hex',fx:'Outline · flash · shadow',normal:'Godot and Unity lighting',coll:'Godot scene · Unity C#',tiles:'Tiled .tmj · CSV',auto:'Godot TileSet · RPG Maker A2',seamless:'Find seams before players do',font:'BMFont .fnt for Godot',sfx:'WAV · 7 presets',steam:'Steam · itch.io · Google Play',anim:'GIF · WebP · MP4 → PNG sheet',nine:'Godot · Unity · GameMaker · CSS',ramp:'Hue shifting · .gpl · .hex',rot:'RotSprite · 8/16/32 directions',para:'Godot Parallax2D · Unity',icon:'PNG · Windows .ico · macOS .icns',xp:'GDScript · C# · GML · CSV',loot:'Drop odds · GDScript · C# · GML',level:'Godot TileMapLayer · Tiled',music:'Chiptune · seamless WAV loops',hit:'Startup · active · recovery',vfx:'9 effects · sheet · GIF',ease:'Bézier · GDScript · C# · CSS',shake:'Godot Camera2D · Unity · 9 languages'};
+const EX={press:'Hostable page · Images zip · Fact sheet',names:'9 kinds · 7 sounds · Godot · Unity',prompt:'Keyboard · Xbox · PlayStation · Godot · Unity',uikit:'Godot theme · 9-slice PNGs',pivot:'Pixel origin · Unity · Godot',dice:'Exact counts · CSV',viewport:'Integer fit · Letterbox · JSON',sheet:'Godot · Unity · GameMaker · GIF',pack:'JSON atlas · Godot textures',scale:'Nearest · Scale2x · Scale3x',fix:'AI art → true 1× pixels',palette:'.gpl · .pal · .hex',fx:'Outline · flash · shadow',normal:'Godot and Unity lighting',coll:'Godot scene · Unity C#',tiles:'Tiled .tmj · CSV',auto:'Godot TileSet · RPG Maker A2',seamless:'Find seams before players do',font:'BMFont .fnt for Godot',sfx:'WAV · 7 presets',steam:'Steam · itch.io · Google Play',anim:'GIF · WebP · MP4 → PNG sheet',nine:'Godot · Unity · GameMaker · CSS',ramp:'Hue shifting · .gpl · .hex',rot:'RotSprite · 8/16/32 directions',para:'Godot Parallax2D · Unity',icon:'PNG · Windows .ico · macOS .icns',xp:'GDScript · C# · GML · CSV',loot:'Drop odds · GDScript · C# · GML',level:'Godot TileMapLayer · Tiled',music:'Chiptune · seamless WAV loops',hit:'Startup · active · recovery',vfx:'9 effects · sheet · GIF',ease:'Bézier · GDScript · C# · CSS',shake:'Godot Camera2D · Unity · 9 languages'};
 const FEATURED={
   sheet:'Slice and animate a sprite sheet',
   fix:'Restore a crisp pixel grid',
@@ -4744,7 +4900,7 @@ async function renderHome(){
 let sceneF=0,sceneT=0;
 
 const drawn={};
-function render(t){if(t==='home')return renderHome();if(t==='uikit')return ukRender();if(t==='prompt')return ipRender();if(t==='names')return ngRender();if(t==='pivot')return drawPivot();if(t==='dice')return drawDice();if(t==='viewport')return drawViewport();if(t==='sheet')drawSheet();else if(t==='pack')pack();else if(t==='scale')doScale();else if(t==='palette')plExtract();else if(t==='normal')doNormal();else if(t==='tiles'){RP.src=RP.src||sampleMap();rip()}else if(t==='seamless'){SM.src=SM.src||sampleBrick();doSeam()}else if(t==='font')buildFont();else if(t==='sfx'){sfUI();sfDraw()}else if(t==='auto'){if(!AT.src){AT.src=sampleAuto();atIsland()}atAll()}else if(t==='steam')stInit();else if(t==='fix'){if(!FXX.src){FXX.src=sampleFake();fxApply(fxDetect())}else fxRun()}else if(t==='fx')efRun();else if(t==='coll'){CO.src=CO.src||sampleRock();coRun()}else if(t==='anim'){if(!AN.raw)anSample();anBuild()}else if(t==='ramp')rmRender();else if(t==='shake')skRender();else if(t==='ease'){EZ.t0=performance.now();ezRender()}else if(t==='vfx'){if(!VX.p)vxLoad('explosion');else vxBuild()}else if(t==='rot'){RO.src=RO.src||sampleShip();roRun()}else if(t==='para'){if(!PA.layers.length&&!PA.init){PA.init=1;PA.layers=sampleLayers();paList()}paAll()}else if(t==='icon'){IC.src=IC.src||sampleIcon();icRun()}else if(t==='xp')xpRender();else if(t==='hit'){if(!S.info)drawSheet();if(!HB.init){HB.init=true;hbSample()}hbDraw()}else if(t==='music'){if(!MU.rolled){MU.rolled=1;muRoll('adventure')}else muDraw()}else if(t==='level'){atReady();if(!LV.g){lvResize(false);lvGen('islands');LV.hist=[]}else lvDraw()}else if(t==='loot'){if(!$('ltList').children.length)ltList();ltRender()}else if(t==='nine'){if(!NS.src){NS.src=samplePanel();nsGuess()}else nsRun()}}
+function render(t){if(t==='home')return renderHome();if(t==='uikit')return ukRender();if(t==='prompt')return ipRender();if(t==='names')return ngRender();if(t==='press')return ktRender();if(t==='pivot')return drawPivot();if(t==='dice')return drawDice();if(t==='viewport')return drawViewport();if(t==='sheet')drawSheet();else if(t==='pack')pack();else if(t==='scale')doScale();else if(t==='palette')plExtract();else if(t==='normal')doNormal();else if(t==='tiles'){RP.src=RP.src||sampleMap();rip()}else if(t==='seamless'){SM.src=SM.src||sampleBrick();doSeam()}else if(t==='font')buildFont();else if(t==='sfx'){sfUI();sfDraw()}else if(t==='auto'){if(!AT.src){AT.src=sampleAuto();atIsland()}atAll()}else if(t==='steam')stInit();else if(t==='fix'){if(!FXX.src){FXX.src=sampleFake();fxApply(fxDetect())}else fxRun()}else if(t==='fx')efRun();else if(t==='coll'){CO.src=CO.src||sampleRock();coRun()}else if(t==='anim'){if(!AN.raw)anSample();anBuild()}else if(t==='ramp')rmRender();else if(t==='shake')skRender();else if(t==='ease'){EZ.t0=performance.now();ezRender()}else if(t==='vfx'){if(!VX.p)vxLoad('explosion');else vxBuild()}else if(t==='rot'){RO.src=RO.src||sampleShip();roRun()}else if(t==='para'){if(!PA.layers.length&&!PA.init){PA.init=1;PA.layers=sampleLayers();paList()}paAll()}else if(t==='icon'){IC.src=IC.src||sampleIcon();icRun()}else if(t==='xp')xpRender();else if(t==='hit'){if(!S.info)drawSheet();if(!HB.init){HB.init=true;hbSample()}hbDraw()}else if(t==='music'){if(!MU.rolled){MU.rolled=1;muRoll('adventure')}else muDraw()}else if(t==='level'){atReady();if(!LV.g){lvResize(false);lvGen('islands');LV.hist=[]}else lvDraw()}else if(t==='loot'){if(!$('ltList').children.length)ltList();ltRender()}else if(t==='nine'){if(!NS.src){NS.src=samplePanel();nsGuess()}else nsRun()}}
 function go(t,push){
   if(t!=='home'&&!Object.hasOwn(TN,t))t='home';
   const home=t==='home';
