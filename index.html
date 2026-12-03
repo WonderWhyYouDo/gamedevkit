@@ -1271,8 +1271,8 @@ body { --hi:rgba(255,255,255,.05) }
   body.mode-launcher .work > .viewport { overflow:auto }
   body.mode-launcher .preview-col > .viewport { flex:1 1 auto; min-height:calc(var(--pane-h) * .42); overflow:auto; scrollbar-width:thin }
   body.mode-launcher .preview-col > .export-dock { flex:0 0 auto; max-height:calc(var(--pane-h) * .55); overflow-y:auto; scrollbar-width:thin }
-  body.mode-launcher .export-dock > :is(.btn.pri,.btns:has(.btn.pri)) { position:sticky; bottom:-14px; z-index:1; margin-bottom:-14px; padding-block:6px 14px; background:var(--panel) }
-  body.mode-launcher .export-dock > .btn.pri { box-shadow:0 -8px 0 var(--panel),0 14px 0 var(--panel) }
+  body.mode-launcher .export-dock > .btns:has(.btn.pri) { position:sticky; bottom:-14px; z-index:1; margin-bottom:-14px; padding-block:6px 14px; background:var(--panel) }
+  body.mode-launcher .export-dock > .btn.pri { position:sticky; bottom:0; z-index:1; box-shadow:0 -8px 0 var(--panel),0 14px 0 var(--panel) }
   body.mode-launcher .work .viewport > h3 { position:sticky; top:0; z-index:2; background:var(--panel) }
 }
 @media(max-width:940px) { .preview-col { display:contents } .work > .ctl { order:0 } .export-dock { order:1 } }
