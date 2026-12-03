@@ -1,10 +1,10 @@
 # Gamekit
 
-65 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and the page makes no requests to any other site: fonts are bundled, and there are no analytics or trackers.
+66 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and the page makes no requests to any other site: fonts are bundled, and there are no analytics or trackers.
 
-It comes in light and dark themes, or follows your system setting: use the sun, moon and screen icons at the top right. Text meets WCAG AA contrast in both themes.
+Launcher opens one tool at a time and gives you a searchable directory, pinned tools and recent files. Switch to Classic to scroll through all the editors. The Simple and Retro styles are independent of light, dark and system colors. Share a tool directly with a hash link such as `#sprite-sheet-studio`.
 
-Open `index.html` in a browser, or host the project on any static host. The 55 original tools are bundled in the page. Keep the `gamekit-3d*` files and the `vendor/` directory next to it so the 3D editors can load on demand. When hosted, `sw.js` caches the main app after the first visit and each wave of 3D files the first time you open one of its editors online.
+Open `index.html` in a browser or serve it from any static host. The app, editors and fonts are bundled in the page. Keep `three.min.js` beside it for the model viewers. When hosted, the service worker caches the app on the first visit and the 3D runtime when you first open a model viewer.
 
 ## Tools
 
@@ -88,7 +88,9 @@ Open `index.html` in a browser, or host the project on any static host. The 55 o
 - **Lighting and Fog Lab** previews sun, exposure, ambient light and distance fog on the sample ruins or an imported model. Export a Godot Environment and sun scene, a Unity helper or JSON.
 - **Third-Person Camera Lab** tunes distance, shoulder offset, damping, camera collision and sprint FOV on a playable course. It can use the jump tuning settings and exports Godot SpringArm3D or Unity camera code.
 
-Wave 2 uses a bundled Three.js viewer and loads it only when a Wave 2 editor opens. To open a model with external dependencies, select its textures, BIN or MTL files together with the model. Use a self-contained, uncompressed GLB when possible. Remote texture URLs and Draco, Meshopt and KTX2 decoders are outside this build.
+- **3D Model & Voxel Turntable** orbits local GLB, glTF, OBJ and MagicaVoxel VOX models with wireframe and flat shading. Bake transparent PNG direction sheets or send them to Sprite Sheet Studio. Gamekit recognizes FBX on drop and directs you to convert it to GLB or OBJ.
+
+Gamekit loads the local Three.js runtime on demand for viewers that need it. To open a model with external dependencies, select its textures, BIN or MTL files together with the model. Use a self-contained, uncompressed GLB when possible. Remote texture URLs and Draco, Meshopt and KTX2 decoders are outside this build.
 
 ## Engines
 
@@ -112,13 +114,14 @@ Godot, Unity, GameMaker, Defold, Phaser, LÖVE, Bevy, Unreal, MonoGame, pygame, 
 Upload these files to any static host, all in the same folder:
 
 - `index.html`: the app
+- `three.min.js`: local runtime for model viewers
 - `sw.js`: offline support (optional; the app works without it)
 - `og.png`: the picture shown when someone shares a link
 - `apple-touch-icon.png`: the icon for "Add to Home Screen"
 
 Cloudflare Pages (the live site): Workers & Pages → Create → Pages → Connect to Git, pick this repository, set the project name to `gamedevkit`, framework preset None, no build command, build output directory `/`. The site is at `https://gamedevkit.pages.dev/` and redeploys on every push to the production branch. Leave Cloudflare Web Analytics and Rocket Loader off: they add scripts to the page.
 
-The Wave 2 runtime bundle is checked in, so the deployed site is still buildless. To regenerate `vendor/gamekit-three.js` after changing the pinned libraries or `tooling/three-entry.js`, run `npm ci` and `npm run build:three`. Three.js is distributed under the MIT license in `vendor/THREE-LICENSE.txt`.
+The bundled Three.js runtime is distributed under the MIT license in `vendor/THREE-LICENSE.txt`.
 
 Any other static host works too (GitHub Pages, Netlify, itch.io). If the site moves to another address, change the two `og.png` addresses near the top of `index.html` (`og:image` and `twitter:image`) to match. Link previews need the full address.
 

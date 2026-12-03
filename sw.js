@@ -1,16 +1,12 @@
 // Gamekit offline support. The page registers this when it is served over http(s).
 // Network first, so a new version shows up as soon as you are online; the cached copy is used offline.
-const CACHE = 'gamekit-v31';
+const CACHE = 'gamekit-v32';
 const CORE = ['./', 'index.html', 'apple-touch-icon.png'];
-const THREE = ['gamekit-3d.js','gamekit-3d.css'];
-const MODEL_TOOLS = ['gamekit-3d.css','vendor/gamekit-three.js','gamekit-3d-viewer.js','gamekit-3d-wave2.js'];
-
 self.addEventListener('message', e => {
-  const files = e.data === 'gamekit-cache-3d' ? THREE : e.data === 'gamekit-cache-3d-wave2' ? MODEL_TOOLS : null;
-  if (!files) return;
-  e.waitUntil(caches.open(CACHE).then(cache => Promise.all(files.map(async path => {
-    if (!await cache.match(path)) await cache.add(path);
-  }))).catch(() => {}));
+  if (e.data !== 'gamekit-cache-three') return;
+  e.waitUntil(caches.open(CACHE).then(async cache => {
+    if (!await cache.match('./three.min.js')) await cache.add('./three.min.js');
+  }).catch(() => {}));
 });
 
 self.addEventListener('install', e => {
@@ -29,7 +25,7 @@ self.addEventListener('fetch', e => {
   e.respondWith(
     fetch(req)
       .then(res => {
-        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+        if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {})); }
         return res;
       })
       .catch(() => caches.match(req, { ignoreSearch: true })
