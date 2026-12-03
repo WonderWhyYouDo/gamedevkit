@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gamekit game dev tools</title>
-<meta name="description" content="55 free game dev tools that run in your browser: sprite sheets, pixel VFX, autotiles, dungeon and level generators, jump tuning, colour grading LUTs, normal maps, Steam art and more. Exports for Godot, Unity, GameMaker, Phaser, LÖVE, Bevy and more. Nothing uploads.">
+<meta name="description" content="65 free game dev tools in your browser, from sprite sheets and pixel VFX to voxel models, PBR textures, skyboxes, terrain, and more. Exports for Godot, Unity, GameMaker, Phaser, LÖVE, Bevy and more. Nothing uploads.">
 <meta property="og:title" content="Gamekit: free game dev tools in your browser">
-<meta property="og:description" content="55 free tools: sprite sheets, pixel VFX, autotiles, dungeon generation, jump tuning, colour grading and Steam art. Exports for Godot, Unity, GameMaker and 10 more engines. Nothing uploads.">
+<meta property="og:description" content="65 free game dev tools for pixel art, level design, audio, 3D terrain, voxel models, textures, and more. Exports for Godot, Unity, GameMaker and 10 more engines. Nothing uploads.">
 <meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <!-- Social preview image: link previews need an absolute URL. Change this if you host somewhere other than GitHub Pages. -->
 <meta property="og:image" content="https://gamedevkit.pages.dev/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Gamekit: free game dev tools in your browser"><meta name="twitter:image" content="https://gamedevkit.pages.dev/og.png">
@@ -220,7 +220,7 @@ label.f:has(select)::after { right:12px; bottom:18px }
   --bg:#101116; --bg2:#13151c; --panel:#191c24; --panel2:#232732;
   --ink:#f4f4f0; --mute:#a6aab8; --line:#303441; --edge:#0d0e13;
   --gold:#dbfc67; --accInk:#191e0b; --chk1:#141720; --chk2:#1b1e27;
-  --cat0:#ff957e; --cat1:#bb9dff; --cat2:#76db97; --cat3:#ffb877; --cat4:#76dbe8; --cat5:#f3d675;
+  --cat0:#ff957e; --cat1:#bb9dff; --cat2:#76db97; --cat3:#ffb877; --cat4:#76dbe8; --cat5:#f3d675; --cat6:#aabfff;
   --chrome:#13151b; --chrome-line:#282b35; --hover:#303646; --hover-line:#778097; --mixto:white;
   --btn:#1b1f29; --tagl:#bdc2cf; --navsel:#161820; --ws1:#1b1d28; --ws2:#151820; --card2:#1b1f29;
   --hero-bg:#111620; --hero-rgb:17,22,32; --tchk1:#12151c; --tchk2:#171b24; --shadow:#080910c9;
@@ -237,7 +237,7 @@ label.f:has(select)::after { right:12px; bottom:18px }
   --bg:#f3f3ef; --bg2:#f7f7f4; --panel:#ffffff; --panel2:#ebebe5;
   --ink:#15161b; --mute:#575c67; --line:#d2d2ca; --edge:#c3c3ba;
   --gold:#496d00; --accInk:#ffffff; --chk1:#ecebe6; --chk2:#e3e2dc;
-  --cat0:#b33a25; --cat1:#6d45d1; --cat2:#1a7442; --cat3:#a04d00; --cat4:#086c7b; --cat5:#7a5c00;
+  --cat0:#b33a25; --cat1:#6d45d1; --cat2:#1a7442; --cat3:#a04d00; --cat4:#086c7b; --cat5:#7a5c00; --cat6:#4553a3;
   --chrome:#fbfbf9; --chrome-line:#dcdcd4; --hover:#dfdfd8; --hover-line:#8a8f9a; --mixto:black;
   --btn:#ffffff; --tagl:#3d414a; --navsel:#f1f1ec; --ws1:#ffffff; --ws2:#f8f8f5; --card2:#fbfbf9;
   --hero-bg:#f3f3ef; --hero-rgb:243,243,239; --tchk1:#ecebe6; --tchk2:#e3e2dc; --shadow:#2a2a3040;
@@ -949,7 +949,7 @@ body[data-browsing=true] .library { margin-top:0; padding-top:0; border-top:0 }
       <div class="hero-copy">
         <p class="eyebrow"><span class="hero-pixel" aria-hidden="true"></span> Gamekit</p>
         <h1 id="heroTitle">Make worlds.<br><span>Ship games.</span></h1>
-        <p class="tagl"><span id="toolCount">55</span> free game dev tools. Make sprites, build levels, and ship your game.</p>
+        <p class="tagl"><span id="toolCount">65</span> free game dev tools. Make sprites, build levels, and ship your game.</p>
         <div class="hero-actions">
           <button class="action primary" type="button" data-browse><span data-icon="grid"></span>Browse tools</button>
           <label class="action drop" id="drop"><span data-icon="upload"></span>Open a file<input class="sr-only" type="file" id="dropIn" multiple accept="image/*,video/*,audio/*,.vox,.ttf,.otf,.woff,.woff2,.gamekit,.kitbash" aria-describedby="assetHint"></label>
@@ -2589,6 +2589,18 @@ Expert, 28, 2, 1.18</textarea></label>
 <script>
 {
 const $=id=>document.getElementById(id);
+const TOOLS3D=[
+ ['voxel','Voxel Modeller','Paint blocks and export merged meshes or sprite slices'],
+ ['pbr','PBR Material Maker','Build material maps from one texture'],
+ ['skybox','Skybox Converter','Convert panoramas, cube faces and crosses'],
+ ['trim','Trim Sheet Designer','Plan texture strips and test wall UVs'],
+ ['terrain','Heightmap Terrain Forge','Generate, erode and paint landscapes'],
+ ['baker','Model to Sprite Baker','Bake animated model directions into pixel sprites'],
+ ['inspect3d','Model Inspector','Check meshes, texture budgets and geometry errors'],
+ ['toon3d','Toon Shader Studio','Tune cel shading, rim light and outlines'],
+ ['light3d','Lighting and Fog Lab','Preview time of day, lighting, fog and exposure'],
+ ['camera3d','Third-Person Camera Lab','Play a test course and tune a follow camera']
+];
 const TOOLS=[
  ['sheet','Sprite sheet studio','Slice, preview, export'],
  ['anim','GIF to sprite sheet','GIF or video → sheet'],
@@ -2644,7 +2656,8 @@ const TOOLS=[
  ['wfc','Wave function collapse','Learn tile rules and generate maps'],
  ['heat','Playtest heatmap','See deaths, bottlenecks and player paths'],
  ['economy','Economy simulator','Wallets, upgrades and grind walls'],
- ['adaptive','Adaptive music mixer','Stems, intensity, sync and stingers']];
+ ['adaptive','Adaptive music mixer','Stems, intensity, sync and stingers'],
+ ...TOOLS3D];
 let cur=null;
 
 /* ---------- shared helpers ---------- */
@@ -2815,10 +2828,23 @@ function heights(){const c=NM.src,W=c.width,H=c.height,d=pix(c).data,mode=$('nmM
  for(let i=0;i<W*H;i++){if(!d[i*4+3])continue;const b=Math.min(D[i],bev)/bev,l=(.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2])/255;h[i]=mode==='bevel'?b:mode==='lum'?l:.65*Math.sqrt(b)+.35*l}
  let r=num('nmBl')|0,cur=h;while(r-->0){const n=new Float32Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let s=0,k=0;for(let j=-1;j<=1;j++)for(let q=-1;q<=1;q++){const X=x+q,Y=y+j;if(X>=0&&Y>=0&&X<W&&Y<H){s+=cur[Y*W+X];k++}}n[y*W+x]=d[(y*W+x)*4+3]?s/k:0}cur=n}
  return cur}
+function heightNormals(h,W,H,strength,wrap=false){
+  const heightAt=wrap?(x,y)=>h[((y+H)%H)*W+((x+W)%W)]:
+    (x,y)=>h[Math.min(H-1,Math.max(0,y))*W+Math.min(W-1,Math.max(0,x))];
+  const normals=new Float32Array(W*H*3);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const i=(y*W+x)*3;
+    const gx=(heightAt(x+1,y-1)+2*heightAt(x+1,y)+heightAt(x+1,y+1))-(heightAt(x-1,y-1)+2*heightAt(x-1,y)+heightAt(x-1,y+1));
+    const gy=(heightAt(x-1,y+1)+2*heightAt(x,y+1)+heightAt(x+1,y+1))-(heightAt(x-1,y-1)+2*heightAt(x,y-1)+heightAt(x+1,y-1));
+    const nx=-gx*strength,ny=gy*strength,length=Math.hypot(nx,ny,1);
+    normals[i]=nx/length;normals[i+1]=ny/length;normals[i+2]=1/length;
+  }
+  return normals;
+}
 function doNormal(){const c=NM.src,W=c.width,H=c.height,d=pix(c).data,h=heights(),s=num('nmS',2),flip=$('nmFlip').checked;$('nmSv').textContent=s.toFixed(1);$('nmBv').textContent=$('nmB').value+' px';$('nmBlv').textContent=$('nmBl').value;
- const hv=(x,y)=>h[Math.min(H-1,Math.max(0,y))*W+Math.min(W-1,Math.max(0,x))],N=new Float32Array(W*H*3),out=mk(W,H),od=cx(out).createImageData(W,H),o=od.data;
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,gx=(hv(x+1,y-1)+2*hv(x+1,y)+hv(x+1,y+1))-(hv(x-1,y-1)+2*hv(x-1,y)+hv(x-1,y+1)),gy=(hv(x-1,y+1)+2*hv(x,y+1)+hv(x+1,y+1))-(hv(x-1,y-1)+2*hv(x,y-1)+hv(x+1,y-1));
-  let nx=-gx*s,ny=gy*s,nz=1;const L=Math.hypot(nx,ny,nz);nx/=L;ny/=L;nz/=L;N[i*3]=nx;N[i*3+1]=ny;N[i*3+2]=nz;
+ const N=heightNormals(h,W,H,s),out=mk(W,H),od=cx(out).createImageData(W,H),o=od.data;
+ for(let i=0;i<W*H;i++){
+  const nx=N[i*3],ny=N[i*3+1],nz=N[i*3+2];
   o[i*4]=Math.round((nx*.5+.5)*255);o[i*4+1]=Math.round(((flip?-ny:ny)*.5+.5)*255);o[i*4+2]=Math.round((nz*.5+.5)*255);o[i*4+3]=d[i*4+3]}
  cx(out).putImageData(od,0,0);NM.N=N;NM.out=out;NM.base=d;const z=fit(W,Math.min(560,stageW('nmOut')),8);NM.z=z;show($('nmOut'),out,z);const v=$('nmLit');v.width=W*z;v.height=H*z;NM.lit=mk(W,H);light()}
 function light(){if(!NM.N)return;const W=NM.src.width,H=NM.src.height,N=NM.N,d=NM.base,lp=NM.light||{x:W*(.5+.45*Math.cos(NM.auto)),y:H*(.5+.45*Math.sin(NM.auto))},lz=Math.max(W,H)*.35,g=cx(NM.lit),id=g.createImageData(W,H),o=id.data;
@@ -3465,7 +3491,7 @@ $('lvBundleDownload').addEventListener('click',async e=>{
 /* ---------- engine support ---------- */
 const ENGINES=[['godot','Godot'],['unity','Unity'],['gamemaker','GameMaker'],['defold','Defold'],['phaser','Phaser'],['love','LÖVE'],['bevy','Bevy'],['unreal','Unreal'],['monogame','MonoGame'],['pygame','pygame'],['construct','Construct 3'],['gdevelop','GDevelop'],['rpgmaker','RPG Maker']];
 let ENG=null;try{ENG=localStorage.getItem('kbEngine')}catch(e){}
-function applyEngine(){$('engineSelect').value=ENG||'';if(!ENG)return;
+function applyEngine(){$('engineSelect').value=ENG||'';window.Gamekit3D?.engine(ENG);window.GamekitWave2?.engine(ENG);if(!ENG)return;
  document.querySelectorAll('select[data-engsel]').forEach(sel=>{const o=[...sel.options].find(o=>(o.dataset.e||'').split(' ').includes(ENG));if(o&&sel.value!==o.value){sel.value=o.value;sel.dispatchEvent(new Event('input'))}})}
 const luaS=t=>JSON.stringify(t).replace(/\\u([0-9a-fA-F]{4})/g,(m,h)=>'\\'+parseInt(h,16));
 const rsS=t=>JSON.stringify(t).replace(/\\u([0-9a-fA-F]{4})/g,(m,h)=>'\\u{'+h+'}');
@@ -4739,7 +4765,12 @@ const JT={p:{},pl:{x:2,y:8,vx:0,vy:0,on:false,coy:0,buf:0,air:0,cut:false,face:1
   [[57,1],[61,2],[65,3],[69,4],[73,5],[77,6]].forEach(([x,h])=>{for(let y=0;y<h;y++){set(x,10-y);set(x+1,10-y)}});for(let y=0;y<H;y++){set(0,y);set(W-1,y)}
   JT.map=m;JT.labels=[[10,'2'],[18.5,'3'],[28,'4'],[38.5,'5'],[50,'6']].map(([x,t])=>({x,y:10.4,t:t+' tiles'})).concat([[58,1],[62,2],[66,3],[70,4],[74,5],[78,6]].map(([x,h])=>({x:x+1,y:10-h-.4,t:h+''})))})();
 const jtSolid=(x,y)=>x<0||x>=JT.W||(y>=0&&y<JT.H&&JT.map[(y|0)*JT.W+(x|0)]===1);
-function jtRead(){const p=JT.p;JT_IDS.forEach(k=>p[k]=+$('jt'+k).value);p.Air=+$('jtAir').value;p.tile=Math.max(1,num('jtTile',16));p.g=2*p.H/(p.T*p.T);p.v=2*p.H/p.T;p.gf=p.g*p.F;
+function jumpArc(height,ascent,fall){
+  const gravity=2*height/(ascent*ascent);
+  return {gravity,speed:2*height/ascent,fallGravity:gravity*fall};
+}
+function jtRead(){const p=JT.p;JT_IDS.forEach(k=>p[k]=+$('jt'+k).value);p.Air=+$('jtAir').value;p.tile=Math.max(1,num('jtTile',16));
+  const arc=jumpArc(p.H,p.T,p.F);p.g=arc.gravity;p.v=arc.speed;p.gf=arc.fallGravity;
   const tDown=Math.sqrt(2*p.H/p.gf),air=p.T+tDown,u=p.tile,f=(x,d=1)=>(+x.toFixed(d)).toLocaleString();
   const lab={H:f(p.H,2)+' tiles',T:f(p.T,2)+' s',F:'×'+f(p.F,2),C:p.C>=1?'off':'keeps '+Math.round(p.C*100)+'%',M:p.M+' tiles/s',R:f(p.R)+' tiles/s',A:p.A?f(p.A,2)+' s':'instant',D:p.D?f(p.D,2)+' s':'instant',AC:Math.round(p.AC*100)+'%',K:p.K+' ms',B:p.B+' ms'};
   JT_IDS.forEach(k=>$('jt'+k+'v').textContent=lab[k]);
@@ -5256,6 +5287,18 @@ function dgRender(){dgLabels();if(!DG.g)dgGen();else dgDraw()}
 /* ---------- routing, loading, drop ---------- */
 const PAL={k:'#1a1326',w:'#f3effd',y:'#ffd23f',r:'#ff5a4e',g:'#4cc46e',b:'#4d8bff',p:'#9b6bff',c:'#3fd0e0',s:'#8a8f98',d:'#4a4458',n:'#9b6a45'};
 const ICONS={
+baker:'..........|.kkkkkkkk.|.kggkbbkk.|.kggkbbkk.|.kkkkkkkk.|.kyykppkk.|.kyykppkk.|.kkkkkkkk.|..........|..........',
+inspect3d:'..........|..kkkk....|.kcccck...|.kcwcck...|.kcccck...|..kkkkk...|.....kkk..|......kkk.|.......kk.|..........',
+toon3d:'..........|..ppppp...|.ppwwppp..|.ppwwppb..|.pppbbbb..|.pbbbbbk..|..bbbbk...|...kkk....|..........|..........',
+light3d:'....yy....|.y..yy..y.|..y....y..|...yyyy...|yy.yyyy.yy|...yyyy...|..y....y..|.y..yy..y.|....yy....|..........',
+camera3d:'..........|...kkkk...|.kkkkkkkk.|.kbccccbk.|.kbckkcbk.|.kbckkcbk.|.kbccccbk.|.kkkkkkkk.|..........|..........',
+
+voxel:'...cc.....|..cccc....|..ccccbb..|...kkkkbb.|.ggkkccb..|ggggkcc...|ggggkk....|.ggkkkk...|..kk......|..........',
+pbr:'..........|...gggg...|..ggwwgg..|.gggwwwgg.|.ggggggbg.|.gggggbbg.|.gggbbbbg.|..gbbbbg..|...bbbb...|..........',
+skybox:'..........|...pyyp...|.ppyywwpp.|.pppyyypp.|.pppppppp.|.bppppppb.|.bbbbbbbb.|.bbbccbbb.|..........|..........',
+trim:'..........|.kkkkkkkk.|.kcccccck.|.kcccccck.|.kkkkkkkk.|.kyyyyyyk.|.kkkkkkkk.|.kppppppk.|.kkkkkkkk.|..........',
+terrain:'..........|.....ww...|....wggw..|...ggggg..|..ggbbbg..|..gbbbbbg.|.gbccccbg.|.gccccccg.|.gggggggg.|..........',
+
 juice:'..........|.y.....y..|..y.kk..y.|...kggk...|..kggggk..|..kgkgkk..|..kggggk..|...kkkk...|..c....c..|..........',
 wfc:'..........|.ggkkcckk.|.ggkkcckk.|.kkkkkkkk.|.yykkr.rk.|.yykkr.rk.|.kkkkkkkk.|.cckkggkk.|.cckkggkk.|..........',
 heat:'..........|...rrrr...|..ryyyyrr.|.ryyyyyyr.|.ryywwyyr.|.ryywwyyr.|..ryyyyrr.|...rrrr...|....rr....|..........',
@@ -5319,9 +5362,10 @@ const CATS=[
   ['Levels & maps','var(--cat2)','layers',['level','dungeon','gates','wfc','heat','auto','tiles','para','seamless','viewport']],
   ['Game design','var(--cat3)','design',['xp','encounter','economy','loot','dice','pity','names','jump','ease','shake']],
   ['UI & audio','var(--cat4)','audio',['uikit','prompt','dead','haptics','subs','nine','sfx','music','adaptive']],
-  ['Publishing','var(--cat5)','ship',['steam','icon','press','ach','build','loc']]
+  ['Publishing','var(--cat5)','ship',['steam','icon','press','ach','build','loc']],
+  ['3D','var(--cat6)','pixel',TOOLS3D.map(tool=>tool[0])]
 ];
-const EX={juice:'Motion layers · PNG · GIF · Tween scripts',wfc:'Learn neighbouring tiles · Pins · Godot · Tiled',heat:'CSV · Hotspots · Player paths · Godot',economy:'Sources · Sinks · Upgrades · CSV',adaptive:'Audio stems · BPM sync · Godot · Unity',stack:'.vox · PNG slices · Godot · Unity',gates:'Softlocks · DOT · Mermaid · Godot · Unity',encounter:'Time to kill · Wave budgets · CSV · JSON',haptics:'4 motor tracks · From audio · Godot · Unity · SDL',subs:'Contrast · Colour vision · SRT · WebVTT',swap:'Variants · Palette texture · Godot and Unity shaders',read:'Silhouette · Values · Colour blindness · Report card',pity:'PRD · Shuffle bag · Pity timer · Godot · Unity · JS',build:'Folder or zip · Duplicates · Compare builds · CSV',ach:'Icons · Locked states · CSV · JSON · Godot · Unity',dungeon:'Rooms · Caves · Tiled · Level painter',loc:'JSON · CSV · .po · Overflow check',lut:'Unity · Godot · Unreal · .cube',jump:'Coyote time · Jump buffer · Godot · Unity',dead:'Real controller · Drift test · Godot · Unity',press:'Hostable page · Images zip · Fact sheet',names:'9 kinds · 7 sounds · Godot · Unity',prompt:'Keyboard · Xbox · PlayStation · Godot · Unity',uikit:'Godot theme · 9-slice PNGs',pivot:'Pixel origin · Unity · Godot',dice:'Exact counts · CSV',viewport:'Integer fit · Letterbox · JSON',sheet:'Godot · Unity · GameMaker · GIF',pack:'JSON atlas · Godot textures',scale:'Nearest · Scale2x · Scale3x',fix:'AI art → true 1× pixels',palette:'.gpl · .pal · .hex',fx:'Outline · flash · shadow',normal:'Godot and Unity lighting',coll:'Godot scene · Unity C#',tiles:'Tiled .tmj · CSV',auto:'Godot TileSet · RPG Maker A2',seamless:'Find seams before players do',font:'BMFont .fnt for Godot',sfx:'WAV · 7 presets',steam:'Steam · itch.io · Google Play',anim:'GIF · WebP · MP4 → PNG sheet',nine:'Godot · Unity · GameMaker · CSS',ramp:'Hue shifting · .gpl · .hex',rot:'RotSprite · 8/16/32 directions',para:'Godot Parallax2D · Unity',icon:'PNG · Windows .ico · macOS .icns',xp:'GDScript · C# · GML · CSV',loot:'Drop odds · GDScript · C# · GML',level:'Godot TileMapLayer · Tiled',music:'Chiptune · seamless WAV loops',hit:'Startup · active · recovery',vfx:'9 effects · sheet · GIF',ease:'Bézier · GDScript · C# · CSS',shake:'Godot Camera2D · Unity · 9 languages'};
+const EX={baker:'GLB · glTF · OBJ · Direction sheets · GIF',inspect3d:'Triangles · Texture memory · HTML · CSV',toon3d:'Ramps · Godot shader · Unity URP',light3d:'Exposure · Fog · Godot Environment · Unity',camera3d:'SpringArm3D · Unity · Playable test course',voxel:'.vox · OBJ · GLB · Sprite Stack Studio',pbr:'Normals · Unity mask · Godot ORM · Unreal ORM',skybox:'Godot panorama · Unity faces · Cross layouts',trim:'PNG template · UV guide · OBJ test wall',terrain:'16-bit PNG · Unity RAW · Godot collision · GLB',juice:'Motion layers · PNG · GIF · Tween scripts',wfc:'Learn neighbouring tiles · Pins · Godot · Tiled',heat:'CSV · Hotspots · Player paths · Godot',economy:'Sources · Sinks · Upgrades · CSV',adaptive:'Audio stems · BPM sync · Godot · Unity',stack:'.vox · PNG slices · Godot · Unity',gates:'Softlocks · DOT · Mermaid · Godot · Unity',encounter:'Time to kill · Wave budgets · CSV · JSON',haptics:'4 motor tracks · From audio · Godot · Unity · SDL',subs:'Contrast · Colour vision · SRT · WebVTT',swap:'Variants · Palette texture · Godot and Unity shaders',read:'Silhouette · Values · Colour blindness · Report card',pity:'PRD · Shuffle bag · Pity timer · Godot · Unity · JS',build:'Folder or zip · Duplicates · Compare builds · CSV',ach:'Icons · Locked states · CSV · JSON · Godot · Unity',dungeon:'Rooms · Caves · Tiled · Level painter',loc:'JSON · CSV · .po · Overflow check',lut:'Unity · Godot · Unreal · .cube',jump:'Coyote time · Jump buffer · Godot · Unity',dead:'Real controller · Drift test · Godot · Unity',press:'Hostable page · Images zip · Fact sheet',names:'9 kinds · 7 sounds · Godot · Unity',prompt:'Keyboard · Xbox · PlayStation · Godot · Unity',uikit:'Godot theme · 9-slice PNGs',pivot:'Pixel origin · Unity · Godot',dice:'Exact counts · CSV',viewport:'Integer fit · Letterbox · JSON',sheet:'Godot · Unity · GameMaker · GIF',pack:'JSON atlas · Godot textures',scale:'Nearest · Scale2x · Scale3x',fix:'AI art → true 1× pixels',palette:'.gpl · .pal · .hex',fx:'Outline · flash · shadow',normal:'Godot and Unity lighting',coll:'Godot scene · Unity C#',tiles:'Tiled .tmj · CSV',auto:'Godot TileSet · RPG Maker A2',seamless:'Find seams before players do',font:'BMFont .fnt for Godot',sfx:'WAV · 7 presets',steam:'Steam · itch.io · Google Play',anim:'GIF · WebP · MP4 → PNG sheet',nine:'Godot · Unity · GameMaker · CSS',ramp:'Hue shifting · .gpl · .hex',rot:'RotSprite · 8/16/32 directions',para:'Godot Parallax2D · Unity',icon:'PNG · Windows .ico · macOS .icns',xp:'GDScript · C# · GML · CSV',loot:'Drop odds · GDScript · C# · GML',level:'Godot TileMapLayer · Tiled',music:'Chiptune · seamless WAV loops',hit:'Startup · active · recovery',vfx:'9 effects · sheet · GIF',ease:'Bézier · GDScript · C# · CSS',shake:'Godot Camera2D · Unity · 9 languages'};
 const FEATURED={
   sheet:'Slice and animate a sprite sheet',
   fix:'Restore a crisp pixel grid',
@@ -5333,7 +5377,7 @@ const CATI={};
 CATS.forEach(([, , , ids],i)=>ids.forEach(id=>{CATI[id]=i}));
 const CATC=Object.fromEntries(TOOLS.map(([id])=>[id,CATS[CATI[id]][1]]));
 /* canvases cannot read CSS variables: CATX is the bright accent for dark game screens, catNow() the accent of the current theme */
-const CATHEX=['#ff957e','#bb9dff','#76db97','#ffb877','#76dbe8','#f3d675'],CATX=Object.fromEntries(TOOLS.map(([id])=>[id,CATHEX[CATI[id]]]));
+const CATHEX=['#ff957e','#bb9dff','#76db97','#ffb877','#76dbe8','#f3d675','#aabfff'],CATX=Object.fromEntries(TOOLS.map(([id])=>[id,CATHEX[CATI[id]]]));
 function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
 function catNow(id){return cssv('--cat'+CATI[id])||CATX[id]}
 const GLYPHS={
@@ -5413,6 +5457,10 @@ $('cats').innerHTML=CATS.map(([name,color,icon,ids],i)=>`
   <section class="group" data-c="${i}" style="--c:${color}">
     <h3>${glyph(icon)}${name}</h3><div class="cards">${ids.map(id=>card(id)).join('')}</div>
   </section>`).join('');
+$('t-sheet').insertAdjacentHTML('beforebegin',TOOLS3D.map(([id,name,description])=>
+  `<section class="tool" id="t-${id}"><header><h2>${name}</h2><p>${description}</p></header>
+    <div class="work"><div class="ctl"><h3>Controls</h3></div><div class="stage"><p class="cap" role="status">Loading the 3D editor…</p></div></div>
+  </section>`).join(''));
 document.querySelectorAll('.tool').forEach(sec=>{
   const id=sec.id.slice(2),header=sec.querySelector(':scope>header');
   const title=header.querySelector('h2');
@@ -6340,7 +6388,7 @@ window.addEventListener('keydown',e=>{
     navSearch.focus();
     navSearch.select();
   }else if(!editing&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
-    if(/^[1-6]$/.test(e.key))showLibrary(+e.key-1,true);
+    if(/^[1-7]$/.test(e.key))showLibrary(+e.key-1,true);
     else if(e.key==='Escape'&&cur!=='home')$('back').click();
   }
 });
@@ -6465,7 +6513,103 @@ async function renderHome(){
 let sceneF=0,sceneT=0;
 
 const drawn={};
-function render(t){if(t==='home')return renderHome();if(t==='juice')return ijOpen();if(t==='wfc')return wfOpen();if(t==='heat')return phOpen();if(t==='economy')return ecOpen();if(t==='adaptive')return amOpen();if(t==='stack')return xsDraw();if(t==='gates')return mgSync();if(t==='encounter')return ebOpen();if(t==='haptics')return hpOpen();if(t==='subs')return sbOpen();if(t==='swap')return psRender();if(t==='read')return rlDraw();if(t==='pity')return ptDraw();if(t==='build')return bsDraw();if(t==='ach')return acRender();if(t==='uikit')return ukRender();if(t==='prompt')return ipRender();if(t==='names')return ngRender();if(t==='press')return ktRender();if(t==='jump')return jtRender();if(t==='loc')return lzRender();if(t==='lut')return cgRender();if(t==='dungeon')return dgRender();if(t==='dead')return dzRender();if(t==='pivot')return drawPivot();if(t==='dice')return drawDice();if(t==='viewport')return drawViewport();if(t==='sheet')drawSheet();else if(t==='pack')pack();else if(t==='scale')doScale();else if(t==='palette')plExtract();else if(t==='normal')doNormal();else if(t==='tiles'){RP.src=RP.src||sampleMap();rip()}else if(t==='seamless'){SM.src=SM.src||sampleBrick();doSeam()}else if(t==='font')buildFont();else if(t==='sfx'){sfUI();sfDraw()}else if(t==='auto'){if(!AT.src){AT.src=sampleAuto();atIsland()}atAll()}else if(t==='steam')stInit();else if(t==='fix'){if(!FXX.src){FXX.src=sampleFake();fxApply(fxDetect())}else fxRun()}else if(t==='fx')efRun();else if(t==='coll'){CO.src=CO.src||sampleRock();coRun()}else if(t==='anim'){if(!AN.raw)anSample();anBuild()}else if(t==='ramp')rmRender();else if(t==='shake')skRender();else if(t==='ease'){EZ.t0=performance.now();ezRender()}else if(t==='vfx'){if(!VX.p)vxLoad('explosion');else vxBuild()}else if(t==='rot'){RO.src=RO.src||sampleShip();roRun()}else if(t==='para'){if(!PA.layers.length&&!PA.init){PA.init=1;PA.layers=sampleLayers();paList()}paAll()}else if(t==='icon'){IC.src=IC.src||sampleIcon();icRun()}else if(t==='xp')xpRender();else if(t==='hit'){if(!S.info)drawSheet();if(!HB.init){HB.init=true;hbSample()}hbDraw()}else if(t==='music'){if(!MU.rolled){MU.rolled=1;muRoll('adventure')}else muDraw()}else if(t==='level'){atReady();if(!LV.g){lvResize(false);lvGen('islands');LV.hist=[]}else lvDraw()}else if(t==='loot'){if(!$('ltList').children.length)ltList();ltRender()}else if(t==='nine'){if(!NS.src){NS.src=samplePanel();nsGuess()}else nsRun()}}
+function render(t){if(t==='home')return renderHome();if(CATI[t]===6)return open3D(t);if(t==='juice')return ijOpen();if(t==='wfc')return wfOpen();if(t==='heat')return phOpen();if(t==='economy')return ecOpen();if(t==='adaptive')return amOpen();if(t==='stack')return xsDraw();if(t==='gates')return mgSync();if(t==='encounter')return ebOpen();if(t==='haptics')return hpOpen();if(t==='subs')return sbOpen();if(t==='swap')return psRender();if(t==='read')return rlDraw();if(t==='pity')return ptDraw();if(t==='build')return bsDraw();if(t==='ach')return acRender();if(t==='uikit')return ukRender();if(t==='prompt')return ipRender();if(t==='names')return ngRender();if(t==='press')return ktRender();if(t==='jump')return jtRender();if(t==='loc')return lzRender();if(t==='lut')return cgRender();if(t==='dungeon')return dgRender();if(t==='dead')return dzRender();if(t==='pivot')return drawPivot();if(t==='dice')return drawDice();if(t==='viewport')return drawViewport();if(t==='sheet')drawSheet();else if(t==='pack')pack();else if(t==='scale')doScale();else if(t==='palette')plExtract();else if(t==='normal')doNormal();else if(t==='tiles'){RP.src=RP.src||sampleMap();rip()}else if(t==='seamless'){SM.src=SM.src||sampleBrick();doSeam()}else if(t==='font')buildFont();else if(t==='sfx'){sfUI();sfDraw()}else if(t==='auto'){if(!AT.src){AT.src=sampleAuto();atIsland()}atAll()}else if(t==='steam')stInit();else if(t==='fix'){if(!FXX.src){FXX.src=sampleFake();fxApply(fxDetect())}else fxRun()}else if(t==='fx')efRun();else if(t==='coll'){CO.src=CO.src||sampleRock();coRun()}else if(t==='anim'){if(!AN.raw)anSample();anBuild()}else if(t==='ramp')rmRender();else if(t==='shake')skRender();else if(t==='ease'){EZ.t0=performance.now();ezRender()}else if(t==='vfx'){if(!VX.p)vxLoad('explosion');else vxBuild()}else if(t==='rot'){RO.src=RO.src||sampleShip();roRun()}else if(t==='para'){if(!PA.layers.length&&!PA.init){PA.init=1;PA.layers=sampleLayers();paList()}paAll()}else if(t==='icon'){IC.src=IC.src||sampleIcon();icRun()}else if(t==='xp')xpRender();else if(t==='hit'){if(!S.info)drawSheet();if(!HB.init){HB.init=true;hbSample()}hbDraw()}else if(t==='music'){if(!MU.rolled){MU.rolled=1;muRoll('adventure')}else muDraw()}else if(t==='level'){atReady();if(!LV.g){lvResize(false);lvGen('islands');LV.hist=[]}else lvDraw()}else if(t==='loot'){if(!$('ltList').children.length)ltList();ltRender()}else if(t==='nine'){if(!NS.src){NS.src=samplePanel();nsGuess()}else nsRun()}}
+const assets3D={
+  toast,save,zip,png:toBlob,image:fileToCanvas,normals:heightNormals,gif:gifEncode,
+  outline:pixelOutline,
+  palette(){
+    if(PL.colors.length)return PL.colors.slice(0,96).map(([col])=>PL.map.get(col)??col);
+    const colors=new Map(),pixels=pix(PL.src).data;
+    for(let i=0;i<pixels.length;i+=4){
+      if(pixels[i+3]<128)continue;
+      const col=pixels[i]<<16|pixels[i+1]<<8|pixels[i+2];
+      colors.set(col,(colors.get(col)||0)+1);
+    }
+    return [...colors].sort((a,b)=>b[1]-a[1]).slice(0,96).map(([col])=>col);
+  },
+  quantize(data,palette){
+    const swatches=palette.map(c=>[c>>16&255,c>>8&255,c&255]), cache=new Map();
+    for(let i=0;i<data.length;i+=4){
+      if(!data[i+3])continue;
+      const color=data[i]<<16|data[i+1]<<8|data[i+2];
+      let best=cache.get(color);
+      if(!best){
+        let distance=Infinity;
+        for(const swatch of swatches){
+          const d=(data[i]-swatch[0])**2+2*(data[i+1]-swatch[1])**2+(data[i+2]-swatch[2])**2;
+          if(d<distance){distance=d;best=swatch;}
+        }
+        cache.set(color,best);
+      }
+      data.set(best,i);
+    }
+  },
+  sheet(source,name,columns,rows,fps){
+    go('sheet',true);
+    $('shMode').value='count';$('shCols').value=columns;$('shRows').value=rows;
+    $('shOx').value=$('shOy').value=$('shGx').value=$('shGy').value=0;
+    $('shSkip').checked=false;$('shFps').value=fps;setSheetMode();loadSheet(source,name);
+  },
+  jump(){
+    const p=JT.p.g?JT.p:JTPRE.Snappy;
+    return jumpArc(p.H*.30,p.T,p.F);
+  },
+  grade(value,temperature){
+    const c=parseInt(value.slice(1),16),rgb=[c>>16&255,c>>8&255,c&255].map(v=>v/255);
+    const tone={Exp:0,Tmp:temperature,Tnt:0,Con:0,Sat:1,Hue:0,Sa:0,Ha:0,sc:[.5,.5,.5],hc:[.5,.5,.5],Pos:0,pal:[],Mix:1};
+    return '#'+cgGrade(...rgb,tone,'').map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');
+  },
+  stack(layers,name){
+    xs.layers=layers;xs.sheet=null;xs.name=name;$('xsSlices').value=layers.length;
+    go('stack',true);xsDraw();toast('Voxel slices loaded in Sprite Stack Studio');
+  },
+  seams(image,name){
+    SM.src=image;SM.name=name;go('seamless',true);doSeam();
+  }
+};
+const loading3DAssets=new Map();
+const WAVE_ONE=new Set(['voxel','pbr','skybox','trim','terrain']);
+function load3DAsset(tag,path){
+  if(!loading3DAssets.has(path)){
+    const request=new Promise((resolve,reject)=>{
+      const element=document.createElement(tag);
+      if(tag==='link'){element.rel='stylesheet';element.href=path;}
+      else element.src=path;
+      element.onload=resolve;
+      element.onerror=()=>{element.remove();reject(new Error('Could not load '+path));};
+      document.head.append(element);
+    }).catch(error=>{loading3DAssets.delete(path);throw error;});
+    loading3DAssets.set(path,request);
+  }
+  return loading3DAssets.get(path);
+}
+async function open3D(id){
+  const root=$('t-'+id),one=WAVE_ONE.has(id);
+  try{
+    const style=load3DAsset('link','gamekit-3d.css');
+    const script=one?load3DAsset('script','gamekit-3d.js'):
+      load3DAsset('script','vendor/gamekit-three.js')
+        .then(()=>load3DAsset('script','gamekit-3d-viewer.js'))
+        .then(()=>load3DAsset('script','gamekit-3d-wave2.js'));
+    await Promise.all([style,script]);
+    if(cur===id)(one?window.Gamekit3D:window.GamekitWave2).open(id,root,assets3D,ENG);
+    navigator.serviceWorker?.ready.then(reg=>reg.active?.postMessage(one?'gamekit-cache-3d':'gamekit-cache-3d-wave2')).catch(()=>{});
+  }catch(error){
+    if(cur!==id)return;
+    const stage=root.querySelector('.stage');
+    stage.textContent='';
+    const message=document.createElement('p');
+    message.className='cap';
+    message.textContent='The 3D editor could not start. Open it online once before using it offline.';
+    const retry=document.createElement('button');
+    retry.type='button';retry.className='btn';retry.textContent='Retry';
+    retry.onclick=()=>{message.textContent='Loading the 3D editor…';open3D(id);};
+    stage.append(message,retry);
+    console.warn(error);
+    delete drawn[id];
+  }
+}
+document.addEventListener('kbtheme',()=>{window.Gamekit3D?.theme();window.GamekitWave2?.theme();});
 function routeName(){return cur==='home'&&libraryOpen?'tools':cur}
 function go(t,push){
   if(t==='tools'){libraryOpen=true;t='home'}
@@ -6473,6 +6617,7 @@ function go(t,push){
   const home=t==='home';
   const changed=cur!==t;
   if(changed&&cur==='haptics')hpStop(false);
+  if(changed&&CATI[cur]===6)window.GamekitWave2?.leave();
   if(changed&&cur==='adaptive')amStop(false);
   if(changed&&cur==='wfc')wfPauseReplay();
   if(changed&&t==='juice')IJ.t0=null;
@@ -6511,6 +6656,7 @@ function go(t,push){
     render(t);
   }else if(t==='hit')hbDraw();
   else if(t==='adaptive')amOpen();
+  else if(CATI[t]===6)open3D(t);
   queueMicrotask(()=>{autosaveVfxProject();autosaveLevelProject()});
 }
 window.addEventListener('hashchange',()=>{
@@ -7788,10 +7934,12 @@ function xsFrame(angle,opt){
     g.scale(1,opt.along);g.rotate(angle*Math.PI/180);
     g.drawImage(layer,-layer.width/2,-layer.height/2);g.restore();
   });
-  if(!opt.outline)return c;
+  return opt.outline?pixelOutline(c,'#181423'):c;
+}
+function pixelOutline(c,ink){
   const out=mk(c.width,c.height),edge=cx(out);
   for(const [x,y] of [[-1,0],[1,0],[0,-1],[0,1]])edge.drawImage(c,x,y);
-  edge.globalCompositeOperation='source-in';edge.fillStyle='#181423';edge.fillRect(0,0,out.width,out.height);
+  edge.globalCompositeOperation='source-in';edge.fillStyle=ink;edge.fillRect(0,0,out.width,out.height);
   edge.globalCompositeOperation='source-over';edge.drawImage(c,0,0);
   return out;
 }
