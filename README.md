@@ -1,6 +1,6 @@
 # Kitbash
 
-35 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and the page makes no requests to any other site: fonts are bundled, and there are no analytics or trackers.
+40 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and the page makes no requests to any other site: fonts are bundled, and there are no analytics or trackers.
 
 The whole app is one self-contained file, `index.html`. Open it in a browser, or host it on any static host. When it is hosted, `sw.js` lets it work offline after the first visit.
 
@@ -22,11 +22,13 @@ The whole app is one self-contained file, `index.html`. Open it in a browser, or
 - **Pixel art scaler**: nearest neighbour, Scale2x, Scale3x and Scale4x
 - **Pixel art rotation**: RotSprite rotation and 4/8/16/32-direction sheets
 - **Palette studio**: extract and swap colours, export `.gpl`, `.pal` and `.hex`
+- **Colour grade LUT maker**: grade a screenshot with presets, exposure, contrast, saturation, temperature, split toning, posterising or a locked palette, preview colour blindness, and export a LUT strip for Unity, Godot or Unreal, or a `.cube` file
 - **Colour ramps**: hue-shifted shading ramps
 - **Bitmap font maker**: bake a font into an atlas plus BMFont `.fnt` (text and XML)
 
 **Levels and maps**
 - **Level painter**: paint or generate caves, islands and platformer layouts with your autotiles, export a Godot scene, a Tiled map or a PNG
+- **Dungeon generator**: rooms and corridors, caves or ruins from a seed, with a start, an exit, treasure in dead ends and enemies away from the start, exported for Tiled, as PNG, CSV or JSON, or sent to the level painter
 - **Autotile builder**: 2×3 RPG Maker A2 autotile to a 47-tile set and a Godot 4 TileSet with terrain bits filled in
 - **Tileset ripper**: map screenshot to unique tiles, CSV and Tiled `.tmj`
 - **Parallax previewer**: layered scrolling backgrounds, export Godot Parallax2D, Unity, Phaser or LÖVE
@@ -38,12 +40,14 @@ The whole app is one self-contained file, `index.html`. Open it in a browser, or
 - **Loot table designer**: drop odds, kills to find each item, and a working loot roller in 9 languages
 - **Dice odds calculator**: exact outcome counts and success probabilities for matching dice with modifiers, exported as CSV
 - **Name generator**: roll names for characters, places, taverns and shops, weapons, spells, monsters, potions, planets and starships in seven sounds (classic fantasy, elven, dwarven, orcish, Norse, sci-fi, cute), keep the ones you like, and export them as text, JSON, CSV, a Godot script or a Unity C# class
+- **Jump and movement tuner**: set jump height, time to the top, falling gravity, short hops, run speed, acceleration, air control, coyote time, jump buffering and double jumps, play them on a test course with gaps and ledges, and export a Godot CharacterBody2D script, a Unity C# component or JSON
 - **Easing curve lab**: 11 easing families in, out and in-out, or a custom Bézier with draggable handles, previewed on a moving sprite, exported as an ease function in 8 languages plus the matching Godot, DOTween, Phaser and CSS built-ins
 - **Screen shake designer**: trauma-based camera shake with smooth noise, 6 presets, a live shaking scene and a timeline, exported as a ready Godot Camera2D script, a Unity camera component, or code for MonoGame, GameMaker, LÖVE, Phaser, pygame, Unreal and Bevy
 
 **UI and audio**
 - **Pixel UI kit**: generate matching pixel-art panels, buttons (normal, hover, pressed, disabled, focus), checkboxes, sliders, progress bars and tooltips from five colours, try them on a live menu, and export 9-slice PNGs with a JSON border map or a Godot 4 theme
 - **Input prompt maker**: draw matching pixel-art prompts for letters, numbers, arrows, special keys, F-keys, the mouse, Xbox and PlayStation buttons, the D-pad and sticks, with pressed versions, packed into one atlas for Godot (with a script that hands out icons by name), Unity (pre-sliced), JSON or separate PNGs
+- **Stick deadzone lab**: test a real controller (Gamepad API) or a virtual stick, measure stick drift and how far the stick reaches in every direction, compare axial, radial, scaled radial and hybrid deadzones with response curves and direction snapping, and export the code for Godot or Unity
 - **9-slice UI panels**: Godot, Unity, GameMaker, Defold, Phaser, LÖVE, Unreal, Construct 3, GDevelop and CSS
 - **Retro SFX**: 8-bit sound effects as WAV
 - **Music loop maker**: chiptune step sequencer with seamless WAV loops
@@ -52,6 +56,7 @@ The whole app is one self-contained file, `index.html`. Open it in a browser, or
 - **Store page art**: Steam capsules, itch.io cover, Google Play feature graphic and icon
 - **Game icon maker**: PNGs from 16 to 1024 px, Windows `.ico` and macOS `.icns`
 - **Press kit builder**: fill in your game's facts, add a logo, key art and screenshots, preview the page live, and download a ready-to-host press page with an images folder, a zip of all images for journalists and a Markdown fact sheet
+- **Pseudo-localiser**: turn JSON, CSV (including Godot translation files), gettext `.po`, `key = value` or Apple `.strings` files into longer, accented test text with placeholders kept intact, and check every string against a box width in a chosen font
 
 ## Engines
 
@@ -63,7 +68,7 @@ Godot, Unity, GameMaker, Defold, Phaser, LÖVE, Bevy, Unreal, MonoGame, pygame, 
 - **Generated code**: XP and loot code was compiled or parsed and run in GDScript, C#, JavaScript, Python, C++, Rust and Lua. Every easing curve (32 variants) was compiled and run in JavaScript, Python, C++ and Rust and matched the in-browser curve; its GDScript, C#, GML and Lua output has not been run yet. The screen shake code for JavaScript, Python, C++ and Rust was run against the in-browser simulation for all 6 presets and matched; the Godot, Unity, MonoGame, GameMaker and Lua versions have not been run yet.
 - **Bevy**: the animation and collider code compiles against Bevy 0.15 and bevy_rapier2d 0.28.
 - **pygame**: the animation module was run in real pygame.
-- **Not yet tested in the real engine**: Unity `.meta` imports, Defold tile sources and collision shapes, Unreal Paper2D import, the Pixel UI kit's Godot theme, and the input prompt and name generator scripts for Godot and Unity.
+- **Not yet tested in the real engine**: Unity `.meta` imports, Defold tile sources and collision shapes, Unreal Paper2D import, the Pixel UI kit's Godot theme, the Godot and Unity scripts from the input prompt, name, jump and deadzone tools, and the colour grading LUTs.
 
 ## Hosting
 
