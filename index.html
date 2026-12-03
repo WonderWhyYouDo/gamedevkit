@@ -334,7 +334,18 @@ h1,h2,h3 { margin:0; line-height:1.12 }
 }
 .support-link:hover { background:#3f58c8 }
 .support-link:active { background:#364cb0 }
-.sidebar .support-link { align-self:flex-start; flex:none; margin-top:auto }
+.sidebar .support-link { align-self:flex-start; flex:none }
+.follow-x {
+  display:inline-flex; align-items:center; gap:7px; min-height:44px; width:max-content; max-width:100%; padding:0 16px; box-sizing:border-box;
+  color:#0f1419; background:#fff; border:1px solid #cfd9de; border-radius:9999px;
+  font:700 .875rem/1.2 Inter,system-ui,sans-serif; text-decoration:none; white-space:nowrap;
+}
+.follow-x svg { width:16px; height:16px; fill:currentColor; flex:none }
+.follow-x:hover { background:#e7e9ea }
+:root[data-theme=light] .follow-x { color:#fff; background:#0f1419; border-color:#0f1419 }
+:root[data-theme=light] .follow-x:hover { background:#272c30 }
+.follow-x:focus-visible,.support-link:focus-visible { outline:2px solid var(--gold); outline-offset:3px }
+.sidebar .follow-x { align-self:flex-start; flex:none; margin:auto 0 10px; padding:0 10px; gap:6px; font-size:.8125rem; white-space:normal }
 .action.primary { color:var(--accInk); background:var(--gold); border-color:var(--gold) }
 .action:hover,.text-button:hover { border-color:var(--hover-line); background:var(--panel2) }
 .action.primary:hover { background:color-mix(in srgb,var(--gold) 84%,var(--mixto)); border-color:color-mix(in srgb,var(--gold) 84%,var(--mixto)) }
@@ -611,8 +622,6 @@ body.dragging .drop { border-color:var(--gold); color:var(--gold) }
 .site-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 20px; margin:0 var(--gutter); border-top:1px solid var(--line); padding:12px 0 18px; color:var(--mute); font-size:.875rem }
 .site-footer p { margin:0 }
 .footer-links { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px }
-.footer-social { display:inline-flex; align-items:center; min-height:44px; color:var(--ink); font-weight:600; text-underline-offset:3px }
-.footer-social:hover { color:var(--gold) }
 footer b { color:var(--ink); margin-right:8px }
 @media(max-width:1120px) {
   :root { --sidebar:211px; --gutter:24px }
@@ -624,7 +633,7 @@ footer b { color:var(--ink); margin-right:8px }
 @media(max-width:850px) {
   :root { --sidebar:0px; --gutter:20px; --topbar:64px }
   .sidebar { position:sticky; top:var(--topbar); inset-inline:0; width:auto; padding:7px var(--gutter); border-right:0; border-bottom:1px solid var(--chrome-line); overflow:visible }
-  .sidebar .brand,.sidebar .support-link,.nav-label,.local,.nav-item small { display:none }
+  .sidebar .brand,.sidebar .support-link,.sidebar .follow-x,.nav-label,.local,.nav-item small { display:none }
   .sidebar .category-toggle { display:flex; width:100%; min-height:44px; justify-content:flex-start; background:var(--panel) }
   .category-toggle > [data-icon]:first-child { color:var(--gold) }
   .category-toggle > [data-icon]:last-child { margin-left:auto }
@@ -746,6 +755,7 @@ body[data-browsing=true] .library { margin-top:0; padding-top:0; border-top:0 }
     <p class="nav-label">Tool categories</p>
     <div id="hot"></div>
   </nav>
+  <a class="follow-x" href="https://x.com/intent/follow?screen_name=OldSchoolPeng" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Follow @OldSchoolPeng</a>
   <a class="support-link" href="https://buymeacoffee.com/OldSchoolPeng" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🍔</span>Buy me a burger</a>
   <div class="local"><span data-icon="shield"></span><div><b>Runs locally</b><small>Files stay on your device.</small></div></div>
 </aside>
@@ -2074,7 +2084,7 @@ body[data-browsing=true] .library { margin-top:0; padding-top:0; border-top:0 }
 <footer class="site-footer">
   <p><b>Gamekit</b> Free, browser-based game development tools. Your files stay on your device.</p>
   <div class="footer-links">
-    <a class="footer-social" href="https://x.com/OldSchoolPeng">@OldSchoolPeng on X</a>
+    <a class="follow-x" href="https://x.com/intent/follow?screen_name=OldSchoolPeng" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Follow @OldSchoolPeng</a>
     <a class="support-link" href="https://buymeacoffee.com/OldSchoolPeng" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🍔</span>Buy me a burger</a>
   </div>
 </footer>
