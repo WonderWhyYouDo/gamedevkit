@@ -1,6 +1,6 @@
 // Gamekit offline support. The page registers this when it is served over http(s).
 // Network first, so a new version shows up as soon as you are online; the cached copy is used offline.
-const CACHE = 'gamekit-v33';
+const CACHE = 'gamekit-v35';
 const CORE = ['./', 'index.html', 'apple-touch-icon.png'];
 self.addEventListener('message', e => {
   if (e.data !== 'gamekit-cache-three') return;

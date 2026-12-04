@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gamekit game dev tools</title>
-<meta name="description" content="71 free game dev tools in your browser, from sprite sheets and pixel VFX to voxel models, PBR textures, skyboxes, terrain, and more. Exports for Godot, Unity, GameMaker, Phaser, LÖVE, Bevy and more. Nothing uploads.">
+<meta name="description" content="79 free game dev tools in your browser, from sprite sheets and pixel VFX to voxel models, PBR textures, skyboxes, terrain, and more. Exports for Godot, Unity, GameMaker, Phaser, LÖVE, Bevy and more. Nothing uploads.">
 <meta property="og:title" content="Gamekit: free game dev tools in your browser">
-<meta property="og:description" content="71 free game dev tools for pixel art, level design, audio, 3D terrain, voxel models, textures, and more. Exports for Godot, Unity, GameMaker and 10 more engines. Nothing uploads.">
+<meta property="og:description" content="79 free game dev tools for pixel art, level design, audio, 3D terrain, voxel models, textures, and more. Exports for Godot, Unity, GameMaker and 10 more engines. Nothing uploads.">
 <meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <!-- Social preview image: link previews need an absolute URL. Change this if you host somewhere other than GitHub Pages. -->
 <meta property="og:image" content="https://gamedevkit.pages.dev/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Gamekit: free game dev tools in your browser"><meta name="twitter:image" content="https://gamedevkit.pages.dev/og.png">
@@ -1157,6 +1157,13 @@ body[data-v=home] .tool-utilities { display:none }
 #gk-mobile-categories { display:none }
 /* Wave 3 reports share the editor's color and type settings. */
 .g33-report { margin-top:12px; padding:12px; border:1px solid var(--line); border-radius:9px; background:var(--bg2); overflow-x:auto; text-align:left }
+.gk-asset-report { width:100% }
+.gk-analysis-canvas { display:block; width:100%; max-width:610px; height:auto; margin:8px auto 0; border:1px solid var(--line); border-radius:7px }
+canvas[id$="-uv"] { cursor:crosshair }
+.gk-asset-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(124px,1fr)); gap:7px; margin:0 }
+.gk-asset-stats > div { background:var(--panel); border:1px solid var(--line); border-radius:7px; padding:8px 10px }
+.gk-asset-stats dt { color:var(--mute); font-size:.75rem }
+.gk-asset-stats dd { margin:3px 0 0; font-size:.85rem; overflow-wrap:anywhere }
 .g33-report table { width:100%; border-collapse:collapse; font-size:.82rem; color:var(--ink) }
 .g33-report caption { text-align:left; color:var(--mute); font-weight:600; margin-bottom:7px }
 .g33-report :is(th,td) { text-align:left; padding:7px 9px; border-bottom:1px solid var(--line) }
@@ -4547,7 +4554,7 @@ function preflightObj(text) {
     if(tri>MAX_TRIANGLES)throw new Error('Use a model under 1 million triangles.');
   }
 }
-async function loadModel(files){
+async function loadModel(files,{mapNodes=false}={}){
   if(files.reduce((sum,f)=>sum+f.size,0)>MAX_BYTES)throw new Error('Select local files totalling less than 200 MB.');
   const model=files.find(f=>/\.(glb|gltf|obj)$/i.test(f.name));
   if(!model)throw new Error('Select a GLB, glTF or OBJ model.');
@@ -4572,6 +4579,7 @@ async function loadModel(files){
   });
   try{
     let object,clips=[],source=null,materialCount=0;
+    const nodeMap=mapNodes?new Map():null;
     if(type==='obj'){
       const data=await model.text();preflightObj(data);
       const loader=new OBJLoader(manager);
@@ -4595,6 +4603,10 @@ async function loadModel(files){
       source=inspectHeader(data,type);preflightGltf(source);
       const result=await new GLTFLoader(manager).parseAsync(type==='gltf'?JSON.stringify(source):data,assetRoot);
       object=result.scene;clips=result.animations;
+      if(nodeMap)object.traverse(node=>{
+        const index=result.parser.associations.get(node)?.nodes;
+        if(Number.isInteger(index)&&!nodeMap.has(index))nodeMap.set(index,node);
+      });
       materialCount=source.materials?.length||0;
     }
     const triangleCount=triangles(object);
@@ -4603,7 +4615,7 @@ async function loadModel(files){
       throw new Error(triangleCount?'Use a model under 1 million rendered triangles.':'The file does not contain any triangle meshes.');
     }
     object.traverse(node=>{if(node.isLight)node.visible=false;});
-    return {object,name,clips,materialCount,type,triangleCount};
+    return {object,name,clips,materialCount,type,triangleCount,...(nodeMap?{nodeMap}:{})};
   }finally{urls.forEach(URL.revokeObjectURL);}
 }
 function disposeObject(object){
@@ -4653,7 +4665,7 @@ function setup(root,controls,extra,api,previewLabel='Orbit the model'){
       try{
         const result=await loadModel(files);
         if(id!==request){disposeObject(result.object);return;}
-        await fn(result);
+        await fn(result,files);
       }catch(error){if(id===request){status(error.message);api.toast(error.message);}}
     });
   };
@@ -5089,10 +5101,10 @@ function inspector(root,api){
     heading('Budgets')+select('profile','Target',[['mobile','Mobile'],['desktop','Desktop'],['handheld','Handheld'],['custom','Custom']])+
     row(numeric('triangles','Triangles',1,1000000,75000),numeric('materials','Materials',1,100,8))+
     row(numeric('draws','Draw calls',1,500,18),numeric('maxEdge','Texture edge',64,16384,2048))+
-    numeric('memory','Texture MiB',1,2048,48)+heading('Report')+buttons(btn('csv','CSV'),btn('html','HTML report',true)),
+    numeric('memory','Texture MiB',1,2048,48)+heading('Report')+buttons(btn('csv','CSV'),btn('html','HTML report',true),btn('repair','Open in Mesh Repair Bench')),
     statusBar+'<dl class="g32-metrics" id="$id-overview"></dl><div class="wave2-report" id="$id-findings"></div><div class="tbl g32-table" id="$id-textures"></div>',api,'Orbit the inspected model');
   const viewer=new Viewer(ui);
-  let model,summary,worker,revision=0,box,topology=null;
+  let model,modelFiles,summary,worker,revision=0,box,topology=null;
   const memory=n=>(n/(1024*1024)).toFixed(2)+' MiB';
   function renderReport(){
     const stats=summary; if(!stats)return;
@@ -5131,7 +5143,9 @@ function inspector(root,api){
     if(!notes.length)notes.push('No issues found against these settings.');
     return notes;
   }
-  function source(next){
+  function source(next,files){
+    modelFiles=files;
+    ui.$('repair').disabled=!modelFiles?.length;
     if(model)G.disposeObject(model.object);
     if(box){viewer.scene.remove(box);box.dispose();}
     model=next;summary=modelMetrics(model);topology=null;viewer.setModel(model.object);
@@ -5166,6 +5180,7 @@ function inspector(root,api){
   });
   for(const id of Object.keys(INSPECT_BUDGETS.mobile))ui.on(id,'change',()=>{ui.set('profile','custom');renderReport();});
   ui.model(source);source(sampleRobot());
+  ui.run('repair',()=>modelFiles&&api.openAsset('repair3d',modelFiles));
   ui.run('csv',()=>{
     const metrics=renderReport(), entries=metrics.concat(findings().map(detail=>['Finding',detail]));
     for(const t of summary.textures)entries.push(['Texture',t.name+' · '+t.width+' × '+t.height+' · '+memory(t.bytes)]);
@@ -5946,7 +5961,7 @@ function geometryOf(data){
   return geo;
 }
 
-function readParts(object){
+function readParts(object,{preserveTopology=false}={}){
   const parts=[];
   object.updateWorldMatrix(true,true);
   object.traverse(mesh=>{
@@ -5968,7 +5983,7 @@ function readParts(object){
         const point=p.toArray(),direction=attr.normal?n.toArray():[];
         const tex=attr.uv?[attr.uv.getX(i),attr.uv.getY(i)]:[];
         const tint=attr.color?[attr.color.getX(i),attr.color.getY(i),attr.color.getZ(i)]:[];
-        const key=[...point,...direction,...tex,...tint].map(value=>Math.round(value*1e6)).join(',');
+        const key=preserveTopology?i:[...point,...direction,...tex,...tint].map(value=>Math.round(value*1e6)).join(',');
         if(!welded.has(key)){
           welded.set(key,position.length/3);
           position.push(...point);normal.push(...direction);uv.push(...tex);color.push(...tint);
@@ -5981,7 +5996,7 @@ function readParts(object){
         const a=vertex(source?source.getX(offset):offset);
         const b=vertex(source?source.getX(offset+1):offset+1);
         const c=vertex(source?source.getX(offset+2):offset+2);
-        if(a!==b&&b!==c&&a!==c)indices.push(a,flip?c:b,flip?b:c);
+        if(preserveTopology||(a!==b&&b!==c&&a!==c))indices.push(a,flip?c:b,flip?b:c);
       }
       if(indices.length)parts.push({
         data:{position:Float32Array.from(position),normal:Float32Array.from(normal),
@@ -7822,7 +7837,2110 @@ function leave(){
   if(!active)return;
   cancelAnimationFrame(frame);active.leave?.();active.viewer.active=false;active=null;clock=0;
 }
-const constructors={lod3d:lodEditor,grey3d:greyboxEditor,kit3d:modularEditor,nav3d:navEditor,walker3d:walkerEditor};
+/* Lossless glTF packaging shared by the asset workbenches. */
+const assetLimit=200*1024*1024;
+const sourceInput=(label,types)=>'<label class="btn g3-upload">'+label+
+  '<input class="sr-only" type="file" id="$id-model" multiple accept="'+types+'"></label>';
+const formatsGLTF='.glb,.gltf,.bin,image/*,.ktx2';
+const assetBox='<div class="g33-report gk-asset-report" id="$id-report" hidden></div>';
+const titleRows=values=>'<dl class="gk-asset-stats">'+values.map(([label,value])=>
+  '<div><dt>'+G.html(label)+'</dt><dd>'+G.html(value)+'</dd></div>').join('')+'</dl>';
+const rgbColor=tint=>new T.MeshBasicMaterial({color:tint,depthTest:false});
+function setAssetReport(ui,rows){
+  ui.$('report').innerHTML=titleRows(rows);
+  ui.$('report').hidden=false;
+}
+function bytesLabel(bytes){
+  return bytes<1024?bytes+' B':bytes<1048576?rounded(bytes/1024,1)+' KiB':rounded(bytes/1048576,1)+' MiB';
+}
+function sourceModel(files,allowOBJ=false){
+  const matches=files.filter(file=>/\.(glb|gltf)$/i.test(file.name)||(allowOBJ&&/\.obj$/i.test(file.name)));
+  if(matches.length!==1)throw new Error('Select one '+(allowOBJ?'GLB, glTF, or OBJ':'GLB or glTF')+' model with its local dependencies.');
+  if(files.reduce((sum,file)=>sum+file.size,0)>assetLimit)throw new Error('Keep the selected files under 200 MB.');
+  return matches[0];
+}
+function validateAssetURI(uri){
+  if(typeof uri!=='string')throw new Error('An asset reference is invalid.');
+  if(/^data:/i.test(uri))return null;
+  let path;
+  try{path=decodeURIComponent(uri);}catch{throw new Error('An asset reference has invalid URL escaping.');}
+  if(/^(?:[a-z][\w+.-]*:|[\/\\])/i.test(path)||path.includes('\\')){
+    throw new Error('Use local dependencies. Remote and absolute references are disabled.');
+  }
+  return path.replace(/^\.\//,'');
+}
+function localBytes(files,model){
+  const attachments=files.filter(file=>file!==model);
+  const cache=new Map();
+  return uri=>{
+    if(cache.has(uri))return cache.get(uri);
+    const path=validateAssetURI(uri);
+    let promise;
+    if(path===null){
+      promise=fetch(uri).then(r=>{
+        if(!r.ok)throw new Error('An embedded data URI could not be read.');
+        return r.arrayBuffer();
+      });
+    }else{
+      const exact=attachments.filter(file=>file.webkitRelativePath===path||file.name===path);
+      const matches=exact.length?exact:attachments.filter(file=>file.name===path.split('/').at(-1));
+      if(matches.length!==1)throw new Error(matches.length?'Ambiguous selected file: '+path:'Missing local file: '+path);
+      promise=matches[0].arrayBuffer();
+    }
+    cache.set(uri,promise);
+    return promise;
+  };
+}
+async function readGLTFFile(file){
+  const bytes=await file.arrayBuffer();
+  if(/\.gltf$/i.test(file.name))return {doc:JSON.parse(new TextDecoder().decode(bytes)),binary:null};
+  if(bytes.byteLength<20)throw new Error('This GLB header is incomplete.');
+  const view=new DataView(bytes);
+  if(view.getUint32(0,true)!==0x46546c67||view.getUint32(4,true)!==2||
+     view.getUint32(8,true)!==bytes.byteLength||view.getUint32(16,true)!==0x4e4f534a){
+    throw new Error('Choose a valid glTF 2.0 GLB.');
+  }
+  const jsonLength=view.getUint32(12,true),next=20+jsonLength;
+  if(jsonLength%4||next>bytes.byteLength)throw new Error('This GLB JSON chunk is incomplete.');
+  const doc=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,20,jsonLength)));
+  if(next===bytes.byteLength)return {doc,binary:null};
+  if(next+8>bytes.byteLength||view.getUint32(next+4,true)!==0x004e4942){
+    throw new Error('The GLB binary chunk is missing or unsupported.');
+  }
+  const binaryLength=view.getUint32(next,true);
+  if(binaryLength+next+8!==bytes.byteLength)throw new Error('This GLB contains incomplete or unsupported chunks.');
+  return {doc,binary:new Uint8Array(bytes,next+8,binaryLength)};
+}
+function imageMime(bytes){
+  if(bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71)return 'image/png';
+  if(bytes[0]===255&&bytes[1]===216&&bytes[2]===255)return 'image/jpeg';
+  const fourCC=String.fromCharCode(...bytes.subarray(8,12));
+  if(fourCC==='WEBP')return 'image/webp';
+  if(bytes[0]===171&&String.fromCharCode(...bytes.subarray(1,7))==='KTX 20')return 'image/ktx2';
+  throw new Error('An image is not a supported PNG, JPEG, WebP, or KTX2 texture.');
+}
+function checkExtensionURIs(doc){
+  const stack=[doc];
+  while(stack.length){
+    for(const [key,value] of Object.entries(stack.pop())){
+      if(key==='extras')continue;
+      if(key==='uri'&&typeof value==='string'&&!/^data:/i.test(value)){
+        throw new Error('An extension references an external file that cannot be embedded.');
+      }
+      if(value&&typeof value==='object')stack.push(value);
+    }
+  }
+}
+
+async function packAsset(files){
+  const source=sourceModel(files);
+  const {doc,binary}=await readGLTFFile(source);
+  if(doc.asset?.version!=='2.0')throw new Error('Use a glTF 2.0 asset.');
+  const resolve=localBytes(files,source),issues=new Set(),layers=[];
+  const images=doc.images||[],buffers=doc.buffers||[],views=doc.bufferViews||[];
+  if([...images,...buffers,...views].some(item=>!item||typeof item!=='object')){
+    throw new Error('The glTF resource list is invalid.');
+  }
+  const summary={external:0,images:images.length,animations:doc.animations?.length||0,meshes:doc.meshes?.length||0};
+  async function load(uri,label){
+    try{
+      const external=validateAssetURI(uri)!==null;
+      const data=new Uint8Array(await resolve(uri));
+      if(external)summary.external++;
+      return data;
+    }catch(error){issues.add(label+' — '+error.message);return null;}
+  }
+  let size=0;
+  const append=part=>{
+    const offset=size,padding=(4-part.byteLength%4)%4;
+    size+=part.byteLength+padding;
+    if(size>assetLimit)throw new Error('The packed binary is larger than 200 MB.');
+    layers.push(part);
+    if(padding)layers.push(new Uint8Array(padding));
+    return offset;
+  };
+  const loaded=await Promise.all(buffers.map(async(buffer,index)=>{
+    const data=buffer.uri!==undefined?await load(buffer.uri,'Buffer '+index):index===0?binary:null;
+    if(!data||!Number.isSafeInteger(buffer.byteLength)||buffer.byteLength<0||data.byteLength<buffer.byteLength){
+      issues.add('Buffer '+index+' is missing or shorter than its declared size.');
+      return null;
+    }
+    return data.subarray(0,buffer.byteLength);
+  }));
+  const pictures=await Promise.all(images.map((image,index)=>image.uri===undefined?null:load(image.uri,'Image '+index)));
+  if(issues.size)return {source,issues:[...issues]};
+  const offsets=loaded.map(append);
+  function adjust(view){
+    const {buffer,byteLength,byteOffset=0}=view;
+    if(!Number.isSafeInteger(buffer)||!loaded[buffer]||!Number.isSafeInteger(byteOffset)||
+       !Number.isSafeInteger(byteLength)||byteOffset<0||byteLength<0||byteOffset+byteLength>loaded[buffer].byteLength){
+      throw new Error('A buffer view points outside its declared buffer.');
+    }
+    view.byteOffset=offsets[buffer]+byteOffset;
+    view.buffer=0;
+  }
+  for(const view of views){
+    adjust(view);
+    if(view.extensions?.EXT_meshopt_compression)adjust(view.extensions.EXT_meshopt_compression);
+  }
+  for(const [index,image] of images.entries()){
+    if(image.uri===undefined){
+      if(!Number.isInteger(image.bufferView)||!views[image.bufferView]||!image.mimeType)throw new Error('An embedded image has an invalid reference.');
+      continue;
+    }
+    const data=pictures[index];
+    image.mimeType=imageMime(data);
+    image.bufferView=views.push({buffer:0,byteOffset:append(data),byteLength:data.byteLength})-1;
+    delete image.uri;
+  }
+  if(size){doc.buffers=[{byteLength:size}];doc.bufferViews=views;}
+  else if(!views.length){delete doc.buffers;delete doc.bufferViews;}
+  checkExtensionURIs(doc);
+  return {source,doc,layers,size,summary,issues:[]};
+}
+function packedGLB(asset,doc=asset.doc,append=[]){
+  const size=append.reduce((sum,part)=>sum+part.byteLength,asset.size);
+  if(size>assetLimit)throw new Error('The exported binary exceeds 200 MB.');
+  const manifest=new TextEncoder().encode(JSON.stringify(doc));
+  const padded=Math.ceil(manifest.length/4)*4;
+  const header=new DataView(new ArrayBuffer(20));
+  [0x46546c67,2,20+padded+(size?8+size:0),padded,0x4e4f534a].forEach((val,index)=>header.setUint32(index*4,val,true));
+  const parts=[header.buffer,manifest,new Uint8Array(padded-manifest.length).fill(32)];
+  if(size){
+    const bin=new DataView(new ArrayBuffer(8));
+    bin.setUint32(0,size,true);
+    bin.setUint32(4,0x004e4942,true);
+    parts.push(bin.buffer,...asset.layers,...append);
+  }
+  return new Blob(parts,{type:'model/gltf-binary'});
+}
+function requirePacked(asset){
+  if(asset.issues.length)throw new Error(asset.issues.join(' · '));
+  return asset;
+}
+
+function fixtureCube(w,h,d,tint,name='Box',x=0,y=0,z=0){
+  const piece=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshStandardMaterial({color:tint}));
+  piece.name=name;
+  piece.position.set(x,y,z);
+  return piece;
+}
+function fixtureMaterial(root,api){
+  return makeGLB([{name:'Sample',parts:readParts(root)}],api);
+}
+function bindAssetInput(ui,handler){
+  ui.on('model','change',e=>{
+    const files=[...e.target.files];
+    e.target.value='';
+    if(files.length)handler(files);
+  });
+}
+
+function packageEditor(root,api){
+  const ui=setup(root,heading('Package a local asset')+sourceInput('Choose glTF and dependencies',formatsGLTF)+
+    hint('Select one glTF or GLB and any local BIN files and textures it uses. The packager preserves the original animation, materials, and extension data.')+
+    buttons(btn('sample','Load sample with separate buffer'))+heading('Self-contained export')+
+    buttons(btn('export','Download GLB',true),btn('transform','Open in Transform & Pivot')),
+    statusBar+assetBox,api,'Orbit the packaged model');
+  const viewer=new Viewer(ui);
+  normalHint(viewer,'The package preview');
+  let packed,revision=0;
+  function ready(enabled){
+    ui.$('export').disabled=!enabled;
+    ui.$('transform').disabled=!enabled;
+  }
+  function output(){
+    return new File([packedGLB(packed)],G.clean(packed.source.name)+'_packed.glb',{type:'model/gltf-binary'});
+  }
+  async function load(files){
+    const ticket=++revision;
+    ready(false);
+    ui.status('Reading the selected local files…');
+    ui.$('report').hidden=true;
+    if(viewer.object){
+      const old=viewer.object;
+      viewer.scene.remove(old);viewer.object=null;
+      G.disposeObject(old);viewer.draw();
+    }
+    try{
+      const asset=await packAsset(files);
+      if(ticket!==revision)return;
+      packed=asset;
+      if(asset.issues.length){
+        ui.status('Dependencies need attention.');
+        setAssetReport(ui,asset.issues.map((issue,i)=>['File '+(i+1),issue]));
+        return;
+      }
+      ready(true);
+      setAssetReport(ui,[['Meshes',asset.summary.meshes],['Textures',asset.summary.images],
+        ['Animation clips',asset.summary.animations],['External files embedded',asset.summary.external],['Package size',bytesLabel(packedGLB(asset).size)]]);
+      ui.status('Self-contained GLB ready.');
+      try{
+        const preview=await G.loadModel([output()]);
+        if(ticket!==revision){G.disposeObject(preview.object);return;}
+        viewer.setModel(preview.object);
+      }catch{
+        if(ticket===revision)ui.status('Self-contained GLB ready. This asset’s format or extensions are unavailable in the preview.');
+      }
+    }catch(error){if(ticket===revision)ui.status(error.message);}
+  }
+  async function sample(){
+    const ticket=++revision;
+    ready(false);
+    const object=new T.Group();
+    object.add(fixtureCube(1.8,.35,1.1,0xb1b9ed,'Housing',0,.4),
+      fixtureCube(.9,.44,.7,0xe9aa64,'Foot',0,.22));
+    try{
+      const blob=await fixtureMaterial(object,api);
+      if(ticket!==revision)return;
+      const {doc,binary}=await readGLTFFile(new File([blob],'relay.glb'));
+      if(ticket!==revision)return;
+      doc.buffers[0].uri='relay.bin';
+      await load([new File([G.json(doc)],'relay.gltf'),new File([binary],'relay.bin')]);
+    }catch(error){if(ticket===revision)ui.status(error.message);}
+    finally{G.disposeObject(object);}
+  }
+  bindAssetInput(ui,load);
+  ui.run('sample',sample);
+  ui.run('export',()=>{const file=output();return api.save(file.name,file);});
+  ui.run('transform',()=>sendAsset(api,'transform3d',output()));
+  ready(false);
+  sample();
+  return {viewer,load};
+}
+async function sendAsset(api,target,file,options){
+  if(await api.open(target))await editors.get(target)?.load([file],options);
+}
+
+const axisVectors={'+X':[1,0,0],'-X':[-1,0,0],'+Y':[0,1,0],'-Y':[0,-1,0],'+Z':[0,0,1],'-Z':[0,0,-1]};
+const meterUnits={m:1,cm:.01,mm:.001,in:.0254,ft:.3048};
+const axisChoices=Object.keys(axisVectors).map(axis=>[axis,axis]);
+const vectorText=point=>point.toArray().map(value=>rounded(value,4)).join(' / ');
+function transformEditor(root,api){
+  const ui=setup(root,heading('Source asset')+sourceInput('Open GLB, glTF or OBJ',formatsGLTF+',.obj,.mtl')+
+    buttons(btn('sample','Load centimetre-scale chair'))+heading('Units and axes')+
+    row(select('units','Source units',[['m','Metres'],['cm','Centimetres'],['mm','Millimetres'],['in','Inches'],['ft','Feet']]),
+      numeric('scale','Extra scale',.001,100,1,.001))+
+    row(select('up','Source up',axisChoices),select('forward','Source forward',axisChoices))+
+    hint('Exports use metres, +Y up, and +Z forward. For glTF assets, transforms wrap the scene and preserve its animation and materials.')+
+    heading('Place the origin')+select('pivot','Pivot',[['original','Keep source origin'],['ground','Bottom centre'],['center','Bounding-box centre'],['manual','Enter a source point']])+
+    row(numeric('x','Source X',-100000,100000,0,.01),numeric('y','Source Y',-100000,100000,0,.01),numeric('z','Source Z',-100000,100000,0,.01))+
+    buttons(btn('fit','Fit preview'))+heading('Export')+
+    buttons(btn('export','Download GLB + log',true),btn('collision','Open in Collision Proxy Builder')),
+    statusBar+assetBox,api,'Orbit the transformed model, ruler and origin axes');
+  const viewer=new Viewer(ui,{grid:false});
+  normalHint(viewer,'The transform preview');
+  const wrapper=new T.Group(),guide=new T.Group();
+  const boundsGuide=new T.Box3Helper(new T.Box3(),0x7dacf9);
+  const rulers=[0xff8388,0xa9ec88,0x86b5ff].map(tint=>new T.Mesh(new T.CylinderGeometry(1,1,1,8),rgbColor(tint)));
+  guide.add(boundsGuide,...rulers);
+  viewer.scene.add(guide);
+  let asset,model,revision=0,applied=null;
+  function update(refit=false){
+    for(const key of ['x','y','z'])ui.$(key).disabled=ui.val('pivot')!=='manual';
+    if(!model)return;
+    const up=vec(...axisVectors[ui.val('up')]),forward=vec(...axisVectors[ui.val('forward')]);
+    const valid=Math.abs(up.dot(forward))<.01;
+    ui.$('export').disabled=ui.$('collision').disabled=!valid;
+    if(!valid){
+      applied=null;
+      ui.status('Choose perpendicular up and forward axes.');
+      return;
+    }
+    const scale=meterUnits[ui.val('units')]*ui.num('scale');
+    const right=up.clone().cross(forward);
+    const basis=new T.Matrix4().makeBasis(right,up,forward).transpose();
+    wrapper.position.set(0,0,0);
+    wrapper.quaternion.setFromRotationMatrix(basis);
+    wrapper.scale.setScalar(scale);
+    wrapper.updateWorldMatrix(true,true);
+    const initial=new T.Box3().setFromObject(wrapper);
+    const dims=initial.getSize(vec()),anchor=initial.getCenter(vec());
+    const mode=ui.val('pivot');
+    if(mode==='ground')anchor.y=initial.min.y;
+    else if(mode==='original')anchor.set(0,0,0);
+    else if(mode==='manual')anchor.set(...['x','y','z'].map(key=>ui.num(key))).applyMatrix4(basis).multiplyScalar(scale);
+    wrapper.position.copy(anchor).negate();
+    wrapper.updateWorldMatrix(true,true);
+    boundsGuide.box.copy(new T.Box3().setFromObject(wrapper));
+    const length=Math.max(dims.x,dims.y,dims.z,.02)*.29;
+    rulers.forEach((mesh,i)=>cylinderBetween(mesh,vec(),vec().setComponent(i,length),length*.025));
+    applied={scale,rotation:wrapper.quaternion.toArray(),translation:wrapper.position.toArray(),
+      sourceUnits:ui.val('units'),sourceUp:ui.val('up'),sourceForward:ui.val('forward'),pivot:mode,
+      dimensionsMetres:dims.toArray(),boundsMetres:{min:boundsGuide.box.min.toArray(),max:boundsGuide.box.max.toArray()}};
+    setAssetReport(ui,[['Width / Height / Depth (m)',vectorText(dims)],['Minimum X / Y / Z (m)',vectorText(boundsGuide.box.min)],
+      ['Maximum X / Y / Z (m)',vectorText(boundsGuide.box.max)],['Origin axes','Red X · Green Y · Blue Z']]);
+    ui.status(model.name+' · '+model.triangleCount.toLocaleString()+' triangles');
+    if(refit)viewer.setModel(wrapper);
+    else viewer.draw();
+  }
+  async function load(files,sample=false){
+    const ticket=++revision;
+    ui.status('Reading the local model…');
+    try{
+      const source=sourceModel(files,true);
+      let next=await G.loadModel(files);
+      if(ticket!==revision){G.disposeObject(next.object);return;}
+      let packed;
+      try{
+        if(/\.obj$/i.test(source.name)){
+          const blob=await makeGLB([{name:next.name,parts:readParts(next.object)}],api);
+          packed=requirePacked(await packAsset([new File([blob],next.name+'.glb')]));
+        }else packed=requirePacked(await packAsset(files));
+      }catch(error){G.disposeObject(next.object);throw error;}
+      if(ticket!==revision){G.disposeObject(next.object);return;}
+      wrapper.clear();
+      if(model)G.disposeObject(model.object);
+      model=next;asset=packed;
+      wrapper.add(model.object);
+      for(const [key,value] of Object.entries({units:sample?'cm':'m',scale:1,up:'+Y',forward:'+Z',pivot:'ground',x:0,y:0,z:0}))ui.set(key,value);
+      update(true);
+    }catch(error){if(ticket===revision)ui.status(error.message);}
+  }
+  function output(){
+    if(!applied)throw new Error('Open a model and choose perpendicular axes first.');
+    const doc=structuredClone(asset.doc);
+    doc.nodes ||= [];
+    if(!doc.scenes?.length)throw new Error('The asset does not contain a scene.');
+    for(const scene of doc.scenes){
+      const node={name:'Gamekit_Transform',children:scene.nodes||[],translation:applied.translation,
+        rotation:applied.rotation,scale:Array(3).fill(applied.scale)};
+      scene.nodes=[doc.nodes.push(node)-1];
+    }
+    return new File([packedGLB(asset,doc)],model.name+'_transformed.glb',{type:'model/gltf-binary'});
+  }
+  async function sample(){
+    const ticket=++revision;
+    const chair=new T.Group();
+    const wood=0xd79365,metal=0x899dda;
+    chair.add(fixtureCube(62,8,60,wood,'Seat',25,48,20),fixtureCube(62,55,8,wood,'Back',25,78,44));
+    for(const x of [2,48])for(const z of [0,40])chair.add(fixtureCube(7,44,7,metal,'Leg',x,22,z));
+    try{
+      const model=await fixtureMaterial(chair,api);
+      if(ticket===revision)await load([new File([model],'centimetre_chair.glb')],true);
+    }catch(error){if(ticket===revision)ui.status(error.message);}
+    finally{G.disposeObject(chair);}
+  }
+  bindAssetInput(ui,load);
+  ui.run('sample',sample);
+  ui.$('export').disabled=ui.$('collision').disabled=true;
+  for(const key of ['units','scale','up','forward','pivot','x','y','z'])ui.on(key,'change',()=>update());
+  ui.on('fit','click',()=>update(true));
+  ui.run('export',()=>{
+    const file=output();
+    return ui.zip(model.name+'_transform',[G.file(file.name,file),G.file('transform.json',G.json(applied)),
+      G.file('Setup.txt','The GLB uses metres and a +Y-up coordinate system. The axes and pivot were applied through a new root node. OBJ inputs are converted to static GLB and retain base-color textures when available.\n')]);
+  });
+  ui.run('collision',()=>sendAsset(api,'proxy3d',output()));
+  sample();
+  return {viewer,load};
+}
+
+function convexProxy(points){
+  const raw=[];
+  const seen=new Set();
+  for(let i=0;i<points.length;i+=3){
+    const point=points.slice(i,i+3),key=point.join(' ');
+    if(!seen.has(key)){seen.add(key);raw.push(point);}
+  }
+  if(raw.length<4)throw new Error('A convex hull needs at least four distinct points.');
+  if(raw.length>12000)throw new Error('Fit the hull to a smaller piece with up to 12,000 distinct vertices.');
+  const diff=(a,b)=>a.map((value,i)=>value-b[i]);
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const length=a=>Math.hypot(...a);
+  const a=raw.reduce((best,p,i)=>p[0]<raw[best][0]?i:best,0);
+  const farthest=measure=>raw.reduce((best,p,i)=>measure(p)>measure(raw[best])?i:best,0);
+  const b=farthest(point=>length(diff(point,raw[a])));
+  const axis=diff(raw[b],raw[a]),span=length(axis);
+  if(span<1e-8)throw new Error('These points are too close together for a hull.');
+  const c=farthest(point=>length(cross(axis,diff(point,raw[a]))));
+  const normal=cross(axis,diff(raw[c],raw[a]));
+  const normalLength=length(normal),tolerance=span*1e-7;
+  if(normalLength/span<tolerance)throw new Error('These points form a line. Use a box or capsule.');
+  const d=farthest(point=>Math.abs(dot(normal,diff(point,raw[a]))));
+  if(Math.abs(dot(normal,diff(raw[d],raw[a])))/normalLength<tolerance)throw new Error('These points are coplanar. Use a thin box.');
+  const corners=[a,b,c,d];
+  const inside=raw[a].map((_,i)=>corners.reduce((sum,id)=>sum+raw[id][i],0)/4);
+  function face(i,j,k){
+    let n=cross(diff(raw[j],raw[i]),diff(raw[k],raw[i]));
+    const mag=length(n);
+    if(mag<span*span*1e-14)return null;
+    if(dot(n,diff(inside,raw[i]))>0){[j,k]=[k,j];n=n.map(v=>-v);}
+    return {ids:[i,j,k],normal:n.map(v=>v/mag)};
+  }
+  let faces=[face(a,b,c),face(a,b,d),face(b,c,d),face(c,a,d)];
+  let work=0;
+  for(let id=0;id<raw.length;id++){
+    if(corners.includes(id))continue;
+    const horizon=new Map(),kept=[];
+    for(const f of faces){
+      if(++work>8500000)throw new Error('This hull is too complex. Fit boxes, capsules, or smaller hulls instead.');
+      if(dot(f.normal,diff(raw[id],raw[f.ids[0]]))<=tolerance){kept.push(f);continue;}
+      const [u,v,w]=f.ids;
+      for(const [start,end] of [[u,v],[v,w],[w,u]]){
+        const key=Math.min(start,end)+':'+Math.max(start,end);
+        if(horizon.has(key))horizon.delete(key);
+        else horizon.set(key,[start,end]);
+      }
+    }
+    if(horizon.size)faces=kept.concat([...horizon.values()].map(([i,j])=>face(i,j,id)).filter(Boolean));
+  }
+  if(faces.length>255)throw new Error('This hull exceeds Unity’s 255-triangle convex collider limit. Split it or use simpler proxies.');
+  const ids=[...new Set(faces.flatMap(face=>face.ids))],remap=new Map(ids.map((id,i)=>[id,i]));
+  return {points:ids.flatMap(id=>raw[id]),indices:faces.flatMap(face=>face.ids.map(id=>remap.get(id)))};
+}
+
+function colliderScene(shapes){
+  const blocks=[],nodes=[];
+  const vector=values=>'Vector3('+values.map(value=>rounded(value,6)).join(', ')+')';
+  for(const [i,shape] of shapes.entries()){
+    const id='Proxy_'+(i+1);
+    let type,properties;
+    if(shape.type==='box'){type='BoxShape3D';properties='size = '+vector(shape.size);}
+    else if(shape.type==='capsule'){
+      type='CapsuleShape3D';
+      properties='radius = '+shape.size[0]/2+'\nheight = '+shape.size[1];
+    }else{
+      type='ConvexPolygonShape3D';
+      properties='points = PackedVector3Array('+shape.points.map(value=>rounded(value,7)).join(', ')+')';
+    }
+    blocks.push('[sub_resource type="'+type+'" id="'+id+'"]\n'+properties);
+    nodes.push('[node name="'+id+'_'+G.clean(shape.name)+'" type="CollisionShape3D" parent="StaticBody3D"]\nposition = '+
+      vector(shape.center)+'\nrotation = '+vector([0,shape.yaw*Math.PI/180,0])+'\nshape = SubResource("'+id+'")');
+  }
+  return '[gd_scene load_steps='+(shapes.length+1)+' format=3]\n\n'+blocks.join('\n\n')+
+    '\n\n[node name="GamekitCollisionProxy" type="Node3D"]\n\n[node name="StaticBody3D" type="StaticBody3D" parent="."]\n\n'+nodes.join('\n\n')+'\n';
+}
+
+const colliderUnity=`using UnityEngine;
+
+public sealed class GamekitColliderProxy : MonoBehaviour
+{
+    [System.Serializable] private class Shape
+    {
+        public string name, type;
+        public float yaw;
+        public float[] center, size, points;
+        public int[] indices;
+    }
+    [System.Serializable] private class ProxyData { public Shape[] shapes; }
+
+    public TextAsset proxyData;
+    public bool mirrorX;
+    private GameObject generated;
+    private readonly System.Collections.Generic.List<Mesh> meshes = new System.Collections.Generic.List<Mesh>();
+
+    private void Awake()
+    {
+        if (proxyData == null) return;
+        ProxyData data = JsonUtility.FromJson<ProxyData>(proxyData.text);
+        if (data == null || data.shapes == null) return;
+        generated = new GameObject("Gamekit Colliders");
+        generated.transform.SetParent(transform, false);
+        foreach (Shape shape in data.shapes)
+        {
+            GameObject proxy = new GameObject(shape.name);
+            proxy.transform.SetParent(generated.transform, false);
+            proxy.transform.localPosition = ReadVector(shape.center, 0, mirrorX);
+            proxy.transform.localRotation = Quaternion.Euler(0f, mirrorX ? -shape.yaw : shape.yaw, 0f);
+            if (shape.type == "box")
+                proxy.AddComponent<BoxCollider>().size = ReadVector(shape.size, 0, false);
+            else if (shape.type == "capsule")
+            {
+                CapsuleCollider capsule = proxy.AddComponent<CapsuleCollider>();
+                capsule.radius = shape.size[0] * 0.5f;
+                capsule.height = shape.size[1];
+                capsule.direction = 1;
+            }
+            else if (shape.type == "hull")
+            {
+                Mesh mesh = new Mesh { name = shape.name };
+                Vector3[] vertices = new Vector3[shape.points.Length / 3];
+                for (int i = 0; i < vertices.Length; i++)
+                    vertices[i] = ReadVector(shape.points, i * 3, mirrorX);
+                mesh.vertices = vertices;
+                int[] indices = (int[])shape.indices.Clone();
+                if (mirrorX)
+                {
+                    for (int i = 0; i < indices.Length; i += 3)
+                    {
+                        int old = indices[i + 1];
+                        indices[i + 1] = indices[i + 2];
+                        indices[i + 2] = old;
+                    }
+                }
+                mesh.triangles = indices;
+                mesh.RecalculateBounds();
+                MeshCollider collider = proxy.AddComponent<MeshCollider>();
+                collider.convex = true;
+                collider.sharedMesh = mesh;
+                meshes.Add(mesh);
+            }
+        }
+    }
+
+    private static Vector3 ReadVector(float[] values, int index, bool flip)
+    {
+        return new Vector3((flip ? -1f : 1f) * values[index], values[index + 1], values[index + 2]);
+    }
+
+    private void OnDestroy()
+    {
+        foreach (Mesh mesh in meshes)
+            Destroy(mesh);
+        if (generated != null)
+            Destroy(generated);
+    }
+}
+`;
+
+function proxyEditor(root,api){
+  const ui=setup(root,heading('Reference model')+sourceInput('Open GLB, glTF or OBJ',formatsGLTF+',.obj,.mtl')+
+    buttons(btn('sample','Load doorway sample'))+heading('Fit or add a collider')+
+    select('source','Fit to mesh',[])+
+    select('type','Shape',[['box','Box'],['capsule','Capsule'],['hull','Convex hull']])+
+    buttons(btn('fit','Fit and add',true),btn('manual','Add primitive manually'))+
+    hint('Fit each doorway post and lintel separately to leave the opening clear. Hulls are for solid, convex shapes.')+
+    heading('Edit selected collider')+select('selection','Collider',[])+
+    '<label class="f">Label<input id="$id-label" type="text" maxlength="48"></label>'+
+    row(numeric('x','Centre X',-10000,10000,0,.01),numeric('y','Centre Y',-10000,10000,0,.01),numeric('z','Centre Z',-10000,10000,0,.01))+
+    row(numeric('w','Width',.001,10000,1,.01),numeric('h','Height',.001,10000,1,.01),numeric('d','Depth',.001,10000,1,.01))+
+    row(numeric('yaw','Y rotation (°)',-360,360,0,1),check('xray','Show through model',true))+
+    buttons(btn('update','Apply changes'),btn('remove','Remove collider'),btn('align','Fit view'))+
+    heading('Engine export')+buttons(btn('export','Download collider bundle')),
+    statusBar+assetBox,api,'Orbit the source and fitted collision proxies');
+  const viewer=new Viewer(ui);
+  normalHint(viewer,'The collider preview');
+  const overlays=new T.Group();
+  viewer.scene.add(overlays);
+  const hullWorker=useJob(convexProxy);
+  let reference,meshes=[],shapes=[],selected=-1,revision=0;
+  const dimensionKeys=['w','h','d'],centerKeys=['x','y','z'];
+  function setOptions(select,items,empty=''){
+    select.replaceChildren(...(empty?[new Option(empty,'-1')]:[]),...items.map((name,i)=>new Option(name,String(i))));
+  }
+  function proxySize(type,dimensions){
+    const out=dimensions.map(value=>Math.max(.001,value));
+    if(type==='capsule'){
+      out[0]=out[2]=Math.max(out[0],out[2]);
+      out[1]=Math.max(out[0],out[1]);
+    }
+    return out;
+  }
+  function fields(shape){
+    if(!shape)return;
+    ui.set('label',shape.name);
+    centerKeys.forEach((key,i)=>ui.set(key,rounded(shape.center[i],5)));
+    dimensionKeys.forEach((key,i)=>ui.set(key,rounded(shape.size[i],5)));
+    ui.set('yaw',shape.yaw);
+  }
+  function colliders(){
+    return shapes.map(shape=>{
+      const {profile,...record}=shape;
+      if(!profile)return record;
+      return {...record,points:profile.points.map((value,i)=>value*shape.size[i%3]),indices:profile.indices};
+    });
+  }
+  function draw(){
+    G.disposeObject(overlays);overlays.clear();
+    for(const [i,shape] of colliders().entries()){
+      const [width,height,depth]=shape.size;
+      let geometry;
+      if(shape.type==='hull')geometry=geometryOf({position:shape.points,indices:shape.indices});
+      else if(shape.type==='capsule')geometry=new T.CapsuleGeometry(width/2,Math.max(0,height-width),6,16);
+      else geometry=new T.BoxGeometry(width,height,depth);
+      const material=new T.MeshBasicMaterial({color:selected===i?amber:cyan,wireframe:true,
+        transparent:true,opacity:selected===i?.92:.62,depthWrite:false,depthTest:!ui.checked('xray')});
+      const mesh=new T.Mesh(geometry,material);
+      mesh.position.set(...shape.center);mesh.rotation.y=shape.yaw*Math.PI/180;
+      mesh.renderOrder=4;overlays.add(mesh);
+    }
+    setOptions(ui.$('selection'),shapes.map(shape=>shape.name),'Select a collider');
+    ui.set('selection',selected);
+    ui.$('update').disabled=ui.$('remove').disabled=selected<0;
+    ui.$('export').disabled=!shapes.length;
+    ui.status((reference?.name||'Reference')+' · '+shapes.length+' collision '+(shapes.length===1?'shape':'shapes'));
+    setAssetReport(ui,[['Boxes',shapes.filter(shape=>shape.type==='box').length],['Capsules',shapes.filter(shape=>shape.type==='capsule').length],
+      ['Convex hulls',shapes.filter(shape=>shape.type==='hull').length],['Units','Metres · Y-up']]);
+    viewer.draw();
+  }
+  function use(result){
+    const found=[];
+    result.object.updateWorldMatrix(true,true);
+    result.object.traverse(mesh=>{
+      if(mesh.isMesh&&mesh.geometry.attributes.position&&!mesh.isSkinnedMesh&&!mesh.isInstancedMesh&&!mesh.morphTargetInfluences?.length)found.push(mesh);
+    });
+    if(!found.length){G.disposeObject(result.object);throw new Error('Choose a static mesh as a collider reference.');}
+    hullWorker.cancel();
+    if(reference)G.disposeObject(reference.object);
+    reference=result;meshes=found;
+    setOptions(ui.$('source'),meshes.map((mesh,i)=>mesh.name||'Mesh '+(i+1)),'Entire model');
+    shapes=[];selected=-1;
+    viewer.setModel(result.object);
+    draw();
+  }
+  async function load(files){
+    const ticket=++revision;
+    ui.status('Reading the local model…');
+    try{
+      const result=await G.loadModel(files);
+      if(ticket!==revision){G.disposeObject(result.object);return;}
+      use(result);
+    }catch(error){if(ticket===revision)ui.status(error.message);}
+  }
+  function sample(){
+    revision++;
+    const object=new T.Group();
+    object.add(fixtureCube(.35,2.5,.4,0x8396c5,'Left post',-1.22,1.25),
+      fixtureCube(.35,2.5,.4,0x8396c5,'Right post',1.22,1.25),
+      fixtureCube(2.8,.4,.4,0xd4a876,'Lintel',0,2.7));
+    use({object,name:'doorway'});
+    shapes=meshes.map(mesh=>({name:mesh.name,type:'box',center:mesh.position.toArray(),
+      size:[mesh.geometry.parameters.width,mesh.geometry.parameters.height,mesh.geometry.parameters.depth],yaw:0}));
+    selected=0;fields(shapes[0]);draw();
+  }
+  function form(type){
+    return {name:ui.val('label').trim()||type,center:centerKeys.map(key=>ui.num(key)),
+      size:proxySize(type,dimensionKeys.map(key=>ui.num(key))),yaw:ui.num('yaw'),type};
+  }
+  function fitCapsule(targets,center){
+    const point=vec(),radial=[];
+    let radius=.0005;
+    for(const mesh of targets){
+      const position=mesh.geometry.getAttribute('position');
+      for(let i=0;i<position.count;i++){
+        point.fromBufferAttribute(position,i).applyMatrix4(mesh.matrixWorld);
+        const distance=Math.hypot(point.x-center[0],point.z-center[2]);
+        radius=Math.max(radius,distance);
+        radial.push(distance,Math.abs(point.y-center[1]));
+      }
+    }
+    let halfLength=0;
+    for(let i=0;i<radial.length;i+=2){
+      const capHeight=Math.sqrt(Math.max(0,radius*radius-radial[i]*radial[i]));
+      halfLength=Math.max(halfLength,radial[i+1]-capHeight);
+    }
+    return [2*radius,2*(radius+halfLength),2*radius];
+  }
+  function add(shape){
+    if(shapes.length>=64)throw new Error('A bundle can contain up to 64 colliders.');
+    selected=shapes.push(shape)-1;fields(shape);draw();
+  }
+  bindAssetInput(ui,load);
+  ui.on('sample','click',sample);
+  ui.on('selection','change',()=>{selected=+ui.val('selection');fields(shapes[selected]);draw();});
+  ui.on('xray','change',draw);
+  ui.on('align','click',()=>viewer.fit());
+  ui.run('manual',()=>{
+    const type=ui.val('type');
+    if(type==='hull')throw new Error('Select a mesh and use Fit and add for a convex hull.');
+    add(form(type));
+  });
+  ui.run('fit',async()=>{
+    if(!reference)return;
+    const stamp=revision,select=+ui.val('source'),type=ui.val('type');
+    const targets=select<0?meshes:[meshes[select]],bounds=new T.Box3(),point=vec();
+    const points=[];
+    for(const mesh of targets){
+      const attribute=mesh.geometry.getAttribute('position');
+      if(type==='hull'&&points.length/3+attribute.count>150000)throw new Error('Select a smaller mesh for hull fitting.');
+      for(let i=0;i<attribute.count;i++){
+        point.fromBufferAttribute(attribute,i).applyMatrix4(mesh.matrixWorld);
+        bounds.expandByPoint(point);
+        if(type==='hull')points.push(...point.toArray());
+      }
+    }
+    if(bounds.isEmpty())throw new Error('There are no vertices to fit.');
+    const half=bounds.getCenter(vec()).toArray();
+    const size=type==='capsule'?fitCapsule(targets,half):proxySize(type,bounds.getSize(vec()).toArray());
+    const shape={type,name:(select<0?reference.name:meshes[select].name||reference.name)+' '+type,center:half,size,yaw:0};
+    if(type==='hull'){
+      ui.status('Building a convex hull in the background…');
+      try{shape.profile=await hullWorker.run(points);}
+      catch(error){if(error.name==='AbortError')return;throw error;}
+      if(stamp!==revision)return;
+      shape.profile.points=shape.profile.points.map((value,i)=>(value-half[i%3])/size[i%3]);
+    }
+    add(shape);
+  });
+  ui.on('update','click',()=>{
+    if(selected<0)return;
+    shapes[selected]={...shapes[selected],...form(shapes[selected].type)};
+    fields(shapes[selected]);draw();
+  });
+  ui.on('remove','click',()=>{
+    if(selected<0)return;
+    shapes.splice(selected,1);
+    selected=Math.min(selected,shapes.length-1);fields(shapes[selected]);draw();
+  });
+  ui.run('export',async()=>{
+    const shapes=colliders();
+    if(!shapes.length)throw new Error('Add at least one collider first.');
+    await ui.zip(reference.name+'_colliders',[G.file('collision-proxies.json',G.json({version:1,units:'metres',shapes})),
+      G.file('collision-proxies.tscn',colliderScene(shapes)),G.file('GamekitColliderProxy.cs',colliderUnity),
+      G.file('Setup.txt','In Godot 4, instance collision-proxies.tscn alongside the visual asset at the same origin.\nIn Unity, attach GamekitColliderProxy.cs to the asset root and assign collision-proxies.json as Proxy Data. The colliders are built on Awake. Enable Mirror X if your model importer mirrors the glTF X axis.\n')]);
+  });
+  sample();
+  return {viewer,load};
+}
+
+function assetAccessors(asset){
+  const bin=new Uint8Array(asset.size);
+  let offset=0;
+  for(const bytes of asset.layers){bin.set(bytes,offset);offset+=bytes.byteLength;}
+  const buffer=new DataView(bin.buffer);
+  const components={SCALAR:1,VEC2:2,VEC3:3,VEC4:4};
+  const types={5120:[1,'getInt8',127],5121:[1,'getUint8',255],5122:[2,'getInt16',32767],
+    5123:[2,'getUint16',65535],5125:[4,'getUint32',4294967295],5126:[4,'getFloat32',0]};
+  return (id,normalize=false)=>{
+    const accessor=asset.doc.accessors?.[id],view=asset.doc.bufferViews?.[accessor?.bufferView];
+    if(!accessor||accessor.sparse||!view||view.extensions?.EXT_meshopt_compression){
+      throw new Error('Mesh Repair needs ordinary, uncompressed vertex and index buffers. Sparse accessors are outside this editor.');
+    }
+    const width=components[accessor.type],type=types[accessor.componentType];
+    if(!width||!type||!Number.isInteger(accessor.count)||accessor.count<1||accessor.count>400000){
+      throw new Error('The mesh has an unsupported or oversized vertex accessor.');
+    }
+    const [size,method,denominator]=type;
+    const stride=view.byteStride??width*size,base=accessor.byteOffset??0;
+    if(!Number.isInteger(stride)||stride<width*size||!Number.isInteger(base)||base<0||
+       base+(accessor.count-1)*stride+width*size>view.byteLength){
+      throw new Error('A vertex accessor points outside its buffer view.');
+    }
+    return {count:accessor.count,width,get(index,component){
+      const raw=buffer[method](view.byteOffset+base+index*stride+component*size,true);
+      if(!Number.isFinite(raw))throw new Error('A vertex has a non-finite coordinate.');
+      return normalize&&accessor.normalized&&denominator?Math.max(-1,raw/denominator):raw;
+    }};
+  };
+}
+function repairInput(asset){
+  const {doc}=asset;
+  if(doc.nodes?.some(node=>node.skin!==undefined||node.extensions?.EXT_mesh_gpu_instancing)){
+    throw new Error('Use a static mesh without skinning or GPU instancing.');
+  }
+  const read=assetAccessors(asset);
+  const entries=[];
+  let triangles=0,vertices=0;
+  for(const [mesh,definition] of (doc.meshes||[]).entries()){
+    for(const [part,primitive] of definition.primitives.entries()){
+      if(primitive.targets?.length)throw new Error('Use a static model without morph targets.');
+      if(primitive.mode!==undefined&&primitive.mode!==4)throw new Error('Use a model with triangle primitives. Convert lines, strips, and fans to triangles first.');
+      if(primitive.extensions?.KHR_draco_mesh_compression)throw new Error('Mesh Repair needs uncompressed triangles.');
+      const position=read(primitive.attributes.POSITION,true);
+      const source=primitive.indices===undefined?null:read(primitive.indices);
+      const count=source?.count??position.count;
+      triangles+=count/3;vertices+=position.count;
+      if(count%3||position.width!==3||triangles>120000||vertices>400000){
+        throw new Error('Use complete triangles and up to 120,000 triangles or 400,000 vertices.');
+      }
+      const attrs=Object.entries(primitive.attributes).filter(([name])=>name!=='POSITION').map(([,id])=>read(id));
+      if(attrs.some(attr=>attr.count!==position.count))throw new Error('The vertex attributes do not have matching counts.');
+      const points=new Float64Array(position.count*3),features=new Array(position.count);
+      for(let i=0;i<position.count;i++){
+        for(let k=0;k<3;k++)points[i*3+k]=position.get(i,k);
+        features[i]=attrs.map(attr=>Array.from({length:attr.width},(_,k)=>attr.get(i,k)).join(',')).join('/');
+      }
+      const indices=new Uint32Array(count);
+      for(let i=0;i<count;i++){
+        const id=source?source.get(i,0):i;
+        if(!Number.isSafeInteger(id)||id<0||id>=position.count)throw new Error('A triangle index points outside its vertices.');
+        indices[i]=id;
+      }
+      entries.push({mesh,part,points,features,indices});
+    }
+  }
+  if(!entries.length)throw new Error('The model has no triangle primitives.');
+  return entries;
+}
+
+function repairTriangles({entries,settings}){
+  const {distance,weld,duplicates,degenerates,winding}=settings;
+  const totals={source:0,result:0,welded:0,duplicates:0,degenerates:0,flips:0,unsafe:0};
+  const results=entries.map(({mesh,part,points,features,indices})=>{
+    const size=points.length/3;
+    const representatives=new Uint32Array(size),positions=new Uint32Array(size);
+    const cells=new Map(),positionIDs=new Map();
+    function key(id){return [points[id*3],points[id*3+1],points[id*3+2]].join(',');}
+    for(let id=0;id<size;id++){
+      const tag=key(id);
+      if(!positionIDs.has(tag))positionIDs.set(tag,id);
+      positions[id]=positionIDs.get(tag);
+      representatives[id]=id;
+    }
+    if(weld||duplicates){
+      for(let i=0;i<size;i++){
+        const offset=i*3,x=points[offset],y=points[offset+1],z=points[offset+2];
+        const cell=[x,y,z].map(value=>Math.floor(value/distance)),feature=features[i];
+        const cellKey=(dx,dy,dz)=>feature+'@'+(cell[0]+dx)+','+(cell[1]+dy)+','+(cell[2]+dz);
+        let match=-1;
+        for(let a=-1;a<=1&&match<0;a++)for(let b=-1;b<=1&&match<0;b++)for(let c=-1;c<=1&&match<0;c++){
+          for(const candidate of cells.get(cellKey(a,b,c))||[]){
+            const p=candidate*3;
+            if(Math.hypot(points[p]-x,points[p+1]-y,points[p+2]-z)<=distance){match=candidate;break;}
+          }
+        }
+        if(match>=0)representatives[i]=match;
+        else{
+          const tag=cellKey(0,0,0);
+          if(!cells.has(tag))cells.set(tag,[]);
+          cells.get(tag).push(i);
+        }
+      }
+    }
+    const faces=[],duplicatesSeen=new Set(),usedWelds=new Set();
+    function zeroArea(a,b,c){
+      if(a===b||a===c||b===c)return true;
+      const ax=points[a*3],ay=points[a*3+1],az=points[a*3+2];
+      const ux=points[b*3]-ax,uy=points[b*3+1]-ay,uz=points[b*3+2]-az;
+      const vx=points[c*3]-ax,vy=points[c*3+1]-ay,vz=points[c*3+2]-az;
+      const scale=Math.max(ux*ux+uy*uy+uz*uz,vx*vx+vy*vy+vz*vz);
+      return Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)<=scale*1e-12;
+    }
+    for(let i=0;i<indices.length;i+=3){
+      const source=[indices[i],indices[i+1],indices[i+2]];
+      const target=weld?source.map(id=>representatives[id]):source;
+      const zero=zeroArea(...target);
+      if(zero&&degenerates){totals.degenerates++;continue;}
+      if(duplicates){
+        const key=source.map(id=>representatives[id]).sort((a,b)=>a-b).join(',');
+        if(duplicatesSeen.has(key)){totals.duplicates++;continue;}
+        duplicatesSeen.add(key);
+      }
+      target.forEach((id,i)=>{if(id!==source[i])usedWelds.add(source[i]);});
+      faces.push({target,zero});
+    }
+    if(!faces.length)throw new Error('An entire mesh part would disappear. Adjust the selected repairs and try again.');
+    if(winding){
+      const edges=new Map(),neighbors=Array.from({length:faces.length},()=>[]);
+      const boundary=new Set(),bad=new Set(),state=new Int8Array(faces.length);
+      for(const [id,{target,zero}] of faces.entries()){
+        if(zero)continue;
+        const path=target.map(index=>positions[index]);
+        for(let i=0;i<3;i++){
+          const a=path[i],b=path[(i+1)%3],key=Math.min(a,b)+':'+Math.max(a,b);
+          if(!edges.has(key))edges.set(key,[]);
+          edges.get(key).push([id,a<b]);
+        }
+      }
+      for(const edge of edges.values()){
+        if(edge.length===1)boundary.add(edge[0][0]);
+        else if(edge.length>2)for(const [face] of edge)bad.add(face);
+        else{
+          const [[a,dirA],[b,dirB]]=edge,parity=dirA===dirB?-1:1;
+          neighbors[a].push([b,parity]);neighbors[b].push([a,parity]);
+        }
+      }
+      for(let start=0;start<faces.length;start++){
+        if(state[start]||faces[start].zero)continue;
+        const group=[start];state[start]=1;
+        let inconsistent=false,closed=true,ones=0,volume=0;
+        const origin=faces[start].target[0]*3;
+        for(let cursor=0;cursor<group.length;cursor++){
+          const id=group[cursor];
+          if(boundary.has(id))closed=false;
+          if(bad.has(id))inconsistent=true;
+          if(state[id]===1)ones++;
+          if(closed){
+            const [a,b,c]=faces[id].target.map(index=>index*3);
+            const [x,y,z]=[0,1,2].map(k=>points[a+k]-points[origin+k]);
+            const [u,v,w]=[0,1,2].map(k=>points[b+k]-points[origin+k]);
+            const [p,q,r]=[0,1,2].map(k=>points[c+k]-points[origin+k]);
+            volume+=state[id]*(x*(v*r-w*q)+y*(w*p-u*r)+z*(u*q-v*p));
+          }
+          for(const [to,parity] of neighbors[id]){
+            const expected=state[id]*parity;
+            if(!state[to]){state[to]=expected;group.push(to);}
+            else if(state[to]!==expected)inconsistent=true;
+          }
+        }
+        if(inconsistent){totals.unsafe++;continue;}
+        const keep=(closed&&Math.abs(volume)>1e-12?volume>0:ones>=group.length/2)?1:-1;
+        for(const id of group){
+          if(state[id]===keep)continue;
+          const triplet=faces[id].target;
+          [triplet[1],triplet[2]]=[triplet[2],triplet[1]];
+          totals.flips++;
+        }
+      }
+    }
+    totals.welded+=usedWelds.size;
+    totals.source+=indices.length/3;
+    totals.result+=faces.length;
+    const result=new Uint32Array(faces.length*3);
+    faces.forEach(({target},i)=>result.set(target,i*3));
+    const changed=result.length!==indices.length||result.some((value,i)=>value!==indices[i]);
+    return {mesh,part,indices:result,changed};
+  });
+  return {totals,results};
+}
+function exportRepair(asset,results){
+  const doc=structuredClone(asset.doc),append=[];
+  let offset=asset.size;
+  for(const {mesh,part,indices,changed} of results){
+    if(!changed)continue;
+    const primitive=doc.meshes[mesh].primitives[part];
+    let min=Infinity,max=0;
+    for(const index of indices){min=Math.min(min,index);max=Math.max(max,index);}
+    // The maximum value of each glTF index type is reserved for primitive restart.
+    const width=max<65535?2:4,bytes=indices.length*width;
+    const data=new Uint8Array((bytes+3)&~3),view=new DataView(data.buffer);
+    for(const [i,value] of indices.entries()){
+      if(width===2)view.setUint16(i*2,value,true);
+      else view.setUint32(i*4,value,true);
+    }
+    const bufferView=doc.bufferViews.push({buffer:0,byteOffset:offset,byteLength:bytes,target:34963})-1;
+    doc.accessors ||= [];
+    primitive.indices=doc.accessors.push({bufferView,componentType:width===2?5123:5125,type:'SCALAR',count:indices.length,min:[min],max:[max]})-1;
+    offset+=data.byteLength;
+    append.push(data);
+  }
+  doc.buffers[0].byteLength=offset;
+  return packedGLB(asset,doc,append);
+}
+function repairEditor(root,api){
+  const ui=setup(root,heading('Static source model')+sourceInput('Open GLB, glTF or OBJ',formatsGLTF+',.obj,.mtl')+
+    buttons(btn('sample','Load damaged sample'))+heading('Repairs')+
+    check('weld','Weld matching vertices',true)+check('duplicates','Remove duplicate faces',true)+
+    check('degenerates','Remove degenerate faces',true)+check('winding','Repair inconsistent winding',true)+
+    numeric('distance','Weld distance (source units)',.000001,.01,.0001,.000001)+
+    hint('Welds require matching vertex attributes, including UVs and normals. Repairs stay within each material primitive. Authored normals remain in the asset.')+
+    buttons(btn('apply','Preview repairs',true))+heading('Compare and export')+
+    row(select('view','Displayed model',[['before','Before'],['after','After']]),check('wire','Wireframe'))+
+    buttons(btn('export','Download repaired GLB + log'),btn('transform','Open in Transform & Pivot')),
+    statusBar+assetBox,api,'Compare the original and repaired mesh');
+  const viewer=new Viewer(ui);
+  normalHint(viewer,'The mesh repair preview');
+  const worker=useJob(repairTriangles);
+  let asset,entries,before,after,result,repaired,revision=0,repairRevision=0,loading=false;
+  function enableOutput(enabled){
+    ui.$('export').disabled=ui.$('transform').disabled=!enabled;
+  }
+  function view(refit=false){
+    const shown=(ui.val('view')==='after'&&after?after:before)?.object;
+    if(!shown)return;
+    shown.traverse(mesh=>{
+      if(!mesh.isMesh)return;
+      for(const mat of [].concat(mesh.material))if('wireframe' in mat)mat.wireframe=ui.checked('wire');
+    });
+    if(refit||!viewer.object)viewer.setModel(shown);
+    else if(viewer.object!==shown){viewer.scene.remove(viewer.object);viewer.scene.add(shown);viewer.object=shown;}
+    viewer.draw();
+  }
+  async function apply(){
+    if(loading||!entries)return;
+    const stamp=revision,request=++repairRevision;
+    const switches=Object.fromEntries(['weld','duplicates','degenerates','winding'].map(key=>[key,ui.checked(key)]));
+    const settings={...switches,distance:ui.num('distance')};
+    enableOutput(false);
+    ui.status('Checking triangle topology in the background…');
+    try{
+      const patch=await worker.run({entries,settings});
+      if(stamp!==revision||request!==repairRevision)return;
+      const name=G.clean(asset.source.name)+'_repaired.glb';
+      const file=new File([exportRepair(asset,patch.results)],name,{type:'model/gltf-binary'});
+      const preview=await G.loadModel([file]);
+      if(stamp!==revision||request!==repairRevision){G.disposeObject(preview.object);return;}
+      const previous=after;
+      after=preview;repaired=file;result={settings,...patch.totals};
+      const r=patch.totals;
+      setAssetReport(ui,[['Triangles before',r.source],['Triangles after',r.result],['Vertices remapped',r.welded],
+        ['Duplicate faces removed',r.duplicates],['Degenerate faces removed',r.degenerates],['Faces rewound',r.flips],['Unresolved winding groups',r.unsafe]]);
+      ui.set('view','after');view();
+      if(previous)G.disposeObject(previous.object);
+      enableOutput(true);
+      ui.status(r.unsafe?'Preview ready. Ambiguous or non-manifold winding groups were left intact.':'Repair preview ready.');
+    }catch(error){if(error.name!=='AbortError'&&stamp===revision&&request===repairRevision)ui.status(error.message);}
+  }
+  async function load(files){
+    const ticket=++revision;
+    loading=true;
+    worker.cancel();
+    ui.status('Reading the local mesh…');
+    enableOutput(false);
+    let model=null;
+    try{
+      const source=sourceModel(files,true);
+      let packed;
+      if(/\.obj$/i.test(source.name)){
+        model=await G.loadModel(files);
+        const blob=await makeGLB([{name:model.name,parts:readParts(model.object,{preserveTopology:true})}],api);
+        packed=requirePacked(await packAsset([new File([blob],model.name+'.glb')]));
+      }else packed=requirePacked(await packAsset(files));
+      if(ticket!==revision)return;
+      const input=repairInput(packed);
+      model ||= await G.loadModel([new File([packedGLB(packed)],source.name.replace(/\.[^.]+$/,'.glb'))]);
+      if(ticket!==revision)return;
+      if(before)G.disposeObject(before.object);
+      if(after)G.disposeObject(after.object);
+      before=model;model=null;after=null;result=null;repaired=null;entries=input;asset=packed;
+      ui.$('report').hidden=true;
+      ui.set('view','before');view(true);
+      loading=false;
+      await apply();
+    }catch(error){if(ticket===revision){ui.status(error.message);enableOutput(!!repaired);}}
+    finally{if(ticket===revision)loading=false;if(model)G.disposeObject(model.object);}
+  }
+  async function sample(){
+    const ticket=++revision;
+    const positions=new Float32Array([-1,0,1, 1,0,1,1,0,-1, -1,0,-1, -1,0,1, 1,0,-1]);
+    const normals=new Float32Array(Array.from({length:6},()=>[0,1,0]).flat());
+    const uv=new Float32Array([0,0,1,0,1,1,0,1,0,0,.8,1]);
+    // Two good halves with opposite winding, a duplicate, a collapsed face, and one valid UV seam.
+    const indices=new Uint32Array([0,1,2,4,3,5, 0,1,2, 0,2,2]);
+    const mat=new T.MeshStandardMaterial({color:0x7eaaf0,roughness:.8});
+    try{
+      const blob=await makeGLB([{name:'Panel',parts:[{material:mat,data:{position:positions,normal:normals,uv,color:[],indices}}]}],api);
+      if(ticket===revision)await load([new File([blob],'damaged_panel.glb')]);
+    }catch(error){if(ticket===revision)ui.status(error.message);}
+    finally{mat.dispose();}
+  }
+  bindAssetInput(ui,load);
+  ui.run('sample',sample);
+  ui.run('apply',apply);
+  ui.on('view','change',()=>view());
+  ui.on('wire','change',()=>view());
+  for(const key of ['distance','weld','duplicates','degenerates','winding'])ui.on(key,'change',()=>{repairRevision++;worker.cancel();enableOutput(false);ui.status('Settings changed. Preview repairs to update the export.');});
+  ui.run('export',()=>ui.zip(G.clean(repaired.name),[G.file(repaired.name,repaired),G.file('repair-log.json',G.json(result))]));
+  ui.run('transform',()=>sendAsset(api,'transform3d',repaired));
+  enableOutput(false);
+  sample();
+  return {viewer,load};
+}
+
+/* Preserve the packed glTF asset and append only the edited animation channels. */
+function assetFloatWriter(asset){
+  const doc=structuredClone(asset.doc),buffers=[];
+  let offset=asset.size;
+  function add(values,type,bounds=false){
+    const width={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[type];
+    if(!width||!values.length||values.length%width)throw new Error('Invalid animation output shape.');
+    if(offset+values.length*4>assetLimit)throw new Error('The animation bundle exceeds the 200 MB export limit. Export fewer clips at a time.');
+    const data=new Uint8Array(values.length*4),view=new DataView(data.buffer);
+    for(let i=0;i<values.length;i++){
+      if(!Number.isFinite(values[i]))throw new Error('An animation value is not finite.');
+      view.setFloat32(i*4,values[i],true);
+    }
+    const bufferView=doc.bufferViews.push({buffer:0,byteOffset:offset,byteLength:data.byteLength})-1;
+    const descriptor={bufferView,componentType:5126,count:values.length/width,type};
+    if(bounds){descriptor.min=[view.getFloat32(0,true)];descriptor.max=[view.getFloat32(data.byteLength-4,true)];}
+    offset+=data.byteLength;buffers.push(data);
+    return doc.accessors.push(descriptor)-1;
+  }
+  return {doc,add,finish(){
+    doc.buffers[0].byteLength=offset;
+    return packedGLB(asset,doc,buffers);
+  }};
+}
+
+const lastAnimation=new WeakMap();
+function clipChannels(asset,index){
+  const cached=lastAnimation.get(asset);
+  if(cached?.index===index)return cached.tracks;
+  const definition=asset.doc.animations?.[index],read=assetAccessors(asset);
+  if(!definition?.channels?.length)throw new Error('This asset has no animation channels in the selected clip.');
+  let valueCount=0;
+  const tracks=definition.channels.map(channel=>{
+    const sampler=definition.samplers[channel.sampler],{node,path}=channel.target;
+    if(!['translation','rotation','scale','weights'].includes(path)||!Number.isInteger(node)||
+      channel.extensions||channel.target.extensions||sampler.extensions){
+      throw new Error('This editor supports standard node animation channels and morph weights.');
+    }
+    const type=asset.doc.accessors[sampler.output].type;
+    const times=read(sampler.input),values=read(sampler.output);
+    const interpolation=sampler.interpolation||'LINEAR';
+    if(!['STEP','LINEAR','CUBICSPLINE'].includes(interpolation)||times.width!==1)throw new Error('This animation uses an unsupported key layout.');
+    const stride=interpolation==='CUBICSPLINE'?3:1;
+    const width=values.width*values.count/(times.count*stride);
+    if(!Number.isSafeInteger(width)||width<1||width>128||
+      (path==='rotation'&&width!==4)||(['translation','scale'].includes(path)&&width!==3)||
+      (path==='weights'&&type!=='SCALAR'))throw new Error('This clip has an invalid output size.');
+    valueCount+=values.width*values.count;
+    if(valueCount>1000000)throw new Error('Use a clip with at most one million animation values.');
+    const clock=Array.from({length:times.count},(_,i)=>times.get(i,0));
+    if(clock[0]<0||clock.some((value,i)=>i>0&&value<=clock[i-1])){
+      throw new Error('Animation key times must increase and start at or above zero.');
+    }
+    const data=Array.from({length:values.count*values.width},(_,i)=>values.get(Math.floor(i/values.width),i%values.width));
+    return {node,path,channel,sampler,type,interpolation,width,stride,clock,data};
+  });
+  lastAnimation.set(asset,{index,tracks});
+  return tracks;
+}
+
+function motionDuration(channels){return Math.max(...channels.map(track=>track.clock.at(-1)));}
+function keySamples(track,index,slot=track.stride===3?1:0){
+  const offset=(index*track.stride+slot)*track.width;
+  return track.data.slice(offset,offset+track.width);
+}
+function mixRotation(a,b,t){
+  let dot=a.reduce((sum,v,i)=>sum+v*b[i],0);
+  if(dot<0){dot=-dot;b=b.map(v=>-v);}
+  if(dot>.9995){
+    const q=a.map((v,i)=>v+(b[i]-v)*t),length=Math.hypot(...q)||1;
+    return q.map(v=>v/length);
+  }
+  const angle=Math.acos(G.clamp(dot,-1,1)),divisor=Math.sin(angle)||1;
+  return a.map((v,i)=>(v*Math.sin((1-t)*angle)+b[i]*Math.sin(t*angle))/divisor);
+}
+function sampleChannel(track,time){
+  const {clock,interpolation,path,width}=track;
+  const zeros=()=>Array(width).fill(0);
+  if(time<clock[0])return {value:keySamples(track,0),slope:zeros()};
+  if(time>clock.at(-1))return {value:keySamples(track,clock.length-1),slope:zeros()};
+  let lo=0,hi=clock.length-1;
+  while(lo<hi){
+    const m=Math.ceil((lo+hi)/2);
+    if(clock[m]<=time)lo=m;
+    else hi=m-1;
+  }
+  const a=keySamples(track,lo);
+  if(clock[lo]===time){
+    return {value:a,slope:zeros(),exact:lo};
+  }
+  const b=keySamples(track,lo+1),dt=clock[lo+1]-clock[lo],t=(time-clock[lo])/dt;
+  if(interpolation==='STEP')return {value:a,slope:zeros()};
+  if(interpolation==='LINEAR'){
+    return {value:path==='rotation'?mixRotation(a,b,t):a.map((value,i)=>value+(b[i]-value)*t),slope:zeros()};
+  }
+  const m=keySamples(track,lo,2),n=keySamples(track,lo+1,0),square=t*t,cube=square*t;
+  return {
+    value:a.map((v,i)=>(2*cube-3*square+1)*v+(cube-2*square+t)*dt*m[i]+(-2*cube+3*square)*b[i]+(cube-square)*dt*n[i]),
+    slope:a.map((v,i)=>((6*square-6*t)*v+(-6*square+6*t)*b[i])/dt+(3*square-4*t+1)*m[i]+(3*square-2*t)*n[i])
+  };
+}
+
+function trimChannel(track,start,end){
+  const clock=[start,...track.clock.filter(time=>time>start&&time<end),end];
+  const data=[];
+  for(const time of clock){
+    const result=sampleChannel(track,time);
+    if(track.stride===1)data.push(...result.value);
+    else if(result.exact!==undefined){
+      const before=time===start?Array(track.width).fill(0):keySamples(track,result.exact,0);
+      const after=time===end?Array(track.width).fill(0):keySamples(track,result.exact,2);
+      // Inserted keys in a clamped section must remain flat up to its first source key.
+      if(time===track.clock[0]&&start<time)before.fill(0);
+      if(time===track.clock.at(-1)&&end>time)after.fill(0);
+      data.push(...before,...result.value,...after);
+    }else{
+      const inSpan=time>track.clock[0]&&time<track.clock.at(-1);
+      if(inSpan&&track.path==='rotation'){
+        throw new Error('For cubic rotation, trim at its existing rotation key times to preserve the quaternion curve.');
+      }
+      const unused=Array(track.width).fill(0);
+      data.push(...(time===start?unused:result.slope),...result.value,...(time===end?unused:result.slope));
+    }
+  }
+  return {clock:clock.map(time=>time-start),data};
+}
+
+function clipOutput(asset,cuts,keep){
+  const writer=assetFloatWriter(asset);
+  const clips=keep?[...writer.doc.animations]:[];
+  const seen=new Set(clips.map(clip=>clip.name).filter(Boolean));
+  const tracks=new Map();
+  for(const {name,index,start,end} of cuts){
+    if(seen.has(name))throw new Error('Give every output clip a unique name.');
+    seen.add(name);
+    if(!tracks.has(index))tracks.set(index,clipChannels(asset,index));
+    const animation={name,samplers:[],channels:[]};
+    for(const track of tracks.get(index)){
+      const {clock,data}=trimChannel(track,start,end);
+      if(clock.some((value,i)=>i>0&&Math.fround(value)<=Math.fround(clock[i-1])))throw new Error('Two output keys are too close to represent. Move the trim point slightly.');
+      const input=writer.add(clock,'SCALAR',true),output=writer.add(data,track.type);
+      animation.channels.push({...track.channel,sampler:animation.samplers.push({input,output,interpolation:track.interpolation})-1});
+    }
+    clips.push(animation);
+  }
+  writer.doc.animations=clips;
+  return writer.finish();
+}
+
+function previewPlayer(viewer){
+  let source,mixer,clipAction,index=-1,time=0,playing=false;
+  function setSource(next){
+    if(mixer){
+      mixer.stopAllAction();
+      mixer.uncacheRoot(source.object);
+    }
+    source=next;
+    mixer=source?new T.AnimationMixer(source.object):null;
+    index=-1;clipAction=null;time=0;playing=false;
+    if(source)viewer.setModel(source.object);
+  }
+  function scrub(next){
+    time=next;
+    if(mixer&&clipAction){
+      // A playing, paused action keeps the exact end pose accessible without looping at the last key.
+      clipAction.paused=false;
+      clipAction.enabled=true;
+      mixer.setTime(time);
+      clipAction.paused=true;
+    }
+    viewer.draw();
+  }
+  function selectClip(next){
+    if(next===index)return;
+    index=next;
+    mixer?.stopAllAction();
+    const clip=source?.clips[index];
+    clipAction=clip?mixer.clipAction(clip):null;
+    if(clipAction){
+      clipAction.setLoop(2200,0); // Three.js LoopOnce.
+      clipAction.clampWhenFinished=true;
+      clipAction.reset().play();
+    }
+    scrub(0);
+  }
+  return {setSource,selectClip,scrub,
+    get time(){return time;},get playing(){return playing;},
+    play(enabled){playing=enabled;},
+    tick(dt,start,end){
+      if(!playing||end<=start)return false;
+      const next=time<start||time>=end?start:time+dt;
+      scrub(next>=end?start+((next-start)%(end-start)):next);
+      return true;
+    }};
+}
+
+function clipLabel(clip,index){return clip.name||'Clip '+(index+1);}
+const timelineInput=()=>{
+  return slider('time','Preview time (s)',0,1,0,.001)+buttons(btn('play','Play preview'));
+};
+function playLabel(ui,player){
+  ui.$('play').textContent=player.playing?'Pause preview':'Play preview';
+  ui.$('play').setAttribute('aria-pressed',String(player.playing));
+}
+function motionSample(api){
+  const object=new T.Group();
+  object.add(fixtureCube(.65,.72,.42,0x9bb3f4,'Shell',0,.62),
+    fixtureCube(.38,.11,.43,0xecb884,'Feet',0,.12),
+    fixtureCube(.27,.12,.038,0x81ebc4,'Visor',0,.72,.225));
+  return makeGLB([{name:'Scout',parts:readParts(object)}],api).then(async blob=>{
+    const asset=requirePacked(await packAsset([new File([blob],'scout.glb')]));
+    const writer=assetFloatWriter(asset);
+    const times=writer.add([0,.5,1,1.5,2,2.5,3,3.5,4],'SCALAR',true);
+    const travel=writer.add([0,0,0, .1,.12,.5, .15,0,1, .2,.12,1.5, .25,0,2, .29,.12,2.5, .35,0,3, .4,.12,3.5, .45,0,4],'VEC3');
+    const angles=Array.from({length:9},(_,i)=>{
+      const a=(i/8*Math.PI/3)*.5;
+      return [0,Math.sin(a),0,Math.cos(a)];
+    }).flat();
+    const turn=writer.add(angles,'VEC4');
+    writer.doc.animations=[{name:'Scout_Run',samplers:[{input:times,output:travel},{input:times,output:turn}],
+      channels:[{sampler:0,target:{node:0,path:'translation'}},{sampler:1,target:{node:0,path:'rotation'}}]}];
+    return new File([writer.finish()],'scout_motion.glb',{type:'model/gltf-binary'});
+  }).finally(()=>G.disposeObject(object));
+}
+
+function clipCutterEditor(root,api){
+  const ui=setup(root,heading('Animated glTF or GLB')+sourceInput('Open animated model',formatsGLTF)+buttons(btn('sample','Load animated scout'))+
+    heading('Mark a clip')+select('clip','Source clip',[])+
+    row(numeric('start','In (s)',0,60,0,.001),numeric('end','Out (s)',0,60,1,.001))+
+    row(btn('set-start','Set in from preview'),btn('set-end','Set out from preview'))+
+    '<label class="f">Clip name<input id="$id-name" type="text" maxlength="70"></label>'+
+    timelineInput()+buttons(btn('fit','Fit current pose'),btn('add','Add to export',true))+
+    heading('Export queue')+select('cuts','Queued clip',[])+buttons(btn('remove','Remove selected'))+
+    check('keep','Keep original clips',true)+buttons(btn('export','Download animation GLB'),btn('root','Open source in Root Motion Lab')),
+    statusBar+assetBox,api,'Preview the selected glTF animation clip');
+  const viewer=new Viewer(ui);
+  normalHint(viewer,'The animation preview');
+  const player=previewPlayer(viewer);
+  let asset,loaded,tracks,cuts=[],ticket=0,duration=0;
+  const clipIndex=()=>+ui.val('clip');
+  function bounds(){
+    const start=ui.num('start'),end=ui.num('end');
+    if(end-start<.001)throw new Error('The out point must be at least 0.001 seconds after the in point.');
+    return {start,end};
+  }
+  function queue(){
+    const selected=ui.val('cuts');
+    ui.$('cuts').replaceChildren(...cuts.map((cut,i)=>new Option(cut.name+' · '+cut.start+'–'+cut.end+' s',String(i))));
+    if(cuts[selected])ui.set('cuts',selected);
+    ui.$('remove').disabled=!cuts.length;
+    ui.$('export').disabled=!cuts.length;
+    if(loaded)setAssetReport(ui,[['Source duration',rounded(duration,3)+' s'],['Animated channels',tracks?.length||0],
+      ['Queued exports',cuts.length]]);
+  }
+  function chooseClip(){
+    player.play(false);playLabel(ui,player);
+    tracks=null;
+    tracks=clipChannels(asset,clipIndex());
+    duration=motionDuration(tracks);
+    if(duration<.001)throw new Error('Choose a source clip longer than one millisecond.');
+    for(const id of ['start','end','time'])ui.$(id).max=String(duration);
+    ui.set('start',0);ui.set('end',duration);ui.set('time',0);
+    ui.set('name',clipLabel(asset.doc.animations[clipIndex()],clipIndex())+'_cut');
+    player.selectClip(clipIndex());player.scrub(0);
+    queue();
+    ui.status(loaded.name+' · '+asset.doc.animations.length+' source '+(asset.doc.animations.length===1?'clip':'clips'));
+  }
+  async function load(files){
+    const revision=++ticket;
+    ui.status('Reading local animation channels…');
+    try{
+      const packed=requirePacked(await packAsset(files));
+      if(!packed.doc.animations?.length)throw new Error('Choose a glTF or GLB with at least one animation clip.');
+      const preview=await G.loadModel([new File([packedGLB(packed)],G.clean(packed.source.name)+'.glb')]);
+      if(revision!==ticket){G.disposeObject(preview.object);return;}
+      const previous=loaded;
+      loaded=preview;asset=packed;cuts=[];
+      player.setSource(preview);
+      if(previous)G.disposeObject(previous.object);
+      ui.$('clip').replaceChildren(...asset.doc.animations.map((clip,i)=>new Option(clipLabel(clip,i),String(i))));
+      ui.$('root').disabled=false;
+      chooseClip();
+    }catch(error){if(revision===ticket)ui.status(error.message);}
+  }
+  async function sample(){
+    const revision=++ticket;
+    try{const file=await motionSample(api);if(revision===ticket)await load([file]);}
+    catch(error){if(revision===ticket)ui.status(error.message);}
+  }
+  bindAssetInput(ui,load);
+  ui.run('sample',sample);
+  ui.on('clip','change',()=>{try{chooseClip();}catch(error){tracks=null;ui.status(error.message);}});
+  ui.on('time','input',()=>player.scrub(ui.num('time')));
+  ui.on('play','click',()=>{if(loaded){player.play(!player.playing);playLabel(ui,player);}});
+  ui.on('fit','click',()=>viewer.fit());
+  ui.on('set-start','click',()=>ui.set('start',rounded(player.time,3)));
+  ui.on('set-end','click',()=>ui.set('end',rounded(player.time,3)));
+  ui.run('add',()=>{
+    if(!tracks?.length)throw new Error('Open a supported source clip first.');
+    if(cuts.length>=32)throw new Error('Queue up to 32 clips per export.');
+    const name=ui.val('name').trim(),{start,end}=bounds();
+    if(!name)throw new Error('Name the output clip.');
+    if(cuts.some(cut=>cut.name===name))throw new Error('That name is already in the export queue.');
+    tracks.forEach(track=>trimChannel(track,start,end));
+    cuts.push({name,index:clipIndex(),start,end});
+    queue();ui.set('cuts',cuts.length-1);
+    ui.status(name+' queued · '+rounded(end-start,3)+' s');
+  });
+  ui.on('remove','click',()=>{
+    if(!cuts.length)return;
+    cuts.splice(+ui.val('cuts'),1);queue();
+    ui.status(cuts.length+' clips queued.');
+  });
+  ui.run('export',()=>api.save(loaded.name+'_clips.glb',clipOutput(asset,cuts,ui.checked('keep'))));
+  ui.run('root',()=>sendAsset(api,'rootmotion3d',new File([packedGLB(asset)],loaded.name+'.glb'),{sourceClip:clipIndex()}));
+  ui.$('root').disabled=true;
+  queue();sample();
+  return {viewer,load,tick(dt){
+    if(!loaded||!player.playing)return;
+    try{const {start,end}=bounds();if(player.tick(dt,start,end))ui.set('time',rounded(player.time,3));}
+    catch{player.play(false);playLabel(ui,player);}
+  },leave(){player.play(false);playLabel(ui,player);}};
+}
+
+const motionCanvas='<canvas class="gk-analysis-canvas" id="$id-path" width="600" height="260" aria-label="Top-down root motion path in the selected node’s parent-local XZ axes"></canvas>';
+function nodeLabel(doc,index){return doc.nodes[index]?.name||'Node '+index;}
+function unwrapHeading(values){
+  let previous=null;
+  return values.map(([x,y,z,w])=>{
+    let angle=Math.atan2(2*(x*z+w*y),1-2*(x*x+y*y));
+    if(previous!==null)angle=previous+Math.atan2(Math.sin(angle-previous),Math.cos(angle-previous));
+    previous=angle;
+    return angle;
+  });
+}
+function rootMotionOutput(asset,index,node,removeYaw){
+  const writer=assetFloatWriter(asset);
+  const clip=writer.doc.animations[index],tracks=clipChannels(asset,index);
+  const translation=tracks.find(track=>track.node===node&&track.path==='translation');
+  const rotation=tracks.find(track=>track.node===node&&track.path==='rotation');
+  if(!translation&&!rotation)throw new Error('Choose a node with translation or rotation keys.');
+  if(removeYaw&&rotation?.stride===3)throw new Error('A cubic rotation channel can be measured. Yaw removal needs LINEAR or STEP rotation keys.');
+  const info={clip:clipLabel(clip,index),nodeIndex:node,node:nodeLabel(asset.doc,node),space:'node parent-local XZ',unit:'metres',angleUnit:'degrees'};
+  let points=[[0,0]],distance=0;
+  function replace(track,values){
+    const slot=tracks.indexOf(track);
+    // A glTF sampler can be shared with other bones. Only redirect the chosen channel.
+    const output=writer.add(values,track.type);
+    clip.channels[slot].sampler=clip.samplers.push({...track.sampler,output})-1;
+  }
+  if(translation){
+    const {clock,width,stride}=translation,anchor=keySamples(translation,0);
+    const values=translation.data.slice();
+    info.horizontal={interpolation:translation.interpolation,origin:[anchor[0],anchor[2]],samples:[]};
+    points=clock.map((time,i)=>{
+      const src=keySamples(translation,i),point=[src[0]-anchor[0],src[2]-anchor[2]];
+      const sample={time,x:point[0],z:point[1]};
+      if(stride===3){
+        for(const [name,slot] of [['inTangent',0],['outTangent',2]]){
+          const tangent=keySamples(translation,i,slot);
+          sample[name]=[tangent[0],tangent[2]];
+          values[(i*stride+slot)*width]=0;values[(i*stride+slot)*width+2]=0;
+        }
+      }
+      info.horizontal.samples.push(sample);
+      const local=(i*stride+(stride===3?1:0))*width;
+      values[local]=anchor[0];values[local+2]=anchor[2];
+      return point;
+    });
+    for(let i=1;i<points.length;i++)distance+=Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]);
+    replace(translation,values);
+  }
+  let turn=0;
+  if(rotation){
+    const quats=rotation.clock.map((_,i)=>keySamples(rotation,i));
+    const angles=unwrapHeading(quats),origin=angles[0];
+    const degrees=radians=>radians*180/Math.PI;
+    turn=degrees(angles.at(-1)-origin);
+    info.yaw={interpolation:rotation.interpolation,origin:degrees(origin),removed:removeYaw,
+      samples:angles.map((angle,i)=>({time:rotation.clock[i],degrees:degrees(angle-origin)}))};
+    if(removeYaw){
+      const unturned=quats.flatMap(([x,y,z,w],i)=>{
+        const turn=(origin-angles[i])/2,a=Math.sin(turn),b=Math.cos(turn);
+        return [b*x+a*z,b*y+a*w,b*z-a*x,b*w-a*y];
+      });
+      replace(rotation,unturned);
+    }
+  }
+  const duration=motionDuration(tracks);
+  info.duration=duration;
+  info.distanceAtKeys=distance;
+  return {blob:writer.finish(),info,points,distance,turn,duration};
+}
+
+function paintMotionPath(canvas,points){
+  const g=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+  const bounds=points.reduce(([minX,minZ,maxX,maxZ],[x,z])=>
+    [Math.min(minX,x),Math.min(minZ,z),Math.max(maxX,x),Math.max(maxZ,z)],[0,0,0,0]);
+  const [minX,minZ,maxX,maxZ]=bounds;
+  const factor=Math.min((w-105)/Math.max(.1,maxX-minX),(h-77)/Math.max(.1,maxZ-minZ));
+  const X=x=>w/2+(x-(minX+maxX)/2)*factor;
+  const Y=z=>h/2+12-(z-(minZ+maxZ)/2)*factor;
+  g.fillStyle='#111826';g.fillRect(0,0,w,h);
+  g.font='15px system-ui';
+  g.fillStyle='#c8d5ec';g.fillText('Root travel · top-down XZ',17,25);
+  g.strokeStyle='#35445e';g.lineWidth=1;g.beginPath();g.moveTo(X(0),40);g.lineTo(X(0),h-12);
+  g.moveTo(13,Y(0));g.lineTo(w-13,Y(0));g.stroke();
+  g.fillText('+Z',X(0)+6,52);g.fillText('+X',w-37,Y(0)-8);
+  g.strokeStyle='#81e6c3';g.lineWidth=3;g.beginPath();
+  points.forEach(([x,z],i)=>i?g.lineTo(X(x),Y(z)):g.moveTo(X(x),Y(z)));g.stroke();
+  for(const [i,[x,z]] of points.entries()){
+    g.fillStyle=i===0?'#f5f8ff':i===points.length-1?'#ffd082':'#81e6c3';
+    g.beginPath();g.arc(X(x),Y(z),i===0||i===points.length-1?4:2,0,Math.PI*2);g.fill();
+  }
+}
+
+function rootMotionEditor(root,api){
+  const ui=setup(root,heading('Animated source')+sourceInput('Open animated glTF or GLB',formatsGLTF)+buttons(btn('sample','Load animated scout'))+
+    select('clip','Source clip',[])+select('node','Animated root node',[])+
+    check('yaw','Remove horizontal turn as well')+
+    hint('Horizontal travel uses the selected node’s parent-local X and Z axes. Vertical motion stays in the clip. Yaw removal works at LINEAR and STEP rotation keys.')+
+    heading('Compare motion')+select('mode','Preview',[['inplace','In-place clip'],['original','Original clip']])+timelineInput()+
+    buttons(btn('fit','Fit current pose'))+
+    heading('Export')+buttons(btn('export','Download in-place GLB + motion JSON',true)),
+    statusBar+assetBox+motionCanvas,api,'Compare original and in-place locomotion');
+  const viewer=new Viewer(ui);
+  normalHint(viewer,'The root motion preview');
+  const player=previewPlayer(viewer);
+  let asset,source,preview,derived,ticket=0,updateID=0,variant=null;
+  const clipIndex=()=>+ui.val('clip');
+  function show(refit=false){
+    if(!source)return;
+    const next=ui.val('mode')==='inplace'&&preview?preview:source;
+    if(variant!==next||refit){
+      const time=player.time;
+      player.setSource(next);variant=next;
+      player.selectClip(clipIndex());player.scrub(time);
+    }else player.selectClip(clipIndex());
+    playLabel(ui,player);
+  }
+  async function build(){
+    const revision=ticket,request=++updateID;
+    ui.status('Extracting the selected root motion…');
+    ui.$('export').disabled=true;
+    player.play(false);playLabel(ui,player);
+    try{
+      const result=rootMotionOutput(asset,clipIndex(),+ui.val('node'),ui.checked('yaw'));
+      const model=await G.loadModel([new File([result.blob],source.name+'_in_place.glb')]);
+      if(revision!==ticket||request!==updateID){G.disposeObject(model.object);return;}
+      const old=preview;
+      preview=model;derived=result;
+      ui.$('time').max=String(result.duration);
+      ui.set('time',0);player.scrub(0);
+      show(true);
+      if(old)G.disposeObject(old.object);
+      paintMotionPath(ui.$('path'),result.points);
+      setAssetReport(ui,[['Duration',rounded(result.duration,3)+' s'],['Travel at source keys',rounded(result.distance,3)+' m'],
+        ['Total heading change',rounded(result.turn,2)+'°'],['Source node',result.info.node],
+        ['Turn in GLB',result.info.yaw?.removed?'Removed at keys':'Retained']]);
+      ui.$('export').disabled=false;
+      ui.status('In-place animation ready · '+result.info.clip);
+    }catch(error){
+      if(revision===ticket&&request===updateID){
+        ui.status(error.message);
+        if(preview){
+          if(variant===preview){ui.set('mode','original');show(true);}
+          G.disposeObject(preview.object);preview=null;
+        }
+      }
+    }
+  }
+  function updateNode(){
+    try{
+      const tracks=clipChannels(asset,clipIndex()),node=+ui.val('node');
+      const turn=tracks.find(track=>track.node===node&&track.path==='rotation');
+      ui.$('yaw').disabled=!turn||turn.stride===3;
+      if(ui.$('yaw').disabled)ui.set('yaw',false);
+      build();
+    }catch(error){ui.status(error.message);}
+  }
+  function chooseClip(){
+    const tracks=clipChannels(asset,clipIndex());
+    const ids=[...new Set(tracks.filter(track=>['translation','rotation'].includes(track.path)).map(track=>track.node))];
+    if(!ids.length)throw new Error('This clip has no translation or rotation tracks.');
+    ui.$('node').replaceChildren(...ids.map(id=>new Option(nodeLabel(asset.doc,id)+' · '+id,String(id))));
+    updateNode();
+  }
+  async function load(files,{sourceClip=0}={}){
+    const token=++ticket;
+    ui.status('Reading local animation channels…');
+    ui.$('export').disabled=true;
+    try{
+      const packed=requirePacked(await packAsset(files));
+      if(!packed.doc.animations?.length)throw new Error('Choose an animated glTF or GLB.');
+      const loaded=await G.loadModel([new File([packedGLB(packed)],G.clean(packed.source.name)+'.glb')]);
+      if(token!==ticket){G.disposeObject(loaded.object);return;}
+      const old=[source,preview];
+      asset=packed;source=loaded;preview=null;derived=null;variant=null;
+      ui.$('clip').replaceChildren(...asset.doc.animations.map((clip,i)=>new Option(clipLabel(clip,i),String(i))));
+      ui.set('clip',G.clamp(sourceClip,0,asset.doc.animations.length-1));
+      ui.set('mode','inplace');show(true);
+      for(const part of old)if(part)G.disposeObject(part.object);
+      chooseClip();
+    }catch(error){if(token===ticket)ui.status(error.message);}
+  }
+  async function sample(){
+    const token=++ticket;
+    try{const file=await motionSample(api);if(token===ticket)await load([file]);}
+    catch(error){if(token===ticket)ui.status(error.message);}
+  }
+  bindAssetInput(ui,load);
+  ui.run('sample',sample);
+  ui.on('clip','change',()=>{
+    ui.$('export').disabled=true;
+    try{chooseClip();}catch(error){ui.status(error.message);}
+  });
+  ui.on('node','change',updateNode);
+  ui.on('yaw','change',build);
+  ui.on('mode','change',()=>show(true));
+  ui.on('time','input',()=>player.scrub(ui.num('time')));
+  ui.on('play','click',()=>{if(source){player.play(!player.playing);playLabel(ui,player);}});
+  ui.on('fit','click',()=>viewer.fit());
+  ui.run('export',()=>ui.zip(source.name+'_root_motion',[
+    G.file(source.name+'_in_place.glb',derived.blob),G.file('root-motion.json',G.json(derived.info)),
+    G.file('Setup.txt','Apply the XZ offsets to the chosen node’s original parent-local origin. The in-place GLB keeps the Y channel and other nodes. When the yaw option is enabled, apply the unwrapped yaw offsets about the parent Y axis before the in-place rotation. Cubic position tangents are stored in units per second.\n')]));
+  ui.$('export').disabled=true;paintMotionPath(ui.$('path'),[[0,0]]);sample();
+  return {viewer,load,tick(dt){if(player.tick(dt,0,derived?.duration||0))ui.set('time',rounded(player.time,3));},
+    leave(){player.play(false);playLabel(ui,player);}};
+}
+
+function hitAssetSurface(object,ray){
+  let hit=null,closest=Infinity,used=0;
+  const a=vec(),b=vec(),c=vec(),ab=vec(),ac=vec(),p=vec(),offset=vec(),q=vec();
+  object.updateWorldMatrix(true,true);
+  object.traverse(mesh=>{
+    if(!mesh.isMesh||mesh.userData.gamekitSocket||!mesh.visible||mesh.isInstancedMesh)return;
+    const geo=mesh.geometry,attr=geo.getAttribute('position'),indices=geo.index;
+    if(!attr)return;
+    const count=indices?.count||attr.count;
+    used+=Math.floor(count/3);
+    if(used>120000)return;
+    function vertex(i,target){
+      const index=indices?indices.getX(i):i;
+      if(mesh.getVertexPosition)mesh.getVertexPosition(index,target);
+      else target.fromBufferAttribute(attr,index);
+      target.applyMatrix4(mesh.matrixWorld);
+    }
+    for(let i=0;i+2<count;i+=3){
+      vertex(i,a);vertex(i+1,b);vertex(i+2,c);
+      ab.subVectors(b,a);ac.subVectors(c,a);p.crossVectors(ray.direction,ac);
+      const det=ab.dot(p);
+      if(Math.abs(det)<1e-10)continue;
+      offset.subVectors(ray.origin,a);
+      const u=offset.dot(p)/det;
+      if(u<0||u>1)continue;
+      q.crossVectors(offset,ab);
+      const v=ray.direction.dot(q)/det;
+      if(v<0||u+v>1)continue;
+      const distance=ac.dot(q)/det;
+      if(distance<=0||distance>=closest)continue;
+      closest=distance;
+      hit={point:ray.origin.clone().addScaledVector(ray.direction,distance),normal:vec().crossVectors(ab,ac).normalize()};
+      if(hit.normal.dot(ray.direction)>0)hit.normal.negate();
+    }
+  });
+  if(used>120000)throw new Error('Surface picking supports up to 120,000 triangles. Enter local coordinates to place a socket on a larger model.');
+  return hit;
+}
+
+function socketEditor(root,api){
+  const ui=setup(root,heading('Model and accessory')+sourceInput('Open host glTF or GLB',formatsGLTF)+buttons(btn('sample','Load animated scout'))+
+    '<label class="btn g3-upload">Open an accessory preview<input class="sr-only" type="file" id="$id-accessory" multiple accept=".glb,.gltf,.obj,.bin,.mtl,image/*"></label>'+
+    heading('Create or edit a socket')+select('parent','Parent node or bone',[])+
+    '<label class="f">Socket name<input id="$id-name" type="text" maxlength="64" value="Socket_Light"></label>'+
+    row(numeric('x','Local X',-1000,1000,.33,.001),numeric('y','Local Y',-1000,1000,.75,.001),numeric('z','Local Z',-1000,1000,0,.001))+
+    row(numeric('rx','Pitch (°)',-360,360,0,.1),numeric('ry','Yaw (°)',-360,360,0,.1),numeric('rz','Roll (°)',-360,360,0,.1))+
+    check('pick','Click a surface to fill the local position')+check('align','Align socket forward to that surface',true)+
+    hint('Choose the parent first. Click picking fills the form, then Add or Update saves it. The preview accessory is for alignment only.')+
+    buttons(btn('add','Add socket',true),btn('update','Update selected'),btn('remove','Remove selected'))+
+    select('selection','Saved socket',[])+
+    heading('Preview attachment in motion')+select('clip','Animation',[])+timelineInput()+
+    buttons(btn('fit','Fit current pose'),btn('export','Download socket GLB + JSON')),
+    statusBar+assetBox,api,'Orbit the host model and its attachment sockets');
+  const viewer=new Viewer(ui);
+  normalHint(viewer,'The attachment preview');
+  const player=previewPlayer(viewer);
+  const markers=[],helper=new T.Group(),axisScale=.18;
+  let host,asset,attachments=new Map(),sockets=[],selected=-1,accessory,revision=0,accessoryID=0;
+  const pos=['x','y','z'],rotation=['rx','ry','rz'];
+  helper.rotation.order='XYZ';
+  function clearMarkers(){
+    if(accessory?.parent)accessory.removeFromParent();
+    for(const marker of markers){
+      marker.removeFromParent();
+      G.disposeObject(marker);
+    }
+    markers.length=0;
+  }
+  function createMarker(socket,highlight){
+    const group=new T.Group();
+    group.position.set(...socket.translation);group.quaternion.fromArray(socket.rotation);
+    const chip=new T.Mesh(new T.SphereGeometry(.029,12,8),rgbColor(highlight?amber:cyan));
+    group.add(chip);
+    for(const [i,color] of [0xff8d8b,0xa9ec88,0x8cacff].entries()){
+      const stroke=new T.Mesh(new T.CylinderGeometry(1,1,1,6),rgbColor(color));
+      cylinderBetween(stroke,vec(),vec().setComponent(i,axisScale),.006);
+      group.add(stroke);
+    }
+    if(highlight&&!accessory){
+      const sample=fixtureCube(.105,.08,.24,0xefb66a,'Accessory preview',0,0,.15);
+      group.add(sample);
+    }
+    if(highlight&&accessory)group.add(accessory);
+    group.traverse(node=>{node.userData.gamekitSocket=true;});
+    attachments.get(socket.parent).add(group);
+    markers.push(group);
+  }
+  function refresh(){
+    clearMarkers();
+    sockets.forEach((socket,i)=>createMarker(socket,i===selected));
+    ui.$('selection').replaceChildren(new Option('Select a socket','-1'),...sockets.map((socket,i)=>new Option(socket.name,String(i))));
+    ui.set('selection',selected);
+    ui.$('update').disabled=ui.$('remove').disabled=selected<0;
+    ui.$('export').disabled=!sockets.length;
+    if(host){
+      setAssetReport(ui,[['Parent nodes',attachments.size],['Sockets',sockets.length],
+        ['Selected parent',selected<0?'—':nodeLabel(asset.doc,sockets[selected].parent)],
+        ['Accessory',accessory?'Local preview loaded':'Sample marker']]);
+      ui.status(host.name+' · '+sockets.length+' '+(sockets.length===1?'socket':'sockets'));
+    }
+    viewer.draw();
+  }
+  function fieldValues(socket){
+    if(!socket)return;
+    ui.set('parent',socket.parent);ui.set('name',socket.name);
+    pos.forEach((key,i)=>ui.set(key,rounded(socket.translation[i],5)));
+    helper.quaternion.fromArray(socket.rotation);
+    rotation.forEach((key,i)=>ui.set(key,rounded([helper.rotation.x,helper.rotation.y,helper.rotation.z][i]*180/Math.PI,4)));
+  }
+  function form(){
+    const parent=+ui.val('parent'),name=ui.val('name').trim();
+    if(!attachments.has(parent))throw new Error('Choose a parent in the active scene.');
+    if(!name)throw new Error('Name the socket.');
+    const angles=rotation.map(id=>ui.num(id)*Math.PI/180);
+    helper.rotation.set(...angles);
+    return {name,parent,translation:pos.map(id=>ui.num(id)),rotation:helper.quaternion.toArray()};
+  }
+  function testName(name,except=-1){
+    if(sockets.some((socket,i)=>i!==except&&socket.name===name))throw new Error('Choose a unique socket name.');
+  }
+  function chooseClip(){
+    player.play(false);playLabel(ui,player);
+    const index=+ui.val('clip'),duration=host.clips[index]?.duration||0;
+    ui.$('play').disabled=!duration;ui.$('time').disabled=!duration;
+    ui.$('time').max=String(duration||1);
+    ui.set('time',0);player.selectClip(index);player.scrub(0);
+  }
+  async function load(files){
+    const token=++revision;
+    ui.status('Loading the local socket host…');
+    try{
+      const packed=requirePacked(await packAsset(files));
+      const next=await G.loadModel([new File([packedGLB(packed)],G.clean(packed.source.name)+'.glb')],{mapNodes:true});
+      if(token!==revision){G.disposeObject(next.object);return;}
+      if(!next.nodeMap.size){G.disposeObject(next.object);throw new Error('The active scene does not contain attachable nodes.');}
+      const old=host;
+      clearMarkers();
+      host=next;asset=packed;attachments=next.nodeMap;sockets=[];selected=-1;
+      player.setSource(next);
+      if(old)G.disposeObject(old.object);
+      const candidates=[...attachments.entries()].sort(([a],[b])=>a-b);
+      ui.$('parent').replaceChildren(...candidates.map(([index,node])=>
+        new Option(nodeLabel(asset.doc,index)+(node.isBone?' · bone':'')+' · '+index,String(index))));
+      ui.$('clip').replaceChildren(new Option('Rest pose','-1'),...next.clips.map((clip,index)=>new Option(clipLabel(clip,index),String(index))));
+      chooseClip();refresh();
+    }catch(error){if(token===revision)ui.status(error.message);}
+  }
+  async function sample(){
+    const token=++revision;
+    try{
+      const file=await motionSample(api);
+      if(token!==revision)return;
+      await load([file]);
+      if(token+1!==revision||!host)return;
+      sockets=[{name:'Socket_Light',parent:+ui.val('parent'),translation:[.33,.75,0],rotation:[0,0,0,1]}];
+      selected=0;fieldValues(sockets[0]);refresh();
+    }catch(error){if(token===revision||token+1===revision)ui.status(error.message);}
+  }
+  let down;
+  viewer.canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
+  viewer.canvas.addEventListener('pointerup',e=>{
+    if(!host||!ui.checked('pick')||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
+    try{
+      const parent=attachments.get(+ui.val('parent')),ray=cameraRay(viewer,e);
+      const hit=hitAssetSurface(host.object,ray);
+      if(!hit){ui.status('Click a visible host surface.');return;}
+      const local=parent.worldToLocal(hit.point);
+      pos.forEach((id,i)=>ui.set(id,rounded(local.getComponent(i),5)));
+      if(ui.checked('align')){
+        helper.quaternion.setFromUnitVectors(vec(0,0,1),hit.normal.transformDirection(parent.matrixWorld.clone().invert()));
+        rotation.forEach((id,i)=>ui.set(id,rounded([helper.rotation.x,helper.rotation.y,helper.rotation.z][i]*180/Math.PI,4)));
+      }
+      ui.status('Surface picked. Add a socket or update the selected one.');
+    }catch(error){ui.status(error.message);}
+  });
+  bindAssetInput(ui,load);
+  ui.run('sample',sample);
+  ui.on('accessory','change',async e=>{
+    const files=[...e.target.files];e.target.value='';
+    if(!files.length)return;
+    const stamp=++accessoryID;
+    try{
+      const next=await G.loadModel(files);
+      if(stamp!==accessoryID){G.disposeObject(next.object);return;}
+      if(accessory){accessory.removeFromParent();G.disposeObject(accessory);}
+      accessory=next.object;
+      refresh();
+    }catch(error){if(stamp===accessoryID)ui.status(error.message);}
+  });
+  ui.run('add',()=>{
+    if(sockets.length>=64)throw new Error('Add up to 64 sockets.');
+    const socket=form();testName(socket.name);
+    selected=sockets.push(socket)-1;refresh();
+  });
+  ui.on('update','click',()=>{
+    if(selected<0)return;
+    try{const socket=form();testName(socket.name,selected);sockets[selected]=socket;refresh();}
+    catch(error){ui.status(error.message);}
+  });
+  ui.on('remove','click',()=>{
+    if(selected<0)return;
+    sockets.splice(selected,1);selected=Math.min(selected,sockets.length-1);
+    fieldValues(sockets[selected]);refresh();
+  });
+  ui.on('selection','change',()=>{selected=+ui.val('selection');fieldValues(sockets[selected]);refresh();});
+  ui.on('clip','change',chooseClip);
+  ui.on('time','input',()=>player.scrub(ui.num('time')));
+  ui.on('play','click',()=>{player.play(!player.playing);playLabel(ui,player);});
+  ui.on('fit','click',()=>viewer.fit());
+  ui.run('export',()=>{
+    const doc=structuredClone(asset.doc);
+    for(const socket of sockets){
+      const {name,parent,translation,rotation}=socket;
+      const target=doc.nodes[parent];
+      (target.children ||= []).push(doc.nodes.push({name,translation,rotation,extras:{gamekitSocket:true}})-1);
+    }
+    return ui.zip(host.name+'_sockets',[G.file(host.name+'_sockets.glb',packedGLB(asset,doc)),
+      G.file('sockets.json',G.json({space:'parent-local',sockets})),
+      G.file('Setup.txt','The exported GLB holds each socket as a named child node. Parent your accessory to that node with its local transform reset. The accessory used for alignment in Gamekit is omitted from the export.\n')]);
+  });
+  refresh();sample();
+  return {viewer,load,tick(dt){
+    if(player.tick(dt,0,host?.clips[+ui.val('clip')]?.duration||0))ui.set('time',rounded(player.time,3));
+  },leave(){player.play(false);playLabel(ui,player);}};
+}
+
+const uvViews=[['uv','UV0'],['uv1','UV1 (second set)']];
+function uvAnalysis({triangles,target}){
+  const records=[],groups=new Map(),divisions=28,eps=1e-7;
+  let comparisons=0,insertions=0,partial=false;
+  const area=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  const axisBound=v=>Math.max(0,Math.min(divisions-1,Math.floor(v*divisions)));
+  function intersection(polygon,clip,sign){
+    let output=polygon.slice();
+    for(let edge=0;edge<3&&output.length;edge++){
+      const a=clip[edge],b=clip[(edge+1)%3],input=output;
+      output=[];
+      for(let i=0;i<input.length;i++){
+        const p=input[i],q=input[(i+1)%input.length];
+        const ap=sign*area(a,b,p),aq=sign*area(a,b,q);
+        const pInside=ap>=0,qInside=aq>=0;
+        if(pInside)output.push(p);
+        if(pInside!==qInside){
+          const t=ap/(ap-aq);
+          output.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])]);
+        }
+      }
+    }
+    let total=0;
+    for(let i=1;i+1<output.length;i++)total+=area(output[0],output[i],output[i+1]);
+    return Math.abs(total)/2;
+  }
+  const signature=points=>points.map(point=>point.map(v=>Math.round(v/eps)).join(',')).sort().join('/');
+  for(const [id,{uv,worldArea,textureArea,group}] of triangles.entries()){
+    const points=[uv.slice(0,2),uv.slice(2,4),uv.slice(4,6)];
+    const signed=area(...points),uvArea=Math.abs(signed)/2;
+    const degenerate=uvArea<1e-10||worldArea<1e-14;
+    const density=degenerate?0:Math.sqrt(uvArea*textureArea/worldArea);
+    const outside=uv.some(value=>value< -eps||value>1+eps);
+    const record={points,signed,density,outside,degenerate,overlap:false,mirror:false,
+      densityFlag:!degenerate&&(density<target*.5||density>target*2)};
+    records.push(record);
+    if(degenerate||outside||partial)continue;
+    if(!groups.has(group))groups.set(group,new Map());
+    const cells=groups.get(group),candidates=new Set();
+    const x=points.map(point=>point[0]),y=points.map(point=>point[1]);
+    const minX=axisBound(Math.min(...x)),maxX=axisBound(Math.max(...x)),minY=axisBound(Math.min(...y)),maxY=axisBound(Math.max(...y));
+    for(let cy=minY;cy<=maxY;cy++)for(let cx=minX;cx<=maxX;cx++){
+      const key=cy*divisions+cx;
+      if(!cells.has(key))cells.set(key,[]);
+      const cell=cells.get(key);
+      for(const previous of cell)candidates.add(previous);
+      cell.push(id);insertions++;
+    }
+    for(const previous of candidates){
+      if(++comparisons>1200000||insertions>2300000){partial=true;break;}
+      const other=records[previous];
+      if(intersection(points,other.points,Math.sign(other.signed))<Math.max(1e-10,Math.min(uvArea,Math.abs(other.signed)/2)*1e-6))continue;
+      if(signed*other.signed<0&&signature(points)===signature(other.points)){
+        record.mirror=true;other.mirror=true;
+      }else{
+        record.overlap=true;other.overlap=true;
+      }
+    }
+  }
+  return {records:records.map(({points,signed,...summary})=>summary),partial};
+}
+
+function uvEditor(root,api){
+  const ui=setup(root,heading('Model and UV set')+sourceInput('Open GLB, glTF or OBJ',formatsGLTF+',.obj,.mtl')+
+    buttons(btn('sample','Load seam and overlap sample'))+select('channel','UV set',uvViews)+
+    check('texture','Use base-color texture dimensions when available',true)+
+    row(numeric('resolution','Reference texture (px)',16,16384,1024,1),numeric('target','Target px per metre',1,65536,512,1))+
+    hint('Density uses world-space surface area. Overlap checks compare faces sharing a material inside the 0–1 tile. Exact mirrored stacks have their own flag.')+
+    buttons(btn('analyze','Analyze UVs',true))+
+    heading('Inspect results')+select('mesh','Mesh',[])+
+    select('filter','Overlay',[['all','All faces'],['overlap','UV overlaps'],['mirror','Mirrored stacks'],['densityFlag','Density outliers'],
+      ['outside','Outside the tile'],['degenerate','Collapsed UV or geometry']])+
+    buttons(btn('previous','Previous face'),btn('next','Next face'))+buttons(btn('export','Download PNG + CSV')),
+    statusBar+assetBox+
+      '<div class="g33-report gk-asset-report"><div class="g33-legend"><span><i style="--swatch:#ff7b94"></i>Overlap</span><span><i style="--swatch:#c390fb"></i>Mirrored</span><span><i style="--swatch:#ffd07a"></i>Density</span><span><i style="--swatch:#7ba6f0"></i>Outside</span></div>'+
+      '<canvas class="gk-analysis-canvas" id="$id-uv" width="600" height="570" aria-label="UV chart. Click a face to find it on the 3D model."></canvas></div>',
+    api,'Compare the UV report with the inspected model');
+  const viewer=new Viewer(ui);
+  normalHint(viewer,'The 3D UV highlight');
+  const worker=useJob(uvAnalysis),canvas=ui.$('uv');
+  const highlight=new T.Group();
+  viewer.scene.add(highlight);
+  let source,triangles=[],labels=[],result=null,revision=0,analysisID=0,selected=-1,visible=[],chart=null;
+  function gather(){
+    const parts=[],names=[],materials=new Map();
+    const uvChannel=ui.val('channel'),width=ui.num('resolution');
+    let missing=0;
+    source.object.updateWorldMatrix(true,true);
+    source.object.traverse(mesh=>{
+      const geometry=mesh.geometry,position=geometry?.getAttribute('position');
+      if(!mesh.isMesh||!position)return;
+      if(mesh.isInstancedMesh||mesh.isSkinnedMesh||mesh.morphTargetInfluences?.length)throw new Error('Analyze the undeformed mesh exported as a static asset.');
+      const label=names.push(mesh.name||'Mesh '+(names.length+1))-1;
+      const uv=geometry.getAttribute(uvChannel);
+      if(!uv){missing++;return;}
+      const ids=geometry.index,count=ids?.count||position.count;
+      const groups=Array.isArray(mesh.material)?geometry.groups:[{start:0,count,materialIndex:0}];
+      for(const {start,count:length,materialIndex} of groups){
+        const material=[].concat(mesh.material)[materialIndex];
+        if(!materials.has(material))materials.set(material,materials.size);
+        const map=material?.map;
+        const image=ui.checked('texture')&&map?.channel===(uvChannel==='uv1'?1:0)?map.image:null;
+        const textureArea=(image?.width||width)*(image?.height||width);
+        for(let index=start;index+2<Math.min(count,start+length);index+=3){
+          if(parts.length>=45000)throw new Error('Analyze up to 45,000 triangles per UV set. Split a larger scene into smaller models.');
+          const keys=[index,index+1,index+2].map(i=>ids?ids.getX(i):i);
+          const w=keys.map(i=>vec().fromBufferAttribute(position,i).applyMatrix4(mesh.matrixWorld));
+          const worldArea=w[1].clone().sub(w[0]).cross(w[2].clone().sub(w[0])).length()*.5;
+          const values=keys.flatMap(i=>[uv.getX(i),uv.getY(i)]);
+          if(values.some(value=>!Number.isFinite(value)))throw new Error('This model has non-finite UV coordinates.');
+          parts.push({uv:values,worldArea,textureArea,group:materials.get(material),mesh:label,world:w.flatMap(p=>p.toArray())});
+        }
+      }
+    });
+    return {parts,names,missing};
+  }
+  const color=record=>record.degenerate?'#a9afc3':record.overlap?'#ff7b94':record.mirror?'#c390fb':
+    record.outside?'#7ba6f0':record.densityFlag?'#ffd07a':'#74bcb3';
+  function draw(){
+    const g=canvas.getContext('2d'),width=canvas.width,height=canvas.height;
+    g.fillStyle='#111826';g.fillRect(0,0,width,height);
+    const filter=ui.val('filter'),which=ui.val('mesh');
+    visible=result?triangles.map((_,i)=>i).filter(i=>(which==='all'||triangles[i].mesh===+which)&&
+      (filter==='all'||result.records[i][filter])):[];
+    ui.$('previous').disabled=ui.$('next').disabled=!visible.length;
+    const bounds=[0,0,1,1];
+    for(const i of visible){
+      const points=triangles[i].uv;
+      for(let j=0;j<6;j+=2){
+        bounds[0]=Math.max(-20,Math.min(bounds[0],points[j]));bounds[1]=Math.max(-20,Math.min(bounds[1],points[j+1]));
+        bounds[2]=Math.min(21,Math.max(bounds[2],points[j]));bounds[3]=Math.min(21,Math.max(bounds[3],points[j+1]));
+      }
+    }
+    const scale=Math.min((width-72)/(bounds[2]-bounds[0]),(height-68)/(bounds[3]-bounds[1]));
+    const X=value=>width/2+(value-(bounds[0]+bounds[2])/2)*scale;
+    const Y=value=>height/2+6+(value-(bounds[1]+bounds[3])/2)*scale;
+    chart={X,Y};
+    g.font='15px system-ui';g.fillStyle='#d7e3f8';
+    const uvTitle=ui.$('channel').selectedOptions[0]?.textContent||'UV';
+    g.fillText(uvTitle+' · '+visible.length.toLocaleString()+' faces',15,22);
+    g.fillStyle='#172539';g.fillRect(X(0),Y(0),scale,scale);
+    g.strokeStyle='#526785';g.strokeRect(X(0),Y(0),scale,scale);
+    function line(id){
+      const uv=triangles[id].uv,category=result.records[id];
+      g.strokeStyle=id===selected?'#faf7d3':color(category);
+      g.lineWidth=id===selected?3:1;
+      g.globalAlpha=id===selected?1:category.overlap||category.mirror?.9:.62;
+      g.beginPath();
+      g.moveTo(X(uv[0]),Y(uv[1]));g.lineTo(X(uv[2]),Y(uv[3]));g.lineTo(X(uv[4]),Y(uv[5]));
+      g.closePath();g.stroke();
+    }
+    for(const index of visible)line(index);
+    if(visible.includes(selected))line(selected);
+    g.globalAlpha=1;
+  }
+  function summarize(){
+    const metrics=result.records;
+    return [['Faces with UVs',metrics.length],['Overlap faces',metrics.filter(r=>r.overlap).length],
+      ['Exact mirrored faces',metrics.filter(r=>r.mirror).length],['Outside 0–1 tile',metrics.filter(r=>r.outside).length],
+      ['Collapsed faces',metrics.filter(r=>r.degenerate).length],['Density outliers',metrics.filter(r=>r.densityFlag).length],
+      ['Meshes without this UV set',result.missing]];
+  }
+  function selectFace(id){
+    G.disposeObject(highlight);highlight.clear();selected=id;
+    const triangle=triangles[id],stats=result?.records[id];
+    if(triangle&&stats){
+      const geometry=geometryOf({position:triangle.world});
+      const mat=new T.MeshBasicMaterial({color:0xffd47c,wireframe:true,depthTest:false,depthWrite:false});
+      const mesh=new T.Mesh(geometry,mat);
+      mesh.renderOrder=5;highlight.add(mesh);
+      ui.status(labels[triangle.mesh]+' · '+rounded(stats.density,1)+' px/m · UV face '+(id+1));
+    }
+    viewer.draw();draw();
+  }
+  async function analyze(){
+    if(!source)return;
+    const stamp=revision,request=++analysisID;
+    ui.$('export').disabled=true;ui.status('Checking UV overlap in the background…');
+    try{
+      const {parts,names,missing}=gather();
+      const analysis=await worker.run({triangles:parts.map(({uv,worldArea,textureArea,group})=>({uv,worldArea,textureArea,group})),target:ui.num('target')});
+      if(stamp!==revision||request!==analysisID)return;
+      triangles=parts;labels=names;result={...analysis,missing};
+      ui.$('mesh').replaceChildren(new Option('All meshes','all'),...names.map((name,i)=>new Option(name,String(i))));
+      selectFace(-1);setAssetReport(ui,summarize());
+      ui.$('export').disabled=false;
+      ui.status(analysis.partial?'UV report ready. Overlap checks reached the work limit. Inspect smaller pieces for a full check.':'UV report ready.');
+    }catch(error){if(error.name!=='AbortError'&&stamp===revision&&request===analysisID)ui.status(error.message);}
+  }
+  function use(model){
+    worker.cancel();
+    G.disposeObject(highlight);highlight.clear();selected=-1;
+    if(source)G.disposeObject(source.object);
+    source=model;result=null;
+    viewer.setModel(source.object);
+    ui.set('channel','uv');ui.set('mesh','all');ui.set('filter','all');draw();
+    analyze();
+  }
+  async function load(files){
+    const stamp=++revision;
+    worker.cancel();
+    ui.status('Reading the local model…');
+    try{
+      const model=await G.loadModel(files);
+      if(stamp!==revision){G.disposeObject(model.object);return;}
+      use(model);
+    }catch(error){if(stamp===revision)ui.status(error.message);}
+  }
+  function sample(){
+    revision++;
+    const tiles=[
+      [.1,.1,.33,.1,.1,.33],
+      [.1,.1,.1,.33,.33,.1],
+      [.24,.16,.4,.16,.24,.38],
+      [.72,.53,.92,.53,.72,.74],
+      [1.08,.35,1.36,.35,1.08,.61],
+      [.55,.08,.55,.08,.55,.08]
+    ];
+    // Mirrored pair, partial overlap, separate face, out-of-tile face, and a collapsed UV face.
+    const world=[],uv1=[];
+    for(const [i] of tiles.entries()){
+      const x=(i%3-1)*1.24,y=(Math.floor(i/3)-.5)*.91;
+      world.push(x-.49,y-.34,0,x+.49,y-.34,0,x-.49,y+.37,0);
+      const a=.055+(i%3)*.32,b=.12+Math.floor(i/3)*.39;
+      uv1.push(a,b,a+.19,b,a,b+.24);
+    }
+    const geo=geometryOf({position:world,uv:tiles.flat()});
+    const Attribute=geo.getAttribute('uv').constructor;
+    geo.setAttribute('uv1',new Attribute(uv1,2));
+    const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({color:0x91a7ea,roughness:.75}));
+    mesh.name='Sample panels';
+    use({object:mesh,name:'uv_sample'});
+  }
+  bindAssetInput(ui,load);
+  ui.on('sample','click',sample);
+  ui.run('analyze',analyze);
+  for(const key of ['channel','texture','resolution','target'])ui.on(key,'change',analyze);
+  for(const key of ['mesh','filter'])ui.on(key,'change',()=>selectFace(-1));
+  for(const [id,direction] of [['previous',-1],['next',1]]){
+    ui.on(id,'click',()=>{
+      if(!visible.length)return;
+      const position=visible.indexOf(selected);
+      const next=position<0?(direction>0?0:visible.length-1):(position+direction+visible.length)%visible.length;
+      selectFace(visible[next]);
+    });
+  }
+  canvas.addEventListener('click',event=>{
+    if(!result||!chart)return;
+    const rect=canvas.getBoundingClientRect(),x=(event.clientX-rect.left)*canvas.width/rect.width,y=(event.clientY-rect.top)*canvas.height/rect.height;
+    const {X,Y}=chart,edge=(a,b)=>((b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]));
+    const id=visible.findLast(index=>{
+      if(result.records[index].degenerate)return false;
+      const uv=triangles[index].uv,a=[X(uv[0]),Y(uv[1])],b=[X(uv[2]),Y(uv[3])],c=[X(uv[4]),Y(uv[5])];
+      const edges=[edge(a,b),edge(b,c),edge(c,a)];
+      return edges.every(value=>value>=0)||edges.every(value=>value<=0);
+    });
+    if(id!==undefined)selectFace(id);
+  });
+  ui.run('export',async()=>{
+    const csv=['mesh,faces,overlap,mirrored,outside,collapsed,density_outliers,mean_pixels_per_metre'];
+    labels.forEach((label,mesh)=>{
+      const faces=result.records.filter((_,i)=>triangles[i].mesh===mesh),valid=faces.filter(r=>!r.degenerate);
+      const counts=['overlap','mirror','outside','degenerate','densityFlag'].map(key=>faces.filter(r=>r[key]).length);
+      csv.push([G.csv(label),faces.length,...counts,valid.length?rounded(valid.reduce((sum,r)=>sum+r.density,0)/valid.length,2):''].join(','));
+    });
+    await ui.zip(source.name+'_uv_report',[G.file('uv-overlay.png',await api.png(canvas)),G.file('uv-report.csv',csv.join('\n')+'\n'),
+      G.file('report-settings.json',G.json({uvSet:ui.val('channel'),targetPixelsPerMetre:ui.num('target'),
+        referenceTexturePixels:ui.num('resolution'),useBaseColorTexture:ui.checked('texture'),overlapCheckIncomplete:result.partial}))]);
+  });
+  sample();
+  return {viewer,load};
+}
+
+const constructors={lod3d:lodEditor,grey3d:greyboxEditor,kit3d:modularEditor,nav3d:navEditor,walker3d:walkerEditor,
+  transform3d:transformEditor,proxy3d:proxyEditor,repair3d:repairEditor,package3d:packageEditor,
+  uv3d:uvEditor,clip3d:clipCutterEditor,rootmotion3d:rootMotionEditor,socket3d:socketEditor};
 window.GamekitWave3={
   open(id,root,api){
     if(!editors.has(id))editors.set(id,constructors[id](root,api));
@@ -7834,6 +9952,7 @@ window.GamekitWave3={
     editor.viewer.active=true;editor.viewer.theme();
   },
   leave,
+  importFiles(id,files){return editors.get(id)?.load?.(files);},
   theme(){for(const {viewer} of editors.values())viewer.theme();}
 };
 }
@@ -7858,7 +9977,15 @@ const TOOLS3D=[
  ['grey3d','Greybox Level Blocker','Snap shapes to a metric grid and walk or jump through your level.'],
  ['kit3d','Modular Kit Checker','Find seams, overlaps and off-grid pivots before assembling a modular kit.'],
  ['nav3d','Navmesh and Reach Previewer','Check walkable surfaces, agent clearance, paths and jump links in a 3D level.'],
- ['walker3d','Procedural Creature Walker','Design a multi-legged creature, test its gait, and export two-bone IK controllers.']
+ ['walker3d','Procedural Creature Walker','Design a multi-legged creature, test its gait, and export two-bone IK controllers.'],
+ ['transform3d','Transform & Pivot Workbench','Fix model scale, up and forward axes, and prop origins before importing into an engine.'],
+ ['proxy3d','3D Collision Proxy Builder','Fit boxes, capsules, and convex hulls around props and levels.'],
+ ['repair3d','Mesh Repair Bench','Remove broken faces, weld matching vertices, and correct inconsistent winding.'],
+ ['package3d','GLB Packaging Workbench','Bundle local glTF buffers and textures into a self-contained GLB.'],
+ ['uv3d','UV & Texel Density Inspector','Find UV overlaps, mirrored stacks, and inconsistent density across 3D meshes.'],
+ ['clip3d','Animation Clip Cutter','Mark in and out points and export named clips from an animated glTF or GLB.'],
+ ['rootmotion3d','Root Motion Lab','Measure root travel and heading, then export an in-place animation and motion curves.'],
+ ['socket3d','Socket & Attachment Editor','Place model- or bone-relative attachment points and preview them on animated rigs.']
 ];
 const TOOLS=[
  ['sheet','Sprite sheet studio','Slice, preview, export'],
@@ -10615,6 +12742,14 @@ prompt:`..........|.kkkkkkkk.|.kwwwwwwk.|.kwwkkwwk.|.kwkwwkwk.|.kwkkkkwk.|.kwkww
 uikit:`kkkkkkkkkk|kyyyyyyyyk|kddddddddk|kdkkkkkkdk|kdkccccdk.|kdkkkkkkdk|kdddrrrddk|kddrrrrrdk|kkkkkkkkkk|..........`,
 steam:`kkkkkkkkkk|kbbbbbbbbk|kbbbbbyybk|kbbbbbyybk|kbbpbbbbbk|kbpppbbpbk|kppppppppk|kkkkkkkkkk|..k....k..|.kkk..kkk.`};
 ICONS.turntable=ICONS.baker;
+ICONS.transform3d=ICONS.pivot;
+ICONS.proxy3d=ICONS.coll;
+ICONS.repair3d=ICONS.inspect3d;
+ICONS.package3d=ICONS.pack;
+ICONS.uv3d=ICONS.trim;
+ICONS.clip3d=ICONS.anim;
+ICONS.rootmotion3d=ICONS.jump;
+ICONS.socket3d=ICONS.gates;
 ICONS.lod3d=ICONS.inspect3d;
 ICONS.grey3d=ICONS.level;
 ICONS.kit3d=ICONS.trim;
@@ -10644,7 +12779,15 @@ const PRIMARY_CATEGORY=new Map();
 for(const [slug,,,,ids] of NAV_CATEGORIES){
   for(const id of ids)if(!PRIMARY_CATEGORY.has(id))PRIMARY_CATEGORY.set(id,slug);
 }
-const EX={lod3d:'GLB · LODGroup · Godot visibility ranges · Unity',grey3d:'GLB · OBJ · Godot scene · Unity · Navmesh',
+const EX={transform3d:'GLB · OBJ · Units · Axis conversion · Origin · Transform log',
+  proxy3d:'GLB · OBJ · Physics · Convex hull · Godot · Unity',
+  repair3d:'GLB · OBJ · Geometry repair · UV seams · Winding · Topology',
+  package3d:'GLB · glTF · BIN · Embedded textures · Local dependencies',
+  uv3d:'GLB · GLTF · OBJ · UV0 · UV1 · Pixels per metre · PNG · CSV',
+  clip3d:'GLB · glTF · Animation trim · Loop · In and out',
+  rootmotion3d:'GLB · glTF · Locomotion · In place · Yaw · Trajectory · JSON',
+  socket3d:'GLB · glTF · Bones · Skeleton · Attachments · Socket coordinates · JSON',
+  lod3d:'GLB · LODGroup · Godot visibility ranges · Unity',grey3d:'GLB · OBJ · Godot scene · Unity · Navmesh',
   kit3d:'GLB · glTF · OBJ · Modular grid · Godot · Unity · CSV',nav3d:'GLB · glTF · NavMesh · Godot · Unity · PNG and JSON reports',
   walker3d:'Spider · Crab · Mech · Inverse kinematics · Godot · Unity',turntable:'GLB · glTF · OBJ · VOX · PNG turntable sheet', baker:'GLB · glTF · OBJ · Direction sheets · GIF',inspect3d:'Triangles · Texture memory · HTML · CSV',toon3d:'Ramps · Godot shader · Unity URP',light3d:'Exposure · Fog · Godot Environment · Unity',camera3d:'SpringArm3D · Unity · Playable test course',voxel:'.vox · OBJ · GLB · Sprite Stack Studio',pbr:'Normals · Unity mask · Godot ORM · Unreal ORM',skybox:'Godot panorama · Unity faces · Cross layouts',trim:'PNG template · UV guide · OBJ test wall',terrain:'16-bit PNG · Unity RAW · Godot collision · GLB',juice:'Motion layers · PNG · GIF · Tween scripts',wfc:'Learn neighbouring tiles · Pins · Godot · Tiled',heat:'CSV · Hotspots · Player paths · Godot',economy:'Sources · Sinks · Upgrades · CSV',adaptive:'Audio stems · BPM sync · Godot · Unity',stack:'.vox · PNG slices · Godot · Unity',gates:'Softlocks · DOT · Mermaid · Godot · Unity',encounter:'Time to kill · Wave budgets · CSV · JSON',haptics:'4 motor tracks · From audio · Godot · Unity · SDL',subs:'Contrast · Colour vision · SRT · WebVTT',swap:'Variants · Palette texture · Godot and Unity shaders',read:'Silhouette · Values · Colour blindness · Report card',pity:'PRD · Shuffle bag · Pity timer · Godot · Unity · JS',build:'Folder or zip · Duplicates · Compare builds · CSV',ach:'Icons · Locked states · CSV · JSON · Godot · Unity',dungeon:'Rooms · Caves · Tiled · Level painter',loc:'JSON · CSV · .po · Overflow check',lut:'Unity · Godot · Unreal · .cube',jump:'Coyote time · Jump buffer · Godot · Unity',dead:'Real controller · Drift test · Godot · Unity',press:'Hostable page · Images zip · Fact sheet',names:'9 kinds · 7 sounds · Godot · Unity',prompt:'Keyboard · Xbox · PlayStation · Godot · Unity',uikit:'Godot theme · 9-slice PNGs',pivot:'Pixel origin · Unity · Godot',dice:'Exact counts · CSV',viewport:'Integer fit · Letterbox · JSON',sheet:'Godot · Unity · GameMaker · GIF',pack:'JSON atlas · Godot textures',scale:'Nearest · Scale2x · Scale3x',fix:'AI art → true 1× pixels',palette:'.gpl · .pal · .hex',fx:'Outline · flash · shadow',normal:'Godot and Unity lighting',coll:'Godot scene · Unity C#',tiles:'Tiled .tmj · CSV',auto:'Godot TileSet · RPG Maker A2',seamless:'Find seams before players do',font:'BMFont .fnt for Godot',sfx:'WAV · 7 presets',steam:'Steam · itch.io · Google Play',anim:'GIF · WebP · MP4 → PNG sheet',nine:'Godot · Unity · GameMaker · CSS',ramp:'Hue shifting · .gpl · .hex',rot:'RotSprite · 8/16/32 directions',para:'Godot Parallax2D · Unity',icon:'PNG · Windows .ico · macOS .icns',xp:'GDScript · C# · GML · CSV',loot:'Drop odds · GDScript · C# · GML',level:'Godot TileMapLayer · Tiled',music:'Chiptune · seamless WAV loops',hit:'Startup · active · recovery',vfx:'9 effects · sheet · GIF',ease:'Bézier · GDScript · C# · CSS',shake:'Godot Camera2D · Unity · 9 languages'};
 const FEATURED={
@@ -10703,7 +12846,8 @@ sysLight.addEventListener('change',()=>{if(document.documentElement.dataset.them
 applyTheme(document.documentElement.dataset.themePref||'system');
 document.addEventListener('kbtheme',()=>{try{({xp:()=>xpDraw(),dice:()=>drawDice(),uikit:()=>ukSheet(),sfx:()=>sfDraw(),pivot:()=>drawPivot(),read:()=>rlDraw(),pity:()=>ptDraw(),build:()=>bsDraw(),ach:()=>acRender(),stack:()=>xsDraw(),gates:()=>mgDraw(),encounter:()=>ebOpen(),haptics:()=>hpDraw(),subs:()=>sbDraw(),juice:()=>ijDraw(),wfc:()=>wfDraw(),heat:()=>phDraw(),economy:()=>ecDraw(),adaptive:()=>amDraw()})[cur]?.()}catch(e){}});
 const WAVE_ONE=new Set(['voxel','pbr','skybox','trim','terrain']);
-const WAVE_THREE=new Set(['lod3d','grey3d','kit3d','nav3d','walker3d']);
+const ASSET_WORKBENCHES=new Set(['transform3d','proxy3d','repair3d','package3d','uv3d','socket3d']);
+const SCENE_EDITORS=new Set(['lod3d','grey3d','kit3d','nav3d','walker3d','clip3d','rootmotion3d',...ASSET_WORKBENCHES]);
 const sections=new Map();
 const publicRoutes=new Map();
 const catalogue=new Map();
@@ -11848,6 +13992,7 @@ const assets3D={
   toast,save,zip,png:toBlob,image:fileToCanvas,normals:heightNormals,gif:gifEncode,
   outline:pixelOutline,
   open:openTool,
+  openAsset:openAssetWorkbench,
   movement(){
     const p=JT.p.g?JT.p:JTPRE.Snappy;
     const height=p.H*.30;
@@ -12142,11 +14287,11 @@ async function open3D(id){
     if(one)initCore3D();
     else{
       initViewer3D();
-      if(WAVE_THREE.has(id))initWaveThree();
+      if(SCENE_EDITORS.has(id))initWaveThree();
       else if(id!=='turntable')initModelEditors();
     }
     if(id==='turntable')openTurntable(root);
-    else if(WAVE_THREE.has(id))window.GamekitWave3.open(id,root,assets3D);
+    else if(SCENE_EDITORS.has(id))window.GamekitWave3.open(id,root,assets3D);
     else (one?window.Gamekit3D:window.GamekitWave2).open(id,root,assets3D,ENG);
     return true;
   }catch(error){
@@ -12172,6 +14317,9 @@ document.addEventListener('kbtheme',()=>{
   turntable?.viewer.theme();
 });
 
+async function openAssetWorkbench(id,files){
+  if(await openTool(id))await window.GamekitWave3.importFiles(id,files);
+}
 function routeName(){
   if(cur==='home')return libraryOpen?'tools':'home';
   return sections.get(cur)?.dataset.tool;
@@ -12357,6 +14505,10 @@ function suggestAssets(files){
   pendingAssets=files;
   const formats=files.map(assetFormat);
   const primary=assetChoices(formats);
+  const model=files.find(file=>['glb','gltf','obj'].includes(fileExtension(file)));
+  if(model&&primary.includes('turntable')){
+    primary.push(...[...ASSET_WORKBENCHES].filter(id=>fileExtension(model)!=='obj'||!['package3d','socket3d'].includes(id)));
+  }
   const extra=files.length===1&&['image','animation'].includes(formats[0])
     ?IMG_TOOLS.filter(id=>!primary.includes(id)):[];
   const currentExtra=extra.indexOf(cur);
@@ -12398,6 +14550,7 @@ assetPicker.addEventListener('click',async e=>{
   else if(id==='turntable'){
     if(await openTool('3d-mesh-turntable'))await importTurntable(files);
   }
+  else if(ASSET_WORKBENCHES.has(id))await openAssetWorkbench(id,files);
   else if(id==='haptics'){openTool(id);hpLoadFile(files[0])}
   else if(id==='adaptive'){openTool(id);amLoad(files[0],AM.stems.find(stem=>!stem.kind&&!stem.clip)||AM.stems[0])}
   else loadInto(id,files);
