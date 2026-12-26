@@ -172,7 +172,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 label.f{display:grid;gap:4px;font-size:13px;font-weight:500;color:var(--mute)}
 input[type=number],input[type=text],input[type=search],select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg2);border:0;border-radius:6px;padding:8px 10px;min-height:42px;width:100%;box-shadow:0 0 0 1px var(--line)}
-input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0;box-shadow:0 0 0 2px var(--gold)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 textarea{min-height:80px;resize:vertical;font-size:14px}
 input[type=range]{width:100%;accent-color:var(--gold)}
 input[type=color]{width:56px;height:42px;border:0;border-radius:6px;background:var(--bg2);padding:4px;box-shadow:0 0 0 1px var(--line)}
@@ -470,7 +470,7 @@ body.dragging .drop { border-color:var(--gold); color:var(--gold) }
   .spark-demo { grid-template-columns:minmax(0,1fr) }
   .spark-display { border-right:0; border-bottom:1px solid var(--line) }
 }
-.tool label.btn:focus-within { outline:2px solid var(--gold); outline-offset:3px }
+.tool label.btn:has(:focus-visible) { outline:2px solid var(--gold); outline-offset:3px }
 .odds-plot,.viewport-diagram { width:min(100%,680px); background:var(--bg2); border:1px solid var(--line); border-radius:6px }
 .stage .odds-plot { image-rendering:auto }
 .pick-list{display:flex;flex-direction:column;gap:2px;max-height:250px;overflow:auto;border:1px solid var(--line);background:var(--panel);padding:3px;width:100%;box-sizing:border-box}
@@ -910,7 +910,6 @@ body[data-browsing=true] .library { margin-top:0; padding-top:0; border-top:0 }
   width:min(100%, 800px);
   aspect-ratio:8 / 5;
   border:1px solid var(--line);
-  border-radius:8px;
   cursor:grab;
   touch-action:none;
 }
@@ -1305,6 +1304,51 @@ body { --hi:rgba(255,255,255,.05) }
   .trust-sep { display:none }
   .trust-badge b { flex-basis:100% }
 }
+/* Polish, step 3: fields, sliders, focus, disabled and empty states */
+body { --field-line:color-mix(in srgb,var(--mute) 62%,var(--panel)); --track:color-mix(in srgb,var(--mute) 45%,var(--panel)) }
+:is(.theme-simple,.theme-retro) :is(.tool,dialog) :is(input:not([type=range],[type=checkbox],[type=radio],[type=color],[type=file]),select,textarea) { box-shadow:inset 0 0 0 1px var(--field-line) }
+:is(.theme-simple,.theme-retro) :is(.tool,dialog) :is(input:not([type=range],[type=checkbox],[type=radio],[type=color],[type=file]),select,textarea):hover:not(:disabled) { box-shadow:inset 0 0 0 1px var(--mute) }
+/* phones keep 16px text: anything smaller makes iOS zoom in on focus */
+@media(min-width:941px) { :is(.theme-simple,.theme-retro) .tool .ctl :is(input[type=number],input[type=text],select) { min-height:38px; font-size:.9375rem } }
+:is(.theme-simple,.theme-retro) .tool input[type=number] { font-family:var(--mono); font-variant-numeric:tabular-nums }
+:is(.theme-simple,.theme-retro) input[type=color] { box-shadow:inset 0 0 0 1px var(--field-line); cursor:pointer }
+input[type=color]:hover:not(:disabled) { box-shadow:inset 0 0 0 1px var(--mute) }
+input[type=color]::-webkit-color-swatch-wrapper { padding:0 }
+input[type=color]::-webkit-color-swatch { border:0; border-radius:3px }
+input[type=color]::-moz-color-swatch { border:0; border-radius:3px }
+label.ck { cursor:pointer }
+label.ck input { flex:none; cursor:pointer }
+/* label on the left, live value on the right, slider underneath */
+label.f:has(> input[type=range]) { grid-template-columns:minmax(0,1fr) fit-content(60%); column-gap:10px; align-items:baseline }
+label.f > input[type=range] { grid-column:1/-1; min-height:0 }
+:is(.theme-simple,.theme-retro) .tool label:has(> input[type=range]) > :is(output,span:last-of-type) { color:var(--ink); font-family:var(--mono); font-size:.8125rem; font-variant-numeric:tabular-nums; text-align:right }
+/* One thumb draws the whole track, so the filled part always follows the value, even when code sets it */
+@media(forced-colors:none) {
+  input[type=range] { --fill:var(--gold); --rail:4px; appearance:none; height:24px; margin:0; background:none; border-radius:5px; overflow:hidden; cursor:pointer }
+  input[type=range]::-webkit-slider-runnable-track { height:24px; display:flex; align-items:center }
+  input[type=range]::-webkit-slider-thumb { appearance:none; flex:none; box-sizing:border-box; width:12px; height:20px; border:0 solid; border-radius:0; background:linear-gradient(90deg,transparent 5px,color-mix(in srgb,var(--fill) 45%,#000) 0 7px,transparent 0) 50%/100% 8px no-repeat var(--fill);
+    border-image:linear-gradient(90deg,var(--fill) 50%,var(--track) 0) 1/0 100vw/0 100vw;
+    clip-path:polygon(0 calc(50% + var(--rail)/2),-100vw calc(50% + var(--rail)/2),-100vw calc(50% - var(--rail)/2),0 calc(50% - var(--rail)/2),0 2px,2px 0,calc(100% - 2px) 0,100% 2px,100% calc(50% - var(--rail)/2),100vw calc(50% - var(--rail)/2),100vw calc(50% + var(--rail)/2),100% calc(50% + var(--rail)/2),100% calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,0 calc(100% - 2px)) }
+  input[type=range]::-moz-range-thumb { box-sizing:border-box; width:12px; height:20px; border:0 solid; border-radius:0; background:linear-gradient(90deg,transparent 5px,color-mix(in srgb,var(--fill) 45%,#000) 0 7px,transparent 0) 50%/100% 8px no-repeat var(--fill);
+    border-image:linear-gradient(90deg,var(--fill) 50%,var(--track) 0) 1/0 100vw/0 100vw;
+    clip-path:polygon(0 calc(50% + var(--rail)/2),-100vw calc(50% + var(--rail)/2),-100vw calc(50% - var(--rail)/2),0 calc(50% - var(--rail)/2),0 2px,2px 0,calc(100% - 2px) 0,100% 2px,100% calc(50% - var(--rail)/2),100vw calc(50% - var(--rail)/2),100vw calc(50% + var(--rail)/2),100% calc(50% + var(--rail)/2),100% calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,0 calc(100% - 2px)) }
+  input[type=range]:hover:not(:disabled) { --rail:6px }
+  .spark-range input[type=range] { --fill:var(--spark-color) }
+}
+:is(.btn,.action,.text-button,input,select,textarea):disabled { opacity:.5; cursor:not-allowed }
+/* these buttons reset every style, which also removed their focus ring; --ink sets it apart from the --gold "selected" ring */
+:is(.sw,.hstrip) button:focus-visible { outline:2px solid var(--ink); outline-offset:3px }
+dialog h2,#sparkDialog #sparkDemo h2 { font:400 27px/1 "Jersey 15",var(--ui,system-ui),sans-serif; letter-spacing:0 }
+#sparkDialog h3 { font:600 1rem/1.3 Inter,system-ui,sans-serif }
+.ctl-group > summary:hover h3 { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:4px }
+.nohit { display:flex; align-items:center; gap:18px; padding:26px 22px; background:var(--bg2); border:1px dashed var(--field-line); border-radius:9px }
+.nohit[hidden] { display:none }
+.nohit p { margin:0 }
+.nohit .nohit-title { margin-bottom:4px; color:var(--ink); font-size:1rem; font-weight:600; overflow-wrap:anywhere }
+.nohit-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px }
+/* an empty inventory slot, drawn on the same 3px pixel grid as the tool icons */
+.nohit-art { flex:none; width:54px; height:54px; background:linear-gradient(var(--mute) 0 0) 50%/6px 6px no-repeat,var(--panel2); clip-path:polygon(6px 0,48px 0,48px 6px,54px 6px,54px 48px,48px 48px,48px 54px,6px 54px,6px 48px,0 48px,0 6px,6px 6px) }
+@media(max-width:560px) { .nohit { align-items:flex-start; padding:18px 14px } }
 </style>
 </head>
 <body class="mode-launcher theme-simple">
@@ -1453,7 +1497,14 @@ body { --hi:rgba(255,255,255,.05) }
       </div>
       <nav class="category-bar" id="libraryCategories" aria-label="Filter tools by category"></nav>
       <div class="cards" id="searchResults" aria-label="Matching tools" hidden></div>
-      <p class="nohit" id="noHit" hidden>Try a tool name, an engine, or a file type.</p>
+      <div class="nohit" id="noHit" hidden>
+        <span class="nohit-art" aria-hidden="true"></span>
+        <div>
+          <p class="nohit-title" id="noHitTitle"></p>
+          <p>Try a tool name, an engine, or a file type.</p>
+          <div class="nohit-actions"><button class="action" type="button" id="noHitAll" hidden></button><button class="text-button" type="button" id="noHitClear">Show all tools</button></div>
+        </div>
+      </div>
     </section>
   </section>
   <dialog id="sparkDialog" aria-labelledby="sparkTitle">
@@ -13928,6 +13979,12 @@ function updateLibrary(){
   $('clearSearch').hidden=!navSearch.value;
   $('resetFilters').hidden=!filtered;
   $('noHit').hidden=!!matched.length;
+  if(!matched.length){
+    const elsewhere=category!==null?matchingTools(query,null).length:0;
+    $('noHitTitle').textContent=`No tools match “${navSearch.value.trim()}”${categoryName?' in '+categoryName:''}`;
+    $('noHitAll').hidden=!elsewhere;
+    $('noHitAll').textContent=`Search all categories (${elsewhere})`;
+  }
   renderRecent(false);
   updateRecentAssetVisibility();
   showPins();
@@ -13960,6 +14017,8 @@ $('libraryCategories').addEventListener('click',e=>{
   bar.querySelector(`[data-c="${slug||''}"]`)?.focus({preventScroll:true});
 });
 $('resetFilters').addEventListener('click',()=>showLibrary(null,true));
+$('noHitClear').addEventListener('click',()=>showLibrary(null,true));
+$('noHitAll').addEventListener('click',()=>{category=null;updateLibrary();navSearch.focus();});
 $('back').addEventListener('click',()=>showLibrary(null,true));
 document.addEventListener('click',e=>{
   if(e.target.closest('.skip')){
@@ -15466,7 +15525,7 @@ function acIcon(a,locked){const key=[a.glyph,a.frame,a.col,a.ink,locked,!!a.img]
 function acScaled(a,locked,size){const src=acIcon(a,locked),c=mk(size,size),g=c.getContext('2d');g.imageSmoothingEnabled=!!a.img;g.imageSmoothingQuality='high';g.drawImage(src,0,0,size,size);return c}
 function acList(){$('acList').innerHTML=AC.list.map((a,i)=>`<button type="button" role="option" aria-selected="${i===AC.sel}" data-i="${i}">${ngEsc(a.name)}<small>${a.at}%</small></button>`).join('')}
 function acFields(){const a=AC.list[AC.sel],none=!a;['acName','acDesc','acApi','acHidden','acStat','acTarget','acAt','acGlyph','acFrame','acCol','acInk','acImg','acImgOff','acUp','acDel'].forEach(id=>$(id).disabled=none);if(none)return;
- $('acName').value=a.name;$('acDesc').value=a.desc;$('acApi').value=a.api;$('acHidden').checked=a.hidden;$('acStat').value=a.stat;$('acTarget').value=a.target;$('acAt').value=a.at;$('acAtv').textContent=a.at+'% of the way through';
+ $('acName').value=a.name;$('acDesc').value=a.desc;$('acApi').value=a.api;$('acHidden').checked=a.hidden;$('acStat').value=a.stat;$('acTarget').value=a.target;$('acAt').value=a.at;$('acAtv').textContent=a.at+'% through';
  $('acGlyph').value=a.glyph;$('acFrame').value=a.frame;$('acCol').value=a.col;$('acInk').value=a.ink;$('acImgOff').disabled=!a.img;$('acUp').disabled=AC.sel===0}
 function acGrid(){$('acGrid').innerHTML=AC.list.map((a,i)=>`<button type="button" class="ac-card${i===AC.sel?' on':''}" data-i="${i}" aria-label="${ngEsc(a.name)}"><span class="ac-ic"><canvas></canvas><canvas></canvas></span><b>${ngEsc(a.hidden?a.name+' (hidden)':a.name)}</b><small>${ngEsc(a.desc)}${a.stat?` · ${ngEsc(a.stat)} ${a.target}`:''}</small></button>`).join('');
  [...$('acGrid').children].forEach((b,i)=>{const[u,l]=b.querySelectorAll('canvas');show(u,acScaled(AC.list[i],false,32),2);show(l,acScaled(AC.list[i],true,32),2)})}
@@ -15500,7 +15559,7 @@ onControls($('t-ach'),'input',e=>{const a=AC.list[AC.sel],id=e.target.id;if(!a||
  if(id==='acApi'){a.api=acApi($('acApi').value)||a.api;a.apiAuto=false}
  Object.assign(a,{name:$('acName').value.trim()||'Achievement',desc:$('acDesc').value,hidden:$('acHidden').checked,stat:$('acStat').value.trim().replace(/[^\w]/g,'_'),target:Math.max(1,Math.round(num('acTarget',1))),at:Math.round(num('acAt',10)),glyph:$('acGlyph').value,frame:$('acFrame').value,col:$('acCol').value,ink:$('acInk').value});
  if(a.apiAuto&&id==='acName'){a.api=acApi(a.name);$('acApi').value=a.api}
- $('acAtv').textContent=a.at+'% of the way through';acList();acGrid();acPace();acToastDraw(performance.now())});
+ $('acAtv').textContent=a.at+'% through';acList();acGrid();acPace();acToastDraw(performance.now())});
 $('acAdd').onclick=()=>{AC.list.splice(AC.sel+1,0,acNew('New achievement','Describe how to earn it.',Math.min(100,(AC.list[AC.sel]?.at??0)+5),'star'));AC.sel++;acRender();$('acName').select()};
 $('acDel').onclick=()=>{if(!AC.list.length)return;AC.list.splice(AC.sel,1);AC.sel=Math.max(0,AC.sel-1);acRender()};
 $('acUp').onclick=()=>{const i=AC.sel;if(i<1)return;[AC.list[i-1],AC.list[i]]=[AC.list[i],AC.list[i-1]];AC.sel--;acRender()};
