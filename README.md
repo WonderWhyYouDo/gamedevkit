@@ -1,6 +1,6 @@
 # Gamekit
 
-66 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and the page makes no requests to any other site: fonts are bundled, and there are no analytics or trackers.
+79 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and the page makes no requests to any other site: fonts are bundled, and there are no analytics or trackers.
 
 Launcher opens one tool at a time and gives you a searchable directory, pinned tools and recent files. Switch to Classic to scroll through all the editors. The Simple and Retro styles are independent of light, dark and system colors. Share a tool directly with a hash link such as `#sprite-sheet-studio`.
 
@@ -90,6 +90,22 @@ Open `index.html` in a browser or serve it from any static host. The app, editor
 
 - **3D Model & Voxel Turntable** orbits local GLB, glTF, OBJ and MagicaVoxel VOX models with wireframe and flat shading. Bake transparent PNG direction sheets or send them to Sprite Sheet Studio. Gamekit recognizes FBX on drop and directs you to convert it to GLB or OBJ.
 
+- **LOD Lab** simplifies a static model with protected seams, compares the original with up to three lower-detail meshes, and tests distance switches. Export a named GLB with Godot and Unity setup notes.
+- **Greybox Level Blocker** snaps boxes, ramps, stairs, cylinders and doorways to a metric grid. Check capsule clearance and jump reach, walk the scene, or send it to Navmesh and Reach Previewer. Export GLB, OBJ, a Godot scene with collision shapes, and editable JSON.
+- **Modular Kit Checker** compares dimensions, pivots and border vertices for up to 12 pieces. Preview a test room and selected seams, then download millimetre measurements and engine-specific pivot notes.
+- **Navmesh and Reach Previewer** rasterizes a static model or Greybox level into navigation layers. Tune agent clearance, slope and steps, preview jump links and routes, and export a PNG, region JSON, and Godot and Unity settings.
+- **Procedural Creature Walker** tunes two to eight legs and three gaits on uneven terrain. Export matching Godot GDScript and Unity C# two-bone IK controllers.
+
+- **Transform & Pivot Workbench** converts model units and axes, places a prop’s origin, and exports a GLB with a transform log. glTF and GLB animation, materials and texture data stay in the file. OBJ conversion supports static geometry and base-color textures.
+- **3D Collision Proxy Builder** fits and edits compound boxes, capsules and convex hulls against a reference model. Download Godot collision scenes, a Unity runtime component and portable JSON.
+- **Mesh Repair Bench** previews duplicate-face removal, degenerate cleanup, attribute-aware vertex welding and consistent triangle winding. Patch a static GLB while retaining its UV and normal splits, or send it to Transform & Pivot.
+- **GLB Packaging Workbench** resolves local glTF buffers and textures into one GLB while retaining original scene, material and animation data. It reports missing dependencies together.
+
+- **UV & Texel Density Inspector** compares UV sets, flags exact mirrored stacks separately from overlaps, and links chart selections to the model. Export the UV overlay and a per-mesh CSV with density in pixels per metre.
+- **Animation Clip Cutter** trims and names multiple glTF or GLB animations in one export. Preview the selected time span and optionally keep the original clips. Cubic rotation cuts require existing rotation key times.
+- **Root Motion Lab** measures horizontal travel and yaw on a selected node. It exports an in-place GLB and a parent-local motion report, retaining vertical motion and untouched channels. Optional yaw removal supports linear and stepped rotation tracks.
+- **Socket & Attachment Editor** attaches named points to nodes or bones, supports surface picking and an optional local accessory preview, and exports GLB and socket JSON.
+
 Gamekit loads the local Three.js runtime on demand for viewers that need it. To open a model with external dependencies, select its textures, BIN or MTL files together with the model. Use a self-contained, uncompressed GLB when possible. Remote texture URLs and Draco, Meshopt and KTX2 decoders are outside this build.
 
 ## Engines
@@ -100,6 +116,9 @@ Godot, Unity, GameMaker, Defold, Phaser, LÖVE, Bevy, Unreal, MonoGame, pygame, 
 
 - **3D Wave 1**: Godot 4.7.2 imported the voxel GLB, StandardMaterial3D and its texture channels, panorama Sky, trim OBJ and UVs, and the terrain scene. A physics ray matched the exported height field. Unity packages were checked as files, and import into the Unity Editor remains unverified.
 - **3D Wave 2**: Chromium rendered the live viewers, opened local GLB, glTF and OBJ files, rejected remote resource URLs and baked transparent animated sprite sheets. Godot 4.7.2 loaded the toon material and outline, loaded the lighting scene and fog settings, and ran the SpringArm3D camera against an obstacle. Unity Editor imports remain unverified.
+- **3D Wave 3** ran in Chromium with offline workers and a WebGL fallback. Godot 4.7.2 imported all four named LOD meshes, loaded the Greybox scene and its colliders, accepted the navigation settings, and ran the six-leg walker over the level. Unity Editor validation is pending.
+- **3D Asset Workbenches** passed Chromium checks for offline use, model handoffs, and 320 px layouts. Godot 4.7.2 imported the transformed model with its animation, the repaired mesh, and both collider scenes. Physics rays verified that the doorway opening is clear and its posts collide. Unity Editor validation is pending.
+- **Wave 4 UV and animation workbenches** passed Chromium checks for offline use, 320 px layouts, mirrored UV stacks, and trimmed linear and cubic channels. Godot 4.7.2 imported the original and trimmed clips and the in-place animation, and verified that the exported socket follows an animated bone.
 - **Godot**: every Godot export was imported into Godot 4.5.1. The generated TileSet painted 884 random terrain cells with no wrong tiles, a painted level matched Godot's own terrain painter exactly, and the hitbox script landed a hit with real physics.
 - **Generated code**: XP and loot code was compiled or parsed and run in GDScript, C#, JavaScript, Python, C++, Rust and Lua. Every easing curve (32 variants) was compiled and run in JavaScript, Python, C++ and Rust and matched the in-browser curve; its GDScript, C#, GML and Lua output has not been run yet. The screen shake code for JavaScript, Python, C++ and Rust was run against the in-browser simulation for all 6 presets and matched; the Godot, Unity, MonoGame, GameMaker and Lua versions have not been run yet.
 - **Bevy**: the animation and collider code compiles against Bevy 0.15 and bevy_rapier2d 0.28.
