@@ -1,6 +1,6 @@
 # Gamekit
 
-79 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and the page makes no requests to any other site: fonts are bundled, and there are no analytics or trackers.
+85 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and the page makes no requests to any other site: fonts are bundled, and there are no analytics or trackers.
 
 The home page is a gallery: every tool has a picture made from its own output, grouped by category, with search always in the top bar. Pinned tools, recently opened tools and recent files sit above it. The sidebar lists the other tools in the same category, and Back returns to the list you came from. The Settings menu holds the colour theme (light, dark or system), the Simple or Retro style, the default export engine, and a Classic view that puts all the editors on one page. Share a tool directly with a hash link such as `#sprite-sheet-studio`.
 
@@ -50,6 +50,9 @@ Open `index.html` in a browser or serve it from any static host. The app, editor
 - **XP curve designer**: levelling curves with grind time, exported as code in 9 languages
 - **Encounter balancer**: compare player builds, test three armour formulas, and generate wave lineups for a threat budget at each level. Exports include CSV, JSON and a Godot or Unity combat helper. Ran the percentage armour and time-to-kill helper in Godot 4.7.2. Unity import is unverified.
 - **Economy simulator**: test sources, sinks, conversions, and growing upgrade prices across player profiles. See median wallet and upgrade curves, the first grind wall, and individual runs. Export data or use the Godot and Unity wallet helpers.
+- **Bullet pattern designer**: layer emitters into bullet-hell patterns and dodge them yourself. A solver looks for a path a player at your chosen speed can follow without a hit, and shows the tightest moment and how many bullets to pool. Exports JSON with a Godot or Unity emitter.
+- **Utility AI lab**: score enemy actions with response curves, see on a map which action wins where, and find actions that never happen or flicker. Exports JSON with a Godot or Unity evaluator.
+- **Netcode lag lab**: play a small arena at any ping, jitter and packet loss, and switch prediction, interpolation and lag compensation on and off. Compares their effect in a table and exports snapshot buffer, prediction and rewind helpers for Godot or Unity.
 - **Loot table designer**: drop odds, kills to find each item, and a working loot roller in 9 languages
 - **Dice odds calculator**: exact outcome counts and success probabilities for matching dice with modifiers, exported as CSV
 - **Pity and shuffle-bag tuner**: compare true random, pseudo-random distribution, shuffle bags and pity timers at the same hit rate, see how long dry spells get, roll them yourself, and export the one you pick for Godot, Unity or JavaScript
@@ -68,12 +71,15 @@ Open `index.html` in a browser or serve it from any static host. The app, editor
 - **Retro SFX**: 8-bit sound effects as WAV
 - **Music loop maker**: chiptune step sequencer with seamless WAV loops
 - **Adaptive music mixer**: layer loops on gain curves, snap intensity changes to a beat or bar, and cue stingers. Export aligned WAV files and a mixer for Godot or Unity.
+- **Music loop finder**: find where a finished track repeats, line the join up to the sample, and add a crossfade if it needs one. Exports a WAV with loop points, or an intro and loop with players for Godot, Unity and RPG Maker.
 
 **Ship it**
 - **Store page art**: Steam capsules, itch.io cover, Google Play feature graphic and icon
 - **Game icon maker**: PNGs from 16 to 1024 px, Windows `.ico` and macOS `.icns`
 - **Press kit builder**: fill in your game's facts, add a logo, key art and screenshots, preview the page live, and download a ready-to-host press page with an images folder, a zip of all images for journalists and a Markdown fact sheet
 - **Achievement designer**: write an achievement list, make pixel icons with locked versions, check the pacing across the game, preview the unlock pop-up, and export icons, CSV and JSON, a Godot autoload and a Unity class
+- **Flash safety checker**: scan a gameplay video, or record a running game, for flashing that breaks the photosensitivity limits in WCAG 2.3.1. Shows where and when, how far to tone it down, and saves a report. It is a screening check, not a medical or broadcast certificate.
+- **Save migration checker**: compare a save from the old version with one from the new version. Finds renamed, moved, added, removed and retyped fields, and exports upgrade code in GDScript, C# or JavaScript with test files.
 - **Build size inspector**: open a build folder or zip to see a map of every file, duplicates, uncompressed audio, leftover source and debug files and size budgets, compare two builds, and export a CSV or HTML report
 - **Pseudo-localiser**: turn JSON, CSV (including Godot translation files), gettext `.po`, `key = value` or Apple `.strings` files into longer, accented test text with placeholders kept intact, and check every string against a box width in a chosen font
 
@@ -128,6 +134,7 @@ Godot, Unity, GameMaker, Defold, Phaser, LÖVE, Bevy, Unreal, MonoGame, pygame, 
 - **Palette swap studio**: the palette texture and index map were decoded the same way the shaders read them, and matched the recoloured sheets pixel for pixel for every variant, including semi-transparent pixels.
 - **Pity tuner and achievement designer**: the C# and JavaScript code was compiled and run. Each system hit its target rate over 200,000 rolls with dry spells no longer than the tool predicts, and the achievement class unlocked by name and by stat.
 - **Wave 3**: Godot 4.7.2 ran the idle animator with flash and dissolve, loaded a generated WFC map and kept the tile edited in the level painter, loaded the heatmap markers, ran the economy wallet helpers, and exercised the adaptive mixer's stem loops and stinger queue. Tiled files were checked for tile IDs and layer dimensions. Unity imports and audible playback in Godot are unverified.
+- **Wave 5** (bullet patterns, utility AI, netcode, loop finder, flash checker, save migration): the save migration code upgraded 41 save pairs (40 of them random) to the same result in Godot 4.5.1, in C# with Json.NET, and in JavaScript. The utility AI made the same choice as the site in 500 of 500 situations, and all seven bullet patterns matched the site to within 0.01 px after seven seconds, in Godot 4.5.1 and in C# compiled against stand-in Unity classes. Each safe path was walked at the player's speed with no hits. The loop finder hit the sample-exact loop in a clean track and a noisy one. The flash checker was right on five test videos. Unity Editor imports, the RPG Maker loop tags and the Godot loop player's sound are unverified.
 - **Not yet tested in the real engine**: Unity `.meta` imports, Defold tile sources and collision shapes, Unreal Paper2D import, the Pixel UI kit's Godot theme, the Godot and Unity scripts from the input prompt, name, jump and deadzone tools, the colour grading LUTs, the palette swap shaders, and the GDScript from the pity tuner and achievement designer.
 
 ## Hosting

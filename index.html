@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gamekit game dev tools</title>
-<meta name="description" content="79 free game dev tools in your browser, from sprite sheets and pixel VFX to voxel models, PBR textures, skyboxes, terrain, and more. Exports for Godot, Unity, GameMaker, Phaser, LÖVE, Bevy and more. Nothing uploads.">
+<meta name="description" content="85 free game dev tools in your browser, from sprite sheets and pixel VFX to voxel models, PBR textures, skyboxes, terrain, and more. Exports for Godot, Unity, GameMaker, Phaser, LÖVE, Bevy and more. Nothing uploads.">
 <meta property="og:title" content="Gamekit: free game dev tools in your browser">
-<meta property="og:description" content="79 free game dev tools for pixel art, level design, audio, 3D terrain, voxel models, textures, and more. Exports for Godot, Unity, GameMaker and 10 more engines. Nothing uploads.">
+<meta property="og:description" content="85 free game dev tools for pixel art, level design, audio, 3D terrain, voxel models, textures, and more. Exports for Godot, Unity, GameMaker and 10 more engines. Nothing uploads.">
 <meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <!-- Social preview image: link previews need an absolute URL. Change this if you host somewhere other than GitHub Pages. -->
 <meta property="og:image" content="https://gamedevkit.pages.dev/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Gamekit: free game dev tools in your browser"><meta name="twitter:image" content="https://gamedevkit.pages.dev/og.png">
@@ -1247,6 +1247,46 @@ body[data-v=home] .site-footer :is(.follow-x,.support-link):focus-visible { outl
   .frame .shot,.frame::after,.frame .engine-badges,.pin-tool,.nav-item::before { transition:none }
   .card:hover .frame .shot { scale:1 }
 }
+/* Lab tools: flash checker, loop finder, netcode, utility AI, bullet patterns, save migration */
+.stage .lab-drag { cursor:crosshair; touch-action:pan-y }
+.stage .lab-play { cursor:crosshair; touch-action:pan-y }
+.stage .lab-play.taken { touch-action:none }
+:is(#t-netcode,#t-bullets) .btn[aria-pressed=true] { background:color-mix(in srgb,var(--gold) 18%,var(--panel)); border-color:var(--gold); color:var(--ink) }
+#fsRows td { white-space:nowrap }
+.stage #bpView { width:min(100%,390px) }
+#lfView.lab-drag { cursor:ew-resize }
+:is(#t-flash,#t-loopfind,#t-utility,#t-bullets,#t-saves) [hidden] { display:none }
+#fsRows .btn,#lfRows .btn { min-height:32px; padding:4px 10px; margin:0; width:auto }
+.ua-axes { display:grid; grid-template-columns:1fr 1fr; gap:12px; width:100% }
+.ua-shape { display:grid; grid-template-columns:120px minmax(0,1fr); gap:10px; align-items:center }
+.ua-shape canvas { width:120px; height:60px; border:1px solid var(--line); border-radius:5px }
+.ua-scores { display:grid; gap:6px; width:100% }
+.ua-score { display:grid; grid-template-columns:minmax(80px,130px) 1fr 40px; gap:10px; align-items:center; font-size:.875rem; color:var(--mute) }
+.ua-score.on { color:var(--ink); font-weight:600 }
+.ua-score i { display:block; height:14px; background:var(--bg2); border:1px solid var(--line); border-radius:4px; overflow:hidden }
+.ua-score b { display:block; height:100% }
+.ua-score output { text-align:right; font-variant-numeric:tabular-nums }
+.bp-colours { display:flex; gap:8px; margin:10px 0 }
+.bp-colours button { width:34px; height:34px; padding:0; border:2px solid var(--line); border-radius:7px; cursor:pointer }
+.bp-colours button[aria-pressed=true] { border-color:var(--ink); box-shadow:inset 0 0 0 2px var(--panel) }
+.sv-table { max-height:none }
+.sv-table :is(th,td) { text-align:left; white-space:normal; vertical-align:middle }
+.sv-table tbody th { overflow-wrap:break-word; min-width:150px }
+.sv-table td:nth-child(2) { min-width:130px }
+.sv-table select { min-width:170px }
+.sv-table input { min-width:110px; font-family:ui-monospace,monospace; font-size:.8125rem }
+.sv-table input[aria-invalid=true] { border-color:#d3394a; outline-color:#d3394a }
+.sv-out { width:100% }
+#t-saves textarea { font-family:ui-monospace,monospace; font-size:.8125rem }
+@media (max-width:700px) {
+  .sv-table { overflow:visible }
+  .sv-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  .sv-table :is(table,tbody) { display:block; width:100% }
+  .sv-table tr { display:grid; gap:6px; padding:12px 0; border-bottom:1px solid var(--line) }
+  .sv-table :is(tbody th,td) { display:block; min-width:0; padding:0 4px; border:0; background:none }
+  .sv-table :is(select,input) { width:100%; min-width:0 }
+}
+.sv-table label.f { margin:0 }
 </style>
 </head>
 <body class="mode-launcher theme-simple">
@@ -2891,6 +2931,191 @@ Expert, 28, 2, 1.18</textarea></label>
       <canvas id="ecView" class="wave2-canvas" width="680" height="315" role="img" aria-label="Median wallet or upgrades per profile and first grind wall"></canvas>
       <label class="f">Chart<select id="ecMetric"><option value="balance">Median wallet</option><option value="level">Median upgrades</option></select></label>
       <p class="cap" id="ecStatus" role="status"></p><div class="wave2-report" id="ecReport"></div>
+    </div>
+  </div>
+</section>
+
+<section class="tool" id="t-flash">
+  <header><h2>Flash safety checker</h2><p>Strobes, explosions and red alarms can trigger seizures. Scan gameplay footage for flashes that break the photosensitivity limits, see where on screen they happen, and how far to tone them down.</p></header>
+  <div class="work">
+    <div class="ctl">
+      <h3>Gameplay footage</h3>
+      <label class="btn pri">Open a video<input class="sr-only" type="file" id="fsFile" accept="video/*"></label>
+      <button class="btn" type="button" id="fsLive">Record a running game</button>
+      <p class="hint" id="fsLiveHint">Recording asks which window to capture. The clip stays in this tab. Stop when you have the moment you want to check.</p>
+      <button class="btn" type="button" id="fsSample">Load the sample clip</button>
+      <div class="row"><label class="f">Start at, seconds<input id="fsStart" type="number" min="0" max="36000" step="any" value="0"></label><label class="f">Seconds to check<input id="fsLen" type="number" min="1" max="120" value="30"></label></div>
+      <label class="f">Frames checked per second<select id="fsFps"><option value="30">30</option><option value="60">60 (finds faster strobes)</option></select></label>
+      <button class="btn" type="button" id="fsScan">Scan again</button>
+      <h3>Limit</h3>
+      <label class="f">Flash area that counts<select id="fsScope"><option value="near">Strict: small areas (WCAG 2.3.1)</option><option value="screen">Large areas: a quarter of the screen</option></select></label>
+      <p class="hint">Both limits allow three flashes in any one second. A flash is a jump in brightness and back, or to and from saturated red.</p>
+      <h3>Moment</h3>
+      <label class="f">Frame shown <output id="fsAtOut">0.00 s</output><input id="fsAt" type="range" min="0" max="1" value="0"></label>
+      <div class="btns"><button class="btn" type="button" id="fsWorst">Go to the worst moment</button></div>
+      <p class="hint">The clip is only ever shown as still frames, so checking it does not flash at you.</p>
+      <h3>Export</h3>
+      <div class="btns"><button class="btn pri" type="button" id="fsPNG">Report PNG</button><button class="btn" type="button" id="fsCSV">Flagged moments CSV</button></div>
+    </div>
+    <div class="stage" data-preview-label="Flash scan">
+      <div class="kpis"><div>Result<b id="fsResult"></b></div><div>Most flashes in 1 s<b id="fsPeak"></b></div><div>Largest flashing area<b id="fsArea"></b></div><div>Flash strength that passes<b id="fsSafe"></b></div></div>
+      <canvas id="fsView" class="wave2-canvas" width="640" height="360" role="img" aria-label="Frame at the chosen moment, with the parts that flash too often outlined"></canvas>
+      <canvas id="fsTime" class="wave2-canvas lab-drag" width="640" height="130" role="img" aria-label="Flashes per second through the clip. Click to show that moment."></canvas>
+      <p class="cap" id="fsStatus" role="status"></p>
+      <div class="tbl" id="fsTable" tabindex="0" role="region" aria-label="Flagged moments"><table><thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">Problem</th><th scope="col">Flashes in 1 s</th><th scope="col">Area</th><th scope="col">Show</th></tr></thead><tbody id="fsRows"></tbody></table></div>
+      <p class="hint">This is a screening check, not a certificate. It does not look for striped patterns. Before release, get a formal photosensitivity test.</p>
+    </div>
+  </div>
+</section>
+
+<section class="tool" id="t-loopfind">
+  <header><h2>Music loop finder</h2><p>Turn a finished track into game music that never stops. It finds where the song repeats itself, lines the join up to the sample, and exports an intro and a seamless loop.</p></header>
+  <div class="work">
+    <div class="ctl">
+      <h3>Track</h3>
+      <label class="btn pri">Open a track<input class="sr-only" type="file" id="lfFile" accept="audio/*"></label>
+      <button class="btn" type="button" id="lfSample">Load the sample track</button>
+      <label class="f">Shortest loop, seconds<input id="lfMin" type="number" min="1" max="600" step="any" value="8"></label>
+      <button class="btn" type="button" id="lfFind">Find loops</button>
+      <h3>Listen</h3>
+      <div class="btns"><button class="btn pri" type="button" id="lfJoin">Play the join</button><button class="btn" type="button" id="lfPlay">Play from the start</button><button class="btn" type="button" id="lfStop">Stop</button></div>
+      <h3>Loop points</h3>
+      <div class="row"><label class="f">Loop starts, seconds<input id="lfA" type="number" min="0" step=".001" value="0"></label><label class="f">Loop ends, seconds<input id="lfB" type="number" min="0" step=".001" value="0"></label></div>
+      <button class="btn" type="button" id="lfSnap">Line up the end with the start</button>
+      <label class="f">Crossfade <output id="lfFadeOut">Off</output><input id="lfFade" type="range" min="0" max="500" step="10" value="0"></label>
+      <p class="hint">Leave the crossfade off for an exact match. It helps with live recordings and reverb tails.</p>
+      <h3>Export</h3>
+      <div class="btns"><button class="btn pri" type="button" id="lfWav">WAV with loop points</button><button class="btn" type="button" id="lfJSON">Loop points JSON</button></div>
+      <label class="f">Player for<select id="lfEngine" data-engsel><option value="godot" data-e="godot">Godot 4</option><option value="unity" data-e="unity">Unity</option><option value="rpgmaker" data-e="rpgmaker">RPG Maker (OGG tags)</option><option value="split">Any engine: intro and loop files</option></select></label>
+      <button class="btn" type="button" id="lfZip">Engine ZIP</button>
+    </div>
+    <div class="stage" data-preview-label="Track and loop" data-preview-icon="audio">
+      <canvas id="lfView" class="wave2-canvas lab-drag" width="680" height="170" role="img" aria-label="Track waveform with the loop marked. Drag either edge to move it."></canvas>
+      <canvas id="lfZoom" class="wave2-canvas" width="680" height="120" role="img" aria-label="Close-up of the waveform where the loop jumps back"></canvas>
+      <p class="cap" id="lfStatus" role="status"></p>
+      <div class="tbl" tabindex="0" role="region" aria-label="Loops found"><table><thead><tr><th scope="col">Loop</th><th scope="col">Starts</th><th scope="col">Ends</th><th scope="col">Length</th><th scope="col">Music match</th><th scope="col">Join</th></tr></thead><tbody id="lfRows"></tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<section class="tool" id="t-netcode">
+  <header><h2>Netcode lag lab</h2><p>Feel your game at 150 ms before you write the networking. Turn prediction, interpolation and lag compensation on and off, see what each one fixes, and export the settings with working helpers.</p></header>
+  <div class="work">
+    <div class="ctl">
+      <h3>Connection</h3>
+      <label class="f">Preset<select id="ncPreset"><option value="lan">Same house</option><option value="home">Good home internet</option><option value="wifi" selected>Busy Wi-Fi</option><option value="mobile">Mobile data</option><option value="far">Other side of the world</option><option value="custom">Custom</option></select></label>
+      <label class="f">Ping <output id="ncPingOut"></output><input id="ncPing" type="range" min="0" max="500" step="5" value="90"></label>
+      <label class="f">Jitter <output id="ncJitterOut"></output><input id="ncJitter" type="range" min="0" max="120" step="1" value="25"></label>
+      <label class="f">Packet loss <output id="ncLossOut"></output><input id="ncLoss" type="range" min="0" max="30" step=".5" value="3"></label>
+      <h3>Server</h3>
+      <label class="f">Updates per second <output id="ncTickOut"></output><input id="ncTick" type="range" min="5" max="120" step="1" value="20"></label>
+      <label class="ck"><input id="ncShove" type="checkbox" checked>Server knocks you back now and then</label>
+      <h3>Hiding the lag</h3>
+      <label class="ck"><input id="ncPredict" type="checkbox" checked>Prediction: move at once, correct later</label>
+      <label class="ck"><input id="ncInterp" type="checkbox" checked>Interpolation: smooth the other player</label>
+      <label class="f">Interpolation delay <output id="ncDelayOut"></output><input id="ncDelay" type="range" min="0" max="400" step="5" value="125"></label>
+      <button class="btn" type="button" id="ncSuggest">Use the suggested delay</button>
+      <label class="ck"><input id="ncRewind" type="checkbox" checked>Lag compensation: check shots against what you saw</label>
+      <h3>Bandwidth</h3>
+      <div class="row"><label class="f">Players<input id="ncPlayers" type="number" min="2" max="200" value="8"></label><label class="f">Bytes per player<input id="ncBytes" type="number" min="1" max="2000" value="20"></label></div>
+      <h3>Export</h3>
+      <label class="f">Helpers for<select id="ncEngine" data-engsel><option value="godot" data-e="godot">Godot 4</option><option value="unity" data-e="unity">Unity</option></select></label>
+      <div class="btns"><button class="btn pri" type="button" id="ncZip">Engine ZIP</button><button class="btn" type="button" id="ncJSON">Settings JSON</button></div>
+    </div>
+    <div class="stage" data-preview-label="What you see on your screen">
+      <canvas id="ncView" class="wave2-canvas lab-play" width="640" height="340" tabindex="0" role="img" aria-label="Playable arena. Move with WASD or the arrow keys, shoot with Space or a click. Dashed outlines show where the server says each player is."></canvas>
+      <div class="btns"><button class="btn" type="button" id="ncPlay">Pause</button><button class="btn" type="button" id="ncAuto" aria-pressed="true">Autopilot</button></div>
+      <p class="cap">Click the arena to play: WASD or arrow keys to move, Space or click to shoot. On a touch screen, hold to move and tap to shoot. Dashed outlines are the truth on the server.</p>
+      <div class="kpis"><div>Your input delay<b id="ncIn"></b></div><div>You see them late by<b id="ncLate"></b></div><div>Shots the server accepts<b id="ncHits"></b></div><div>Server upload<b id="ncUp"></b></div></div>
+      <div class="tbl" tabindex="0" role="region" aria-label="The same connection with each technique added"><table><thead><tr><th scope="col">On this connection</th><th scope="col">Your input delay</th><th scope="col">Other player stutters</th><th scope="col">Shots accepted</th><th scope="col">Visible corrections</th></tr></thead><tbody id="ncRows"></tbody></table></div>
+      <p class="cap" id="ncStatus" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<section class="tool" id="t-utility">
+  <header><h2>Utility AI lab</h2><p>Decide what an enemy does by scoring every action. Shape the curves, see on a map which action wins where, and catch actions that never happen or flicker back and forth.</p></header>
+  <div class="work">
+    <div class="ctl">
+      <h3>Situation</h3>
+      <div id="uaNow"></div>
+      <h3>What the AI knows</h3>
+      <label class="f">Name, lowest, highest<textarea id="uaInputs" rows="4" spellcheck="false"></textarea></label>
+      <p class="hint">One per line, up to six. These are the values your game passes in.</p>
+      <h3>Actions</h3>
+      <label class="f">Editing<select id="uaPick"></select></label>
+      <div id="uaEdit" class="wave2-roster"></div>
+      <div class="btns"><button class="btn" type="button" id="uaAdd">Add action</button><button class="btn" type="button" id="uaRemove">Delete action</button><button class="btn" type="button" id="uaReset">Restore sample</button></div>
+      <h3>Commitment</h3>
+      <label class="f">Bonus for the current action <output id="uaStayOut"></output><input id="uaStay" type="range" min="0" max="60" step="1" value="15"></label>
+      <p class="hint">A small bonus stops the AI from changing its mind every frame.</p>
+      <h3>Export</h3>
+      <label class="f">Evaluator<select id="uaEngine" data-engsel><option value="godot" data-e="godot">Godot 4</option><option value="unity" data-e="unity">Unity</option></select></label>
+      <div class="btns"><button class="btn pri" type="button" id="uaZip">Engine ZIP</button><button class="btn" type="button" id="uaJSON">AI JSON</button></div>
+    </div>
+    <div class="stage" data-preview-label="Which action wins" data-preview-icon="design">
+      <div class="ua-axes"><label class="f">Across<select id="uaX"></select></label><label class="f">Up<select id="uaY"></select></label></div>
+      <canvas id="uaMap" class="wave2-canvas lab-drag" width="640" height="330" role="img" aria-label="Map of the winning action for two inputs. Click to move the situation there."></canvas>
+      <div class="ua-scores" id="uaScores"></div>
+      <canvas id="uaTrace" class="wave2-canvas" width="640" height="104" role="img" aria-label="Actions chosen over a simulated minute, without and with the commitment bonus"></canvas>
+      <p class="cap" id="uaStatus" role="status"></p>
+      <div class="wave2-report" id="uaReport"></div>
+    </div>
+  </div>
+</section>
+
+<section class="tool" id="t-bullets">
+  <header><h2>Bullet pattern designer</h2><p>Build bullet-hell patterns from layered emitters, dodge them yourself, and let the solver look for a safe path, so you never ship an attack nobody can survive.</p></header>
+  <div class="work">
+    <div class="ctl">
+      <h3>Pattern</h3>
+      <label class="f">Start from<select id="bpPreset"></select></label>
+      <label class="f">Layer<select id="bpLayer"></select></label>
+      <div class="btns"><button class="btn" type="button" id="bpAdd">Add layer</button><button class="btn" type="button" id="bpCopy">Copy layer</button><button class="btn" type="button" id="bpDel">Delete layer</button></div>
+      <div id="bpEdit"></div>
+      <h3>Dodge check</h3>
+      <div class="row"><label class="f">Player speed, px/s<input id="bpSpeed" type="number" min="20" max="600" value="170"></label><label class="f">Player hitbox radius<input id="bpHit" type="number" min="1" max="20" step=".5" value="3"></label></div>
+      <label class="f">Seconds to survive<input id="bpTime" type="number" min="3" max="20" value="10"></label>
+      <p class="hint">The field is 360 × 480 px. The solver knows the whole pattern in advance, so a path it finds still has to be fair to read.</p>
+      <h3>Export</h3>
+      <label class="f">Emitter for<select id="bpEngine" data-engsel><option value="godot" data-e="godot">Godot 4</option><option value="unity" data-e="unity">Unity</option></select></label>
+      <div class="btns"><button class="btn pri" type="button" id="bpZip">Engine ZIP</button><button class="btn" type="button" id="bpJSON">Pattern JSON</button><button class="btn" type="button" id="bpPNG">Snapshot PNG</button></div>
+    </div>
+    <div class="stage" data-preview-label="Pattern">
+      <div class="kpis"><div>Dodge check<b id="bpResult"></b></div><div>Tightest moment<b id="bpTight"></b></div><div>Most bullets at once<b id="bpPeak"></b></div><div>Hits this run<b id="bpHits"></b></div></div>
+      <canvas id="bpView" class="wave2-canvas lab-play" width="360" height="480" tabindex="0" role="img" aria-label="Playfield. Move with the mouse, a finger, WASD or the arrow keys to dodge."></canvas>
+      <div class="btns"><button class="btn" type="button" id="bpPlay">Pause</button><button class="btn" type="button" id="bpRestart">Restart</button><button class="btn" type="button" id="bpAuto" aria-pressed="true">Follow the safe path</button></div>
+      <canvas id="bpRoom" class="wave2-canvas" width="640" height="96" role="img" aria-label="Room to move over time, compared with an empty field"></canvas>
+      <p class="cap" id="bpStatus" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<section class="tool" id="t-saves">
+  <header><h2>Save migration checker</h2><p>An update that breaks old saves is the fastest way to lose players. Compare a save from the old version with one from the new version, see what would break, and export code that upgrades old saves safely.</p></header>
+  <div class="work">
+    <div class="ctl">
+      <h3>Old version</h3>
+      <label class="btn">Open an old save<input class="sr-only" type="file" id="svOldFile" accept=".json,.sav,.save,.txt,application/json"></label>
+      <label class="f">Save from the old version (JSON)<textarea id="svOld" rows="9" spellcheck="false"></textarea></label>
+      <h3>New version</h3>
+      <label class="btn">Open a new save<input class="sr-only" type="file" id="svNewFile" accept=".json,.sav,.save,.txt,application/json"></label>
+      <label class="f">Save from the new version (JSON)<textarea id="svNew" rows="9" spellcheck="false"></textarea></label>
+      <p class="hint">Use saves with real progress in them. A list or slot that is empty in both saves cannot be compared.</p>
+      <h3>Version number</h3>
+      <label class="f">Field that holds it<input id="svField" value="version" maxlength="40"></label>
+      <div class="row"><label class="f">Old<input id="svFrom" type="number" min="0" max="100000" value="1"></label><label class="f">New<input id="svTo" type="number" min="0" max="100000" value="2"></label></div>
+      <button class="btn" type="button" id="svSample">Restore the sample saves</button>
+      <h3>Export</h3>
+      <label class="f">Migration code<select id="svEngine" data-engsel><option value="gd" data-e="godot">GDScript (Godot 4)</option><option value="cs" data-e="unity monogame">C# (Json.NET, for Unity)</option><option value="js" data-e="phaser construct gdevelop rpgmaker">JavaScript</option></select></label>
+      <div class="btns"><button class="btn pri" type="button" id="svZip">Migration ZIP</button><button class="btn" type="button" id="svJSON">Upgraded save</button></div>
+    </div>
+    <div class="stage" data-preview-label="What changed" data-preview-icon="ship">
+      <div class="kpis"><div>Old saves in the new version<b id="svResult"></b></div><div>Changes<b id="svCount"></b></div><div>Player data dropped<b id="svLost"></b></div><div>After upgrading<b id="svAfter"></b></div></div>
+      <div class="tbl sv-table" id="svTable" tabindex="0" role="region" aria-label="Changes between the saves"><table><thead><tr><th scope="col">Field</th><th scope="col">What happened</th><th scope="col">What the upgrade does</th><th scope="col">Value</th></tr></thead><tbody id="svRows"></tbody></table></div>
+      <p class="cap" id="svStatus" role="status"></p>
+      <div class="wave2-report" id="svReport"></div>
+      <label class="f sv-out">The old save after upgrading<textarea id="svOut" rows="12" readonly spellcheck="false"></textarea></label>
     </div>
   </div>
 </section>
@@ -10088,6 +10313,12 @@ const TOOLS=[
  ['heat','Playtest heatmap','See deaths, bottlenecks and player paths'],
  ['economy','Economy simulator','Wallets, upgrades and grind walls'],
  ['adaptive','Adaptive music mixer','Stems, intensity, sync and stingers'],
+ ['netcode','Netcode lag lab','Feel your game at 150 ms'],
+ ['utility','Utility AI lab','Score actions, tune decisions'],
+ ['bullets','Bullet pattern designer','Danmaku with a safe-path solver'],
+ ['loopfind','Music loop finder','Any song → seamless loop'],
+ ['flash','Flash safety checker','Find seizure risks in footage'],
+ ['saves','Save migration checker','Upgrade old saves safely'],
  ...TOOLS3D];
 let cur=null;
 
@@ -12736,6 +12967,13 @@ heat:'..........|...rrrr...|..ryyyyrr.|.ryyyyyyr.|.ryywwyyr.|.ryywwyyr.|..ryyyyr
 economy:'..........|......yyy.|..yyyydyy.|..yddddyy.|..yddydyy.|..yyyyyy..|.yyyyyyy..|.ydddddy..|.yyyyyyy..|..........',
 adaptive:'..........|.......yy.|......yyy.|....yyyy..|....yy.yy.|.cc.yy.yy.|.cccc..yy.|..ccccyy..|....cccc..|..........',
 
+netcode:'..........|.gg....bb.|.gg....bb.|...y..y...|....yy....|....yy....|...y..y...|.rr....pp.|.rr....pp.|..........',
+utility:'..........|....yy....|...yyyy...|....yy....|...k..k...|..k.kk.k..|.gg.bb.rr.|.gg.bb.rr.|..........|..........',
+bullets:'....p.....|.p..p..p..|..p...p...|....rr....|pp.rwwr.pp|...rwwr...|....rr....|..p...p...|.p..p..p..|....p.....',
+loopfind:'..........|..cccccc..|.c......c.|.c..y...c.|.c.yyy.ccc|.c..y...c.|.c......c.|..cccccc..|..........|..........',
+flash:'..........|...kkkk...|..kwwwwk..|.kwwyywwk.|.kwyywwwk.|.kwwyywwk.|.kwyywwwk.|..kwwwwk..|...kkkk...|..........',
+saves:'..........|.bbbbbbbb.|.bwwwwbkb.|.bwwwwbkb.|.bbbbbbbb.|.bbwwwwbb.|.bbwggwbb.|.bbwwwwbb.|.bbbbbbbb.|..........',
+
 stack:'..........|...yyyy...|..yyyyyy..|.yyddddyy.|.kddddddk.|..gggggg..|.ggddddgg.|.kddddddk.|..kkkkkk..|..........',
 gates:'..........|.gg....yy.|.ggkkkkyy.|....k.....|....k.....|....k.....|.cckkkkrr.|.cc....rr.|..........|..........',
 encounter:'..........|........r.|.......rr.|......rr..|.y...rr...|..y.rr....|...yy.....|..yy.y....|.yy.......|..........',
@@ -12819,10 +13057,10 @@ const NAV_CATEGORIES=[
   ['palettes','Palettes & Shaders','palette',1,['palette','swap','lut','ramp','normal']],
   ['levels','Levels & Worldbuilding','layers',2,['level','dungeon','gates','wfc','heat','auto','tiles','para','seamless','viewport']],
   ['ui','UI & Fonts','panel',4,['nine','uikit','prompt','font','subs','loc']],
-  ['physics','Physics, Math & Balance','graph',3,['coll','dead','xp','loot','dice','pity','names','jump','ease','shake','encounter','economy']],
-  ['audio','Audio & Haptics','audio',7,['sfx','music','haptics','adaptive']],
+  ['physics','Physics, Math & Balance','graph',3,['coll','dead','xp','loot','dice','pity','names','jump','ease','shake','encounter','economy','bullets','utility','netcode']],
+  ['audio','Audio & Haptics','audio',7,['sfx','music','loopfind','haptics','adaptive']],
   ['3d','3D Tools','pixel',6,[...TOOLS3D.map(([id])=>id),'stack']],
-  ['publishing','Publishing & Shipping','ship',5,['steam','icon','press','build','ach']]
+  ['publishing','Publishing & Shipping','ship',5,['steam','icon','press','build','ach','flash','saves']]
 ];
 const PRIMARY_CATEGORY=new Map();
 for(const [slug,,,,ids] of NAV_CATEGORIES){
@@ -12838,7 +13076,7 @@ const EX={transform3d:'GLB · OBJ · Units · Axis conversion · Origin · Trans
   socket3d:'GLB · glTF · Bones · Skeleton · Attachments · Socket coordinates · JSON',
   lod3d:'GLB · LODGroup · Godot visibility ranges · Unity',grey3d:'GLB · OBJ · Godot scene · Unity · Navmesh',
   kit3d:'GLB · glTF · OBJ · Modular grid · Godot · Unity · CSV',nav3d:'GLB · glTF · NavMesh · Godot · Unity · PNG and JSON reports',
-  walker3d:'Spider · Crab · Mech · Inverse kinematics · Godot · Unity',turntable:'GLB · glTF · OBJ · VOX · PNG turntable sheet', baker:'GLB · glTF · OBJ · Direction sheets · GIF',inspect3d:'Triangles · Texture memory · HTML · CSV',toon3d:'Ramps · Godot shader · Unity URP',light3d:'Exposure · Fog · Godot Environment · Unity',camera3d:'SpringArm3D · Unity · Playable test course',voxel:'.vox · OBJ · GLB · Sprite stack studio',pbr:'Normals · Unity mask · Godot ORM · Unreal ORM',skybox:'Godot panorama · Unity faces · Cross layouts',trim:'PNG template · UV guide · OBJ test wall',terrain:'16-bit PNG · Unity RAW · Godot collision · GLB',juice:'Motion layers · PNG · GIF · Tween scripts',wfc:'Learn neighbouring tiles · Pins · Godot · Tiled',heat:'CSV · Hotspots · Player paths · Godot',economy:'Sources · Sinks · Upgrades · CSV',adaptive:'Audio stems · BPM sync · Godot · Unity',stack:'.vox · PNG slices · Godot · Unity',gates:'Softlocks · DOT · Mermaid · Godot · Unity',encounter:'Time to kill · Wave budgets · CSV · JSON',haptics:'4 motor tracks · From audio · Godot · Unity · SDL',subs:'Contrast · Colour vision · SRT · WebVTT',swap:'Variants · Palette texture · Godot and Unity shaders',read:'Silhouette · Values · Colour blindness · Report card',pity:'PRD · Shuffle bag · Pity timer · Godot · Unity · JS',build:'Folder or zip · Duplicates · Compare builds · CSV',ach:'Icons · Locked states · CSV · JSON · Godot · Unity',dungeon:'Rooms · Caves · Tiled · Level painter',loc:'JSON · CSV · .po · Overflow check',lut:'Unity · Godot · Unreal · .cube',jump:'Coyote time · Jump buffer · Godot · Unity',dead:'Real controller · Drift test · Godot · Unity',press:'Hostable page · Images zip · Fact sheet',names:'9 kinds · 7 sounds · Godot · Unity',prompt:'Keyboard · Xbox · PlayStation · Godot · Unity',uikit:'Godot theme · 9-slice PNGs',pivot:'Pixel origin · Unity · Godot',dice:'Exact counts · CSV',viewport:'Integer fit · Letterbox · JSON',sheet:'Godot · Unity · GameMaker · GIF',pack:'JSON atlas · Godot textures',scale:'Nearest · Scale2x · Scale3x',fix:'AI art → true 1× pixels',palette:'.gpl · .pal · .hex',fx:'Outline · flash · shadow',normal:'Godot and Unity lighting',coll:'Godot scene · Unity C#',tiles:'Tiled .tmj · CSV',auto:'Godot TileSet · RPG Maker A2',seamless:'Find seams before players do',font:'BMFont .fnt for Godot',sfx:'WAV · 7 presets',steam:'Steam · itch.io · Google Play',anim:'GIF · WebP · MP4 → PNG sheet',nine:'Godot · Unity · GameMaker · CSS',ramp:'Hue shifting · .gpl · .hex',rot:'RotSprite · 8/16/32 directions',para:'Godot Parallax2D · Unity',icon:'PNG · Windows .ico · macOS .icns',xp:'GDScript · C# · GML · CSV',loot:'Drop odds · GDScript · C# · GML',level:'Godot TileMapLayer · Tiled',music:'Chiptune · seamless WAV loops',hit:'Startup · active · recovery',vfx:'9 effects · sheet · GIF',ease:'Bézier · GDScript · C# · CSS',shake:'Godot Camera2D · Unity · 9 languages'};
+  walker3d:'Spider · Crab · Mech · Inverse kinematics · Godot · Unity',turntable:'GLB · glTF · OBJ · VOX · PNG turntable sheet', baker:'GLB · glTF · OBJ · Direction sheets · GIF',inspect3d:'Triangles · Texture memory · HTML · CSV',toon3d:'Ramps · Godot shader · Unity URP',light3d:'Exposure · Fog · Godot Environment · Unity',camera3d:'SpringArm3D · Unity · Playable test course',voxel:'.vox · OBJ · GLB · Sprite stack studio',pbr:'Normals · Unity mask · Godot ORM · Unreal ORM',skybox:'Godot panorama · Unity faces · Cross layouts',trim:'PNG template · UV guide · OBJ test wall',terrain:'16-bit PNG · Unity RAW · Godot collision · GLB',juice:'Motion layers · PNG · GIF · Tween scripts',wfc:'Learn neighbouring tiles · Pins · Godot · Tiled',heat:'CSV · Hotspots · Player paths · Godot',economy:'Sources · Sinks · Upgrades · CSV',netcode:'Multiplayer · Ping · Prediction · Interpolation · Lag compensation · Godot · Unity',utility:'Enemy AI · NPC · Response curves · Decision map · Godot · Unity',bullets:'Bullet hell · Danmaku · Dodge solver · Godot · Unity',loopfind:'Audio · WAV loop points · Crossfade · Godot · Unity · RPG Maker',flash:'Photosensitivity · Epilepsy · Accessibility · Video · WCAG',saves:'JSON · Versioning · Backwards compatible · Godot · Unity · JS',adaptive:'Audio stems · BPM sync · Godot · Unity',stack:'.vox · PNG slices · Godot · Unity',gates:'Softlocks · DOT · Mermaid · Godot · Unity',encounter:'Time to kill · Wave budgets · CSV · JSON',haptics:'4 motor tracks · From audio · Godot · Unity · SDL',subs:'Contrast · Colour vision · SRT · WebVTT',swap:'Variants · Palette texture · Godot and Unity shaders',read:'Silhouette · Values · Colour blindness · Report card',pity:'PRD · Shuffle bag · Pity timer · Godot · Unity · JS',build:'Folder or zip · Duplicates · Compare builds · CSV',ach:'Icons · Locked states · CSV · JSON · Godot · Unity',dungeon:'Rooms · Caves · Tiled · Level painter',loc:'JSON · CSV · .po · Overflow check',lut:'Unity · Godot · Unreal · .cube',jump:'Coyote time · Jump buffer · Godot · Unity',dead:'Real controller · Drift test · Godot · Unity',press:'Hostable page · Images zip · Fact sheet',names:'9 kinds · 7 sounds · Godot · Unity',prompt:'Keyboard · Xbox · PlayStation · Godot · Unity',uikit:'Godot theme · 9-slice PNGs',pivot:'Pixel origin · Unity · Godot',dice:'Exact counts · CSV',viewport:'Integer fit · Letterbox · JSON',sheet:'Godot · Unity · GameMaker · GIF',pack:'JSON atlas · Godot textures',scale:'Nearest · Scale2x · Scale3x',fix:'AI art → true 1× pixels',palette:'.gpl · .pal · .hex',fx:'Outline · flash · shadow',normal:'Godot and Unity lighting',coll:'Godot scene · Unity C#',tiles:'Tiled .tmj · CSV',auto:'Godot TileSet · RPG Maker A2',seamless:'Find seams before players do',font:'BMFont .fnt for Godot',sfx:'WAV · 7 presets',steam:'Steam · itch.io · Google Play',anim:'GIF · WebP · MP4 → PNG sheet',nine:'Godot · Unity · GameMaker · CSS',ramp:'Hue shifting · .gpl · .hex',rot:'RotSprite · 8/16/32 directions',para:'Godot Parallax2D · Unity',icon:'PNG · Windows .ico · macOS .icns',xp:'GDScript · C# · GML · CSV',loot:'Drop odds · GDScript · C# · GML',level:'Godot TileMapLayer · Tiled',music:'Chiptune · seamless WAV loops',hit:'Startup · active · recovery',vfx:'9 effects · sheet · GIF',ease:'Bézier · GDScript · C# · CSS',shake:'Godot Camera2D · Unity · 9 languages'};
 const TN=Object.fromEntries(TOOLS.map(tool=>[tool[0],tool]));
 const CATI={};
 for(const [slug,,,group,ids] of NAV_CATEGORIES)for(const id of ids)if(PRIMARY_CATEGORY.get(id)===slug)CATI[id]=group;
@@ -12891,7 +13129,7 @@ document.querySelector('.theme-switch').addEventListener('click',e=>{const b=e.t
 document.querySelector('.theme-switch').addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!k)return;e.preventDefault();const i=(THEMES.indexOf(document.documentElement.dataset.themePref)+k+3)%3;applyTheme(THEMES[i],true);document.querySelector(`[data-theme-set=${THEMES[i]}]`).focus()});
 sysLight.addEventListener('change',()=>{if(document.documentElement.dataset.themePref==='system')applyTheme('system')});
 applyTheme(document.documentElement.dataset.themePref||'system');
-document.addEventListener('kbtheme',()=>{try{({xp:()=>xpDraw(),dice:()=>drawDice(),uikit:()=>ukSheet(),sfx:()=>sfDraw(),pivot:()=>drawPivot(),read:()=>rlDraw(),pity:()=>ptDraw(),build:()=>bsDraw(),ach:()=>acRender(),stack:()=>xsDraw(),gates:()=>mgDraw(),encounter:()=>ebOpen(),haptics:()=>hpDraw(),subs:()=>sbDraw(),juice:()=>ijDraw(),wfc:()=>wfDraw(),heat:()=>phDraw(),economy:()=>ecDraw(),adaptive:()=>amDraw()})[cur]?.()}catch(e){}});
+document.addEventListener('kbtheme',()=>{try{({xp:()=>xpDraw(),dice:()=>drawDice(),uikit:()=>ukSheet(),sfx:()=>sfDraw(),pivot:()=>drawPivot(),read:()=>rlDraw(),pity:()=>ptDraw(),build:()=>bsDraw(),ach:()=>acRender(),stack:()=>xsDraw(),gates:()=>mgDraw(),encounter:()=>ebOpen(),haptics:()=>hpDraw(),subs:()=>sbDraw(),juice:()=>ijDraw(),wfc:()=>wfDraw(),heat:()=>phDraw(),economy:()=>ecDraw(),adaptive:()=>amDraw(),flash:()=>fsDraw(),loopfind:()=>lfDraw(),netcode:()=>ncDraw(),utility:()=>uaDraw(),bullets:()=>bpDraw()})[cur]?.()}catch(e){}});
 const WAVE_ONE=new Set(['voxel','pbr','skybox','trim','terrain']);
 const ASSET_WORKBENCHES=new Set(['transform3d','proxy3d','repair3d','package3d','uv3d','socket3d']);
 const SCENE_EDITORS=new Set(['lod3d','grey3d','kit3d','nav3d','walker3d','clip3d','rootmotion3d',...ASSET_WORKBENCHES]);
@@ -12946,7 +13184,7 @@ function tile(id){
   return el;
 }
 /* The first tools of a category that may be shown at double size */
-const LEADS={sprites:['sheet','vfx'],palettes:['palette','swap'],levels:['level','dungeon'],ui:['uikit','font'],physics:['jump','xp'],
+const LEADS={sprites:['sheet','vfx'],palettes:['palette','swap'],levels:['level','dungeon'],ui:['uikit','font'],physics:['jump','xp','bullets'],
   audio:['music','adaptive'],'3d':['voxel','package3d','socket3d','light3d'],publishing:['steam','icon']};
 /* Use as many large tiles as it takes to end each category on a full row */
 function layoutWall(wall){
@@ -14403,7 +14641,7 @@ more.addEventListener('click',e=>{
 function renderHome(){heroSize();}
 
 const drawn={};
-function render(t){if(t==='home')return renderHome();if(CATI[t]===6)return open3D(t);if(t==='juice')return ijOpen();if(t==='wfc')return wfOpen();if(t==='heat')return phOpen();if(t==='economy')return ecOpen();if(t==='adaptive')return amOpen();if(t==='stack')return xsDraw();if(t==='gates')return mgSync();if(t==='encounter')return ebOpen();if(t==='haptics')return hpOpen();if(t==='subs')return sbOpen();if(t==='swap')return psRender();if(t==='read')return rlDraw();if(t==='pity')return ptDraw();if(t==='build')return bsDraw();if(t==='ach')return acRender();if(t==='uikit')return ukRender();if(t==='prompt')return ipRender();if(t==='names')return ngRender();if(t==='press')return ktRender();if(t==='jump')return jtRender();if(t==='loc')return lzRender();if(t==='lut')return cgRender();if(t==='dungeon')return dgRender();if(t==='dead')return dzRender();if(t==='pivot')return drawPivot();if(t==='dice')return drawDice();if(t==='viewport')return drawViewport();if(t==='sheet')drawSheet();else if(t==='pack')pack();else if(t==='scale')doScale();else if(t==='palette')plExtract();else if(t==='normal')doNormal();else if(t==='tiles'){RP.src=RP.src||sampleMap();rip()}else if(t==='seamless'){SM.src=SM.src||sampleBrick();doSeam()}else if(t==='font')buildFont();else if(t==='sfx'){sfUI();sfDraw()}else if(t==='auto'){if(!AT.src){AT.src=sampleAuto();atIsland()}atAll()}else if(t==='steam')stInit();else if(t==='fix'){if(!FXX.src){FXX.src=sampleFake();fxApply(fxDetect())}else fxRun()}else if(t==='fx')efRun();else if(t==='coll'){CO.src=CO.src||sampleRock();coRun()}else if(t==='anim'){if(!AN.raw)anSample();anBuild()}else if(t==='ramp')rmRender();else if(t==='shake')skRender();else if(t==='ease'){EZ.t0=performance.now();ezRender()}else if(t==='vfx'){if(!VX.p)vxLoad('explosion');else vxBuild()}else if(t==='rot'){RO.src=RO.src||sampleShip();roRun()}else if(t==='para'){if(!PA.layers.length&&!PA.init){PA.init=1;PA.layers=sampleLayers();paList()}paAll()}else if(t==='icon'){IC.src=IC.src||sampleIcon();icRun()}else if(t==='xp')xpRender();else if(t==='hit'){if(!S.info)drawSheet();if(!HB.init){HB.init=true;hbSample()}hbDraw()}else if(t==='music'){if(!MU.rolled){MU.rolled=1;muRoll('adventure')}else muDraw()}else if(t==='level'){atReady();if(!LV.g){lvResize(false);lvGen('islands');LV.hist=[]}else lvDraw()}else if(t==='loot'){if(!$('ltList').children.length)ltList();ltRender()}else if(t==='nine'){if(!NS.src){NS.src=samplePanel();nsGuess()}else nsRun()}}
+function render(t){if(t==='home')return renderHome();if(CATI[t]===6)return open3D(t);if(t==='juice')return ijOpen();if(t==='wfc')return wfOpen();if(t==='heat')return phOpen();if(t==='economy')return ecOpen();if(t==='adaptive')return amOpen();if(t==='flash')return fsLoadSample();if(t==='loopfind')return lfLoadSample();if(t==='netcode'){ncUpdate();ncButtons();return ncDraw()}if(t==='utility')return uaLoad();if(t==='bullets'){bpButtons();return bpLoad('flower')}if(t==='saves')return svLoadSample();if(t==='stack')return xsDraw();if(t==='gates')return mgSync();if(t==='encounter')return ebOpen();if(t==='haptics')return hpOpen();if(t==='subs')return sbOpen();if(t==='swap')return psRender();if(t==='read')return rlDraw();if(t==='pity')return ptDraw();if(t==='build')return bsDraw();if(t==='ach')return acRender();if(t==='uikit')return ukRender();if(t==='prompt')return ipRender();if(t==='names')return ngRender();if(t==='press')return ktRender();if(t==='jump')return jtRender();if(t==='loc')return lzRender();if(t==='lut')return cgRender();if(t==='dungeon')return dgRender();if(t==='dead')return dzRender();if(t==='pivot')return drawPivot();if(t==='dice')return drawDice();if(t==='viewport')return drawViewport();if(t==='sheet')drawSheet();else if(t==='pack')pack();else if(t==='scale')doScale();else if(t==='palette')plExtract();else if(t==='normal')doNormal();else if(t==='tiles'){RP.src=RP.src||sampleMap();rip()}else if(t==='seamless'){SM.src=SM.src||sampleBrick();doSeam()}else if(t==='font')buildFont();else if(t==='sfx'){sfUI();sfDraw()}else if(t==='auto'){if(!AT.src){AT.src=sampleAuto();atIsland()}atAll()}else if(t==='steam')stInit();else if(t==='fix'){if(!FXX.src){FXX.src=sampleFake();fxApply(fxDetect())}else fxRun()}else if(t==='fx')efRun();else if(t==='coll'){CO.src=CO.src||sampleRock();coRun()}else if(t==='anim'){if(!AN.raw)anSample();anBuild()}else if(t==='ramp')rmRender();else if(t==='shake')skRender();else if(t==='ease'){EZ.t0=performance.now();ezRender()}else if(t==='vfx'){if(!VX.p)vxLoad('explosion');else vxBuild()}else if(t==='rot'){RO.src=RO.src||sampleShip();roRun()}else if(t==='para'){if(!PA.layers.length&&!PA.init){PA.init=1;PA.layers=sampleLayers();paList()}paAll()}else if(t==='icon'){IC.src=IC.src||sampleIcon();icRun()}else if(t==='xp')xpRender();else if(t==='hit'){if(!S.info)drawSheet();if(!HB.init){HB.init=true;hbSample()}hbDraw()}else if(t==='music'){if(!MU.rolled){MU.rolled=1;muRoll('adventure')}else muDraw()}else if(t==='level'){atReady();if(!LV.g){lvResize(false);lvGen('islands');LV.hist=[]}else lvDraw()}else if(t==='loot'){if(!$('ltList').children.length)ltList();ltRender()}else if(t==='nine'){if(!NS.src){NS.src=samplePanel();nsGuess()}else nsRun()}}
 const assets3D={
   toast,save,zip,png:toBlob,image:fileToCanvas,normals:heightNormals,gif:gifEncode,
   outline:pixelOutline,
@@ -14764,7 +15002,7 @@ function openHash(){
 window.addEventListener('hashchange',openHash);
 
 /* Tools that are all settings remember them on this device, so your numbers are still there next time */
-const KEEPS=new Set(['xp','dice','pity','names','jump','ease','shake','dungeon','viewport','dead']);
+const KEEPS=new Set(['netcode','xp','dice','pity','names','jump','ease','shake','dungeon','viewport','dead']);
 const keptDefaults=new Map();
 let keepTimer;
 const keptFields=id=>[...$('t-'+id).querySelectorAll('.ctl :is(input,select,[data-keep])[id]:not([type=file],[data-engsel])')];
@@ -14847,6 +15085,7 @@ function go(t,push,{navigate=push,inPlace=false}={}){
   }
   if(changed&&cur==='turntable'&&turntable)turntable.viewer.active=false;
   if(changed&&cur==='adaptive')amStop(false);
+  if(changed&&cur==='loopfind')lfStop();
   if(changed&&cur==='wfc')wfPauseReplay();
   if(changed&&t==='juice')IJ.t0=null;
   if(changed&&cur==='home')Object.assign(backTarget,{category,query:navSearch.value.trim(),scroll:window.scrollY});
@@ -14958,9 +15197,9 @@ function assetChoices(formats){
     case 'voxel':return ['turntable','stack'];
     case 'model':
     case 'fbx':return ['turntable'];
-    case 'audio':return ['haptics','adaptive'];
+    case 'audio':return ['loopfind','haptics','adaptive'];
     case 'font':return ['font'];
-    case 'video':return ['anim'];
+    case 'video':return ['anim','flash'];
     case 'animation':return ['anim',...imageSuggestions];
     case 'image':return [...imageSuggestions];
     default:return [];
@@ -15027,6 +15266,8 @@ assetPicker.addEventListener('click',async e=>{
   }
   else if(ASSET_WORKBENCHES.has(id))await openAssetWorkbench(id,files);
   else if(id==='haptics'){openTool(id);hpLoadFile(files[0])}
+  else if(id==='loopfind'){openTool(id);lfLoad(files[0])}
+  else if(id==='flash'){openTool(id);fsOpen(files[0],files[0].name)}
   else if(id==='adaptive'){openTool(id);amLoad(files[0],AM.stems.find(stem=>!stem.kind&&!stem.clip)||AM.stems[0])}
   else loadInto(id,files);
 });
@@ -18734,7 +18975,2404 @@ function wfSendLevel(level,tiles){
 }
 $('lvReturnTerrain').onclick=()=>{wfLeaveLevel();openTool('level');if(LV.g)lvDraw()};
 
-function loop(ts){requestAnimationFrame(loop);if(cur==='juice')ijTick(ts);if(cur==='adaptive')amTick();if(cur==='stack')xsTick(ts);if(cur==='haptics')hpTick(ts);if(cur==='home')tickSparkDemo(ts);if(cur==='home')heroTick(ts);if(cur==='sheet')tickAnim(ts);if(cur==='anim')anTick(ts);if(cur==='vfx')vxTick(ts);if(cur==='ease')ezTick(ts);if(cur==='shake')skTick(ts);if(cur==='prompt'&&!calm)ipTick(ts);if(cur==='jump')jtTick(ts);if(cur==='dead')dzTick(ts);else SK.last=0;if(cur==='hit')hbTick(ts);if(cur==='swap')psTick(ts);if(cur==='ach')acTick(ts);if(MU.playing){if(cur!=='music')muStop();else if(ts-(MU.lt||0)>60){MU.lt=ts;muDraw()}}if(cur==='para'&&PA.layers.length)paTick(ts);if(cur==='normal'&&!NM.light&&!calm&&NM.N&&NM.src.width*NM.src.height<200000){NM.auto+=.03;light()}}
+/* ---------- shared by the lab tools ---------- */
+/* A canvas drawn in CSS pixels, sharp on dense screens. height can depend on the width. */
+function labCanvas(c,height,max=720){
+  const w=Math.max(230,Math.min(max,Math.round(c.clientWidth||max))),h=Math.round(typeof height==='function'?height(w):height);
+  const s=Math.min(2,window.devicePixelRatio||1),W=Math.round(w*s),H=Math.round(h*s);
+  if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+  const g=c.getContext('2d');
+  g.setTransform(s,0,0,s,0,0);g.clearRect(0,0,w,h);g.font='12px Inter,sans-serif';
+  return {g,w,h};
+}
+const labPoint=(c,e,w,h)=>{const b=c.getBoundingClientRect(),s=b.width/w;return {x:(e.clientX-b.left-c.clientLeft)/s,y:(e.clientY-b.top-c.clientTop)/(b.height/h)}};
+const labPause=()=>new Promise(resolve=>setTimeout(resolve));
+const labEscape=text=>String(text).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+const labDebounce=(fn,ms)=>{let timer;return()=>{clearTimeout(timer);timer=setTimeout(fn,ms)}};
+addEventListener('resize',labDebounce(()=>({flash:fsDraw,loopfind:lfDraw,netcode:ncDraw,utility:uaDraw,bullets:bpDraw})[cur]?.(),120));
+
+/* ---------- flash safety checker ---------- */
+/* Each frame is reduced to a grid of averages. A cell flashes when its brightness jumps by 10% of full white and
+   back while the darker side is under 80%, or when it swings to and from saturated red (WCAG 2.3.1). */
+const FS={frames:[],times:[],map:null,result:null,at:0,run:0,video:null,name:'sample',recorder:null,busy:false};
+const FS_W=64,FS_H=36,FS_N=FS_W*FS_H,FS_FINE=4;
+const fsLin=Float32Array.from({length:256},(_,i)=>{const v=i/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});
+const fsCode=v=>Math.round(255*(v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055));
+const fsGrabber=mk(FS_W*FS_FINE,FS_H*FS_FINE);
+function fsGrid(source){
+  const g=fsGrabber.getContext('2d',{willReadFrequently:true});
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  g.drawImage(source,0,0,fsGrabber.width,fsGrabber.height);
+  const d=g.getImageData(0,0,fsGrabber.width,fsGrabber.height).data,out=new Uint8Array(FS_N*3),k=1/(FS_FINE*FS_FINE);
+  for(let y=0;y<FS_H;y++)for(let x=0;x<FS_W;x++){
+    let r=0,gr=0,b=0;
+    for(let j=0;j<FS_FINE;j++)for(let i=0;i<FS_FINE;i++){
+      const p=((y*FS_FINE+j)*fsGrabber.width+x*FS_FINE+i)*4;
+      r+=fsLin[d[p]];gr+=fsLin[d[p+1]];b+=fsLin[d[p+2]];
+    }
+    const o=(y*FS_W+x)*3;
+    out[o]=fsCode(r*k);out[o+1]=fsCode(gr*k);out[o+2]=fsCode(b*k);
+  }
+  return out;
+}
+/* Follows one signal per cell and remembers when it last turned around */
+function fsTracker(step){
+  const ext=new Float32Array(FS_N),low=new Float32Array(FS_N),high=new Float32Array(FS_N),flag=new Uint8Array(FS_N),dir=new Int8Array(FS_N);
+  const ring=new Float64Array(FS_N*16).fill(-9),head=new Uint8Array(FS_N);
+  return {
+    push(i,value,mark,first,time,allowed){
+      if(first){low[i]=high[i]=ext[i]=value;flag[i]=mark;return}
+      const turn=way=>{ring[i*16+head[i]]=time;head[i]=(head[i]+1)&15;dir[i]=way;ext[i]=value;flag[i]=mark};
+      if(!dir[i]){
+        if(value-low[i]>=step&&allowed(low[i],value,flag[i]||mark))turn(1);
+        else if(high[i]-value>=step&&allowed(value,high[i],flag[i]||mark))turn(-1);
+        else{low[i]=Math.min(low[i],value);high[i]=Math.max(high[i],value);flag[i]|=mark}
+      }else if(dir[i]>0){
+        if(value>=ext[i]){ext[i]=value;flag[i]=mark}
+        else if(ext[i]-value>=step&&allowed(value,ext[i],flag[i]||mark))turn(-1);
+      }else if(value<=ext[i]){ext[i]=value;flag[i]=mark}
+      else if(value-ext[i]>=step&&allowed(ext[i],value,flag[i]||mark))turn(1);
+    },
+    turns(i,time){let n=0;for(let k=i*16;k<i*16+16;k++)if(ring[k]>time-1+1e-6)n++;return n}
+  };
+}
+/* Largest share of the counted area where cells reach a number of turns */
+function fsShare(turns,least,scope,sum){
+  if(scope==='screen'){let n=0;for(let i=0;i<FS_N;i++)if(turns[i]>=least)n++;return n/FS_N}
+  const W=FS_W+1,w=21,h=12;
+  let any=0;
+  for(let y=0;y<FS_H;y++){let row=0;for(let x=0;x<FS_W;x++){const hit=turns[y*FS_W+x]>=least;row+=hit;any|=hit;sum[(y+1)*W+x+1]=sum[y*W+x+1]+row}}
+  if(!any)return 0;
+  let best=0;
+  for(let y=h;y<=FS_H;y++)for(let x=w;x<=FS_W;x++)best=Math.max(best,sum[y*W+x]-sum[(y-h)*W+x]-sum[y*W+x-w]+sum[(y-h)*W+x-w]);
+  return best/(w*h);
+}
+function fsAnalyse(frames,times,scope,keep){
+  const light=fsTracker(.1),red=fsTracker(20),n=frames.length;
+  const rate=new Float32Array(n),redRate=new Float32Array(n),area=new Float32Array(n);
+  const map=keep?new Uint8Array(n*FS_N):null,a=new Uint8Array(FS_N),b=new Uint8Array(FS_N),sum=new Uint32Array((FS_W+1)*(FS_H+1));
+  const darkEnough=low=>low<.8,saturated=(low,high,mark)=>!!mark;
+  for(let f=0;f<n;f++){
+    const d=frames[f],t=times[f];
+    let peakA=0,peakB=0;
+    for(let i=0;i<FS_N;i++){
+      const r=fsLin[d[i*3]],g=fsLin[d[i*3+1]],bl=fsLin[d[i*3+2]],all=r+g+bl;
+      light.push(i,.2126*r+.7152*g+.0722*bl,0,!f,t,darkEnough);
+      red.push(i,Math.max(0,(r-g-bl)*320),r>.02&&r/all>=.8?1:0,!f,t,saturated);
+      a[i]=light.turns(i,t);b[i]=red.turns(i,t);
+      if(a[i]>peakA)peakA=a[i];if(b[i]>peakB)peakB=b[i];
+      if(map)map[f*FS_N+i]=Math.max(a[i],b[i]);
+    }
+    /* the highest flash rate that covers enough of the view */
+    const top=(turns,peak)=>{for(let k=peak;k>1;k--)if(fsShare(turns,k,scope,sum)>=.25)return k/2;return 0};
+    rate[f]=top(a,peakA);redRate[f]=top(b,peakB);
+    area[f]=Math.max(fsShare(a,7,scope,sum),fsShare(b,7,scope,sum));
+  }
+  let peak=0,worst=0;
+  for(let f=0;f<n;f++){const v=Math.max(rate[f],redRate[f])+area[f]*.1;if(v>peak){peak=v;worst=f}}
+  const most=n?Math.max(rate[worst],redRate[worst]):0;
+  return {rate,redRate,area,map,worst,most,status:most>3?'fail':most>=3?'caution':'pass'};
+}
+/* Runs of frames over the limit, joined when they are less than half a second apart */
+function fsSegments(r,times){
+  const out=[];
+  for(let f=0;f<times.length;f++){
+    const light=r.rate[f]>3,red=r.redRate[f]>3;
+    if(!light&&!red)continue;
+    let last=out[out.length-1];
+    if(!last||times[f]-last.to>.5)out.push(last={from:times[f],to:times[f],light:false,red:false,peak:0,area:0,frame:f});
+    const v=Math.max(r.rate[f],r.redRate[f]);
+    last.to=times[f];last.light||=light;last.red||=red;last.area=Math.max(last.area,r.area[f]);
+    if(v>last.peak){last.peak=v;last.frame=f}
+  }
+  return out;
+}
+/* Pull every frame toward the average of the second around it: what turning the effect down would do */
+function fsSoften(frames,times,strength){
+  const n=frames.length,size=FS_N*3,sum=new Float32Array(size),out=[];
+  let a=0,b=0;
+  for(let f=0;f<n;f++){
+    while(b<n&&times[b]<=times[f]+.5){const d=frames[b++];for(let i=0;i<size;i++)sum[i]+=d[i]}
+    while(times[a]<times[f]-.5){const d=frames[a++];for(let i=0;i<size;i++)sum[i]-=d[i]}
+    const o=new Uint8Array(size),d=frames[f],k=1/(b-a);
+    for(let i=0;i<size;i++){const m=sum[i]*k;o[i]=m+(d[i]-m)*strength}
+    out.push(o);
+  }
+  return out;
+}
+const fsClock=t=>t>=60?`${Math.floor(t/60)}:${(t%60).toFixed(2).padStart(5,'0')}`:t.toFixed(2)+' s';
+const fsRate=v=>Number.isInteger(v)?String(v):v.toFixed(1);
+async function fsReport(){
+  const run=++FS.run,{frames,times}=FS,scope=$('fsScope').value;
+  if(!frames.length)return;
+  const r=FS.result=fsAnalyse(frames,times,scope,true);
+  r.segments=fsSegments(r,times);r.safe=null;
+  $('fsAt').max=frames.length-1;
+  FS.at=r.most?r.worst:0;
+  fsShow();
+  if(r.status!=='fail'){r.safe=1;fsShow();return}
+  /* the strongest version of the same effects that stays within the limit */
+  for(const strength of [.8,.65,.5,.4,.3,.2,.1]){
+    await labPause();
+    if(run!==FS.run)return;
+    if(fsAnalyse(fsSoften(frames,times,strength),times,scope,false).status!=='fail'){r.safe=strength;break}
+  }
+  r.safe??=0;
+  if(run===FS.run)fsShow();
+}
+function fsShow(){
+  const r=FS.result;
+  if(!r)return;
+  $('fsResult').textContent={pass:'Pass',caution:'At the limit',fail:'Fail'}[r.status];
+  $('fsPeak').textContent=fsRate(r.most);
+  $('fsArea').textContent=Math.round(Math.max(0,...r.area)*100)+'%';
+  $('fsSafe').textContent=r.safe===null?'Checking':r.safe===1?'100%':r.safe?'About '+Math.round(r.safe*100)+'%':'Under 10%';
+  const list=r.segments,first=list[0],length=FS.times[FS.times.length-1]-FS.times[0];
+  $('fsStatus').textContent=`${FS.name}: ${FS.frames.length} frames, ${length.toFixed(1)} seconds. `+(r.status==='fail'
+    ?`${list.length===1?'One moment breaks':list.length+' moments break'} the limit, starting at ${fsClock(first.from)}. ${r.safe===null?'':r.safe?`Turning ${list.length===1?'it':'them'} down to about ${Math.round(r.safe*100)}% strength, or flashing three times a second or less, would pass.`:'Toning them down is not enough. Flash three times a second or less, or make the flash smaller.'}`
+    :r.status==='caution'?'It passes, with no room to spare: some of it flashes three times in one second.'
+    :'Nothing here flashes more than three times a second over a large enough area.');
+  $('fsRows').innerHTML=list.map((s,i)=>`<tr><td>${fsClock(s.from)}</td><td>${fsClock(s.to)}</td><td>${s.light&&s.red?'Bright and red flashes':s.red?'Red flashes':'Bright flashes'}</td><td>${fsRate(s.peak)}</td><td>${Math.round(s.area*100)}%</td><td><button class="btn" type="button" data-fs="${i}" aria-label="Show the moment at ${fsClock(s.from)}">Show</button></td></tr>`).join('');
+  $('fsTable').hidden=!list.length;
+  $('fsWorst').disabled=!r.most;
+  $('fsAt').value=FS.at;
+  fsDraw();
+}
+/* the sample: a calm scene, a lightning strobe, one safe explosion, then a red alarm */
+const FS_SAMPLE=7;
+let fsSlime;
+function fsScene(t){
+  const c=mk(256,144),g=cx(c);
+  g.fillStyle='#221a45';g.fillRect(0,0,256,144);g.fillStyle='#35265c';g.fillRect(0,60,256,50);
+  g.fillStyle='#241a45';for(let i=0;i<9;i++){g.beginPath();g.moveTo(i*34-20,112);g.lineTo(i*34+4,64+(i*37%23));g.lineTo(i*34+30,112);g.fill()}
+  g.fillStyle='#2f7d3c';g.fillRect(0,108,256,36);g.fillStyle='#4cae4f';g.fillRect(0,108,256,5);
+  fsSlime||=sampleSlime();
+  const f=Math.floor(t*10)%8;g.drawImage(fsSlime,(f%4)*32,(f>>2)*32,32,32,84,72,40,40);
+  g.fillStyle='#5b3a24';g.fillRect(206,78,5,32);g.fillStyle=Math.floor(t*14)%2?'#ffd23f':'#a3421c';g.fillRect(203,68,11,11);
+  if(t>=1.5&&t<2.8&&Math.floor((t-1.5)*16)%2===0){g.fillStyle='rgba(255,255,255,.88)';g.fillRect(0,0,256,144)}
+  if(t>=3.7&&t<4.1){g.fillStyle=`rgba(255,190,90,${.8*(1-(t-3.7)/.4)})`;g.beginPath();g.arc(170,96,52,0,7);g.fill()}
+  if(t>=5&&t<6.4&&Math.floor((t-5)*10)%2===0){g.fillStyle='rgba(255,0,0,.72)';g.fillRect(0,0,256,144)}
+  return c;
+}
+async function fsLoadSample(){
+  fsRelease();
+  const fps=num('fsFps',30);
+  FS.name='Sample clip';FS.times=Array.from({length:FS_SAMPLE*fps},(_,i)=>i/fps);
+  FS.frames=FS.times.map(t=>fsGrid(fsScene(t+.001)));
+  await fsReport();
+}
+function fsRelease(){
+  FS.run++;
+  if(FS.video){URL.revokeObjectURL(FS.video.src);FS.video.removeAttribute('src');FS.video=null}
+}
+const fsSeek=(video,time)=>new Promise(resolve=>{
+  const done=()=>{clearTimeout(timer);video.removeEventListener('seeked',done);resolve()},timer=setTimeout(done,3000);
+  video.addEventListener('seeked',done);video.currentTime=time;
+});
+async function fsOpen(blob,name){
+  fsRelease();
+  const video=document.createElement('video');
+  video.muted=true;video.playsInline=true;video.preload='auto';video.src=URL.createObjectURL(blob);
+  $('fsStatus').textContent='Opening '+name+'…';
+  try{
+    await new Promise((resolve,reject)=>{video.onloadeddata=resolve;video.onerror=()=>reject(new Error('This browser cannot play that video. MP4 (H.264) and WebM usually work.'))});
+    /* recordings made in the browser only learn their length once you seek past the end */
+    if(!Number.isFinite(video.duration)){await fsSeek(video,1e7);await fsSeek(video,0)}
+  }catch(error){URL.revokeObjectURL(video.src);toast(error.message);fsShow();return}
+  FS.video=video;FS.name=name;
+  $('fsStart').value=0;
+  await fsScanVideo();
+}
+async function fsScanVideo(){
+  const video=FS.video;
+  if(!video)return fsLoadSample();
+  const run=++FS.run,fps=num('fsFps',30),end=Number.isFinite(video.duration)?video.duration:video.currentTime;
+  const from=Math.min(Math.max(0,num('fsStart')),Math.max(0,end-.1)),length=Math.max(1,Math.min(120,num('fsLen',30)));
+  const count=Math.max(2,Math.floor(Math.min(length,end-from)*fps)),frames=[],times=[];
+  for(let i=0;i<count;i++){
+    const t=from+(i+.5)/fps;
+    await fsSeek(video,Math.min(t,end-.001));
+    if(run!==FS.run)return;
+    frames.push(fsGrid(video));times.push(t);
+    if(i%10===0)$('fsStatus').textContent=`Scanning ${FS.name}: ${Math.round(i/count*100)}%`;
+  }
+  FS.frames=frames;FS.times=times;
+  await fsReport();
+}
+async function fsRecord(){
+  if(FS.recorder){FS.recorder.stop();return}
+  let stream;
+  try{stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:60},audio:false})}
+  catch(error){if(error.name!=='NotAllowedError')toast('Could not record the screen: '+error.message);return}
+  const parts=[],recorder=FS.recorder=new MediaRecorder(stream,{videoBitsPerSecond:12e6});
+  const limit=setTimeout(()=>recorder.stop(),120000);
+  recorder.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+  recorder.onstop=()=>{
+    clearTimeout(limit);stream.getTracks().forEach(track=>track.stop());
+    FS.recorder=null;$('fsLive').textContent='Record a running game';
+    if(parts.length)fsOpen(new Blob(parts,{type:recorder.mimeType}),'Recording');
+  };
+  stream.getVideoTracks()[0].addEventListener('ended',()=>{if(recorder.state!=='inactive')recorder.stop()});
+  recorder.start(1000);
+  $('fsLive').textContent='Stop recording';
+  $('fsStatus').textContent='Recording. Play the part you want to check, then stop. It stops by itself after two minutes.';
+}
+function fsPaint(g,w,h,source){
+  const r=FS.result,i=FS.at;
+  g.imageSmoothingEnabled=!!FS.video;
+  g.drawImage(source,0,0,w,h);
+  const cw=w/FS_W,ch=h/FS_H,bad=k=>r.map[i*FS_N+k]>=7;
+  g.lineWidth=2;
+  for(const [colour,off] of [['#000',1],['#ff4fd8',0]]){
+    g.strokeStyle=colour;g.beginPath();
+    for(let y=0;y<FS_H;y++)for(let x=0;x<FS_W;x++){
+      const k=y*FS_W+x;if(!bad(k))continue;
+      const X=x*cw+off,Y=y*ch+off;
+      if(!y||!bad(k-FS_W)){g.moveTo(X,Y+1);g.lineTo(X+cw,Y+1)}
+      if(y===FS_H-1||!bad(k+FS_W)){g.moveTo(X,Y+ch-1);g.lineTo(X+cw,Y+ch-1)}
+      if(!x||!bad(k-1)){g.moveTo(X+1,Y);g.lineTo(X+1,Y+ch)}
+      if(x===FS_W-1||!bad(k+1)){g.moveTo(X+cw-1,Y);g.lineTo(X+cw-1,Y+ch)}
+    }
+    g.stroke();
+  }
+}
+function fsChart(g,w,h,theme){
+  const r=FS.result,n=FS.times.length,x=34,y=16,W=w-x-12,H=h-y-28,top=Math.max(7,Math.ceil(r.most)+3);
+  const Y=v=>y+H-H*Math.min(v,top)/top;
+  g.fillStyle=theme.bg;g.fillRect(0,0,w,h);
+  for(let px=0;px<W;px++){
+    const a=Math.floor(px*n/W),b=Math.max(a+1,Math.floor((px+1)*n/W));
+    let v=0,red=0;
+    for(let f=a;f<b;f++){v=Math.max(v,r.rate[f]);red=Math.max(red,r.redRate[f])}
+    const m=Math.max(v,red);
+    if(!m)continue;
+    g.fillStyle=m>3?(cssv('--cat0')||'#ff5a4e'):theme.mute;g.fillRect(x+px,Y(m),1.2,y+H-Y(m));
+  }
+  g.strokeStyle=theme.line;g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(x,y+H);g.lineTo(x+W,y+H);g.stroke();
+  g.strokeStyle=theme.ink;g.setLineDash([5,4]);g.beginPath();g.moveTo(x,Y(3));g.lineTo(x+W,Y(3));g.stroke();g.setLineDash([]);
+  g.fillStyle=theme.mute;g.textAlign='right';g.fillText('0',x-7,y+H+4);g.fillText('3',x-7,Y(3)+4);
+  g.textAlign='left';const note='Dashed line: 3 flashes in 1 second';g.fillStyle=theme.bg;g.fillRect(x+4,y-13,g.measureText(note).width+10,17);g.fillStyle=theme.ink;g.fillText(note,x+8,y);
+  g.fillStyle=theme.mute;g.fillText(fsClock(FS.times[0]),x,h-8);g.textAlign='right';g.fillText(fsClock(FS.times[n-1]),x+W,h-8);g.textAlign='left';
+  const px=x+W*(FS.at+.5)/n;
+  g.strokeStyle=theme.accent;g.lineWidth=2;g.beginPath();g.moveTo(px,y-6);g.lineTo(px,y+H);g.stroke();
+  return {x,W};
+}
+let fsWanted=0;
+async function fsSource(){
+  if(!FS.video)return fsScene(FS.times[FS.at]+.001);
+  const wanted=++fsWanted;
+  await fsSeek(FS.video,FS.times[FS.at]);
+  return wanted===fsWanted?FS.video:null;
+}
+async function fsDraw(){
+  if(!FS.result||!FS.frames.length)return;
+  $('fsAtOut').textContent=fsClock(FS.times[FS.at]);
+  const time=labCanvas($('fsTime'),130);
+  fsChart(time.g,time.w,time.h,waveTheme('flash'));
+  const source=await fsSource();
+  if(!source||!FS.result)return;
+  const ratio=FS.video?FS.video.videoHeight/FS.video.videoWidth:9/16;
+  const {g,w,h}=labCanvas($('fsView'),w=>w*ratio);
+  fsPaint(g,w,h,source);
+}
+$('fsFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)fsOpen(f,f.name)});
+$('fsSample').onclick=fsLoadSample;
+$('fsScan').onclick=fsScanVideo;
+$('fsLive').onclick=fsRecord;
+if(!navigator.mediaDevices?.getDisplayMedia||!window.MediaRecorder){$('fsLive').hidden=true;$('fsLiveHint').hidden=true}
+$('fsScope').addEventListener('change',fsReport);
+$('fsAt').addEventListener('input',()=>{FS.at=+$('fsAt').value;fsDraw()});
+$('fsWorst').onclick=()=>{FS.at=FS.result.worst;fsShow()};
+$('fsRows').addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(b){FS.at=FS.result.segments[b.dataset.fs].frame;fsShow();$('fsView').scrollIntoView({block:'nearest'})}});
+$('fsTime').addEventListener('pointerdown',e=>{
+  const c=$('fsTime');c.setPointerCapture(e.pointerId);
+  const set=e=>{const w=c.clientWidth,p=labPoint(c,e,w,130);FS.at=Math.max(0,Math.min(FS.times.length-1,Math.floor((p.x-34)/(w-46)*FS.times.length)));$('fsAt').value=FS.at;fsDraw()};
+  set(e);c.onpointermove=set;c.onpointerup=c.onpointercancel=()=>{c.onpointermove=null};
+});
+$('fsPNG').onclick=async()=>{
+  const r=FS.result;if(!r)return;
+  FS.at=r.worst;$('fsAt').value=FS.at;
+  const source=await fsSource();if(!source)return;
+  const c=mk(1000,900),g=c.getContext('2d'),theme={bg:'#f4f4f1',ink:'#15161b',mute:'#575c67',line:'#c4c4bc',accent:'#4a63e0'};
+  g.fillStyle='#fff';g.fillRect(0,0,1000,900);g.fillStyle=theme.ink;g.font='54px "Jersey 15",sans-serif';g.fillText('Flash check: '+{pass:'pass',caution:'at the limit',fail:'fail'}[r.status],40,66);
+  g.font='16px Inter,sans-serif';g.fillStyle=theme.mute;g.fillText(`${FS.name.slice(0,60)}   ·   ${fsRate(r.most)} flashes in the worst second   ·   ${$('fsScope').selectedOptions[0].textContent}`,40,98);
+  g.save();g.translate(40,120);g.beginPath();g.rect(0,0,920,518);g.clip();fsPaint(g,920,518,source);g.restore();
+  g.save();g.translate(40,656);g.font='14px Inter,sans-serif';fsChart(g,920,140,theme);g.restore();
+  g.font='16px Inter,sans-serif';g.fillStyle=theme.ink;
+  g.fillText(r.segments.length?r.segments.slice(0,4).map(s=>`${fsClock(s.from)} to ${fsClock(s.to)}: ${fsRate(s.peak)} per second`).join('     '):'No moments over the limit',40,830);
+  g.fillStyle=theme.mute;g.fillText('Screening check made with Gamekit. It does not replace a formal photosensitivity test.',40,862);
+  save(base(FS.name)+'_flash_check.png',await toBlob(c));fsDraw();
+};
+$('fsCSV').onclick=()=>{
+  const r=FS.result;if(!r)return;
+  save(base(FS.name)+'_flashes.csv',['from_seconds,to_seconds,bright_flashes,red_flashes,flashes_in_one_second,area_percent',
+    ...r.segments.map(s=>[s.from.toFixed(3),s.to.toFixed(3),s.light,s.red,s.peak,Math.round(s.area*100)].join(','))].join('\n')+'\n');
+};
+
+/* ---------- music loop finder ---------- */
+const LF={buffer:null,mono:null,small:null,step:4,name:'',rows:[],pick:-1,a:0,b:0,peaks:null,source:null,run:0,quality:null};
+/* Browsers resample on decode, so read the real rate from the file first: loop points are counted in samples */
+function lfRate(bytes){
+  const text=(at,n)=>String.fromCharCode(...bytes.subarray(at,at+n)),view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  if(bytes.length<64)return 44100;
+  if(text(0,4)==='RIFF'){for(let p=12;p+16<bytes.length;p+=8+view.getUint32(p+4,true)+(view.getUint32(p+4,true)&1))if(text(p,4)==='fmt ')return view.getUint32(p+12,true)}
+  if(text(0,4)==='fLaC')return(bytes[18]<<12)|(bytes[19]<<4)|(bytes[20]>>4);
+  if(text(0,4)==='OggS'){for(let p=26;p<80;p++){if(text(p,7)==='\u0001vorbis')return view.getUint32(p+12,true);if(text(p,8)==='OpusHead')return 48000}}
+  let p=text(0,3)==='ID3'?10+((bytes[6]&127)<<21|(bytes[7]&127)<<14|(bytes[8]&127)<<7|(bytes[9]&127)):0;
+  for(const end=Math.min(bytes.length-4,p+8192);p<end;p++)if(bytes[p]===255&&(bytes[p+1]&0xe6)===0xe2){
+    const rate=[44100,48000,32000][(bytes[p+2]>>2)&3],version=(bytes[p+1]>>3)&3;
+    if(rate)return version===3?rate:version===2?rate/2:rate/4;
+  }
+  return 44100;
+}
+function lfFFT(re,im,cos,sin){
+  const n=re.length;
+  for(let i=1,j=0;i<n;i++){let bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+  for(let size=2;size<=n;size<<=1){
+    const half=size>>1,step=n/size;
+    for(let i=0;i<n;i+=size)for(let j=0,k=0;j<half;j++,k+=step){
+      const a=i+j,b=a+half,r=re[b]*cos[k]-im[b]*sin[k],q=re[b]*sin[k]+im[b]*cos[k];
+      re[b]=re[a]-r;im[b]=im[a]-q;re[a]+=r;im[a]+=q;
+    }
+  }
+}
+/* What each slice of the track sounds like: 12 note strengths and 6 loudness bands */
+async function lfFeatures(x,rate,hop,run){
+  const size=2048,half=size/2,D=18,n=Math.max(0,Math.floor((x.length-size)/hop)+1),f=new Float32Array(n*D);
+  const cos=new Float32Array(half),sin=new Float32Array(half),win=new Float32Array(size),re=new Float32Array(size),im=new Float32Array(size);
+  for(let i=0;i<half;i++){cos[i]=Math.cos(2*Math.PI*i/size);sin[i]=-Math.sin(2*Math.PI*i/size)}
+  for(let i=0;i<size;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/size);
+  const note=new Int8Array(half).fill(-1),band=new Int8Array(half);
+  for(let k=1;k<half;k++){const hz=k*rate/size;if(hz>60&&hz<2200)note[k]=((Math.round(12*Math.log2(hz/440))%12)+12)%12;band[k]=Math.min(5,Math.max(0,Math.floor(Math.log2(hz/80))))}
+  for(let s=0;s<n;s++){
+    if(s%400===0){await labPause();if(run!==LF.run)return null}
+    for(let i=0;i<size;i++){re[i]=x[s*hop+i]*win[i];im[i]=0}
+    lfFFT(re,im,cos,sin);
+    const o=s*D;
+    for(let k=1;k<half;k++){const m=re[k]*re[k]+im[k]*im[k];if(note[k]>=0)f[o+note[k]]+=Math.sqrt(m);f[o+12+band[k]]+=m}
+    let sum=1e-9;for(let k=0;k<12;k++)sum+=f[o+k]*f[o+k];sum=1/Math.sqrt(sum);
+    for(let k=0;k<12;k++)f[o+k]*=sum;
+    for(let k=12;k<D;k++)f[o+k]=Math.log10(1e-4+f[o+k]);
+  }
+  for(let k=12;k<D;k++){
+    let mean=0,dev=0;for(let s=0;s<n;s++)mean+=f[s*D+k];mean/=n;
+    for(let s=0;s<n;s++)dev+=(f[s*D+k]-mean)**2;dev=Math.sqrt(dev/n)+1e-6;
+    for(let s=0;s<n;s++)f[s*D+k]=(f[s*D+k]-mean)/dev*.3;
+  }
+  for(let s=0;s<n;s++){let sum=1e-9;for(let k=0;k<D;k++)sum+=f[s*D+k]**2;sum=1/Math.sqrt(sum);for(let k=0;k<D;k++)f[s*D+k]*=sum}
+  return {f,n,D};
+}
+/* Best shift of the end so its waveform lines up with the start; returns [end, how alike from -1 to 1] */
+function lfAlign(x,a,b,half,reach){
+  const from=-Math.min(half,a),to=Math.min(half,x.length-b-reach-1,x.length-a-1);
+  if(to-from<64)return [b,0];
+  let ea=1e-9;for(let i=from;i<to;i++)ea+=x[a+i]*x[a+i];
+  let best=-2,at=b;
+  for(let d=-reach;d<=reach;d++){
+    const e=b+d;if(e+from<0)continue;
+    let dot=0,eb=1e-9;
+    for(let i=from;i<to;i++){const v=x[e+i];dot+=x[a+i]*v;eb+=v*v}
+    const c=dot/Math.sqrt(ea*eb);
+    if(c>best){best=c;at=e}
+  }
+  return [at,best];
+}
+function lfRefine(a,b,reach){
+  const s=LF.step,[small]=lfAlign(LF.small,Math.round(a/s),Math.round(b/s),1200,Math.ceil(reach/s));
+  let [end,like]=lfAlign(LF.mono,a,small*s,4096,s+2);
+  /* move both points together to the quietest spot nearby: a jump there cannot click */
+  let best=Infinity,shift=0;const x=LF.mono;
+  for(let d=-600;d<=600;d++){
+    if(a+d<1||end+d>=x.length-1)continue;
+    const v=Math.abs(x[a+d]-x[end+d])*3+Math.abs(x[a+d])+Math.abs((x[a+d]-x[a+d-1])-(x[end+d]-x[end+d-1]));
+    if(v<best){best=v;shift=d}
+  }
+  return {a:a+shift,b:end+shift,like};
+}
+async function lfSearch(){
+  const run=++LF.run,{small,buffer}=LF;
+  if(!buffer)return;
+  lfStop();
+  $('lfStatus').textContent='Listening for repeats…';$('lfRows').replaceChildren();
+  const rate=buffer.sampleRate/LF.step,hop=buffer.duration>420?1024:512,data=await lfFeatures(small,rate,hop,run);
+  if(!data)return;
+  const {f,n,D}=data,sec=rate/hop,back=Math.round(1.6*sec),ahead=Math.round(1.2*sec),span=back+ahead;
+  const least=Math.max(4,Math.round(Math.max(1,num('lfMin',8))*sec)),peaks=[];
+  const line=new Float32Array(n+1);
+  for(let lag=least;lag<n-span;lag++){
+    if(lag%60===0){await labPause();if(run!==LF.run)return}
+    const m=n-lag;
+    let best=-1,at=0;
+    for(let i=0;i<m;i++){let dot=0;for(let k=0,p=i*D,q=(i+lag)*D;k<D;k++)dot+=f[p+k]*f[q+k];line[i+1]=line[i]+dot}
+    for(let i=back;i<=m-ahead;i++){const v=(line[i+ahead]-line[i-back])/span;if(v>best+.003){best=v;at=i}}
+    if(best>.5)peaks.push({lag,at,sim:best});
+  }
+  peaks.sort((p,q)=>q.sim+.03*q.lag/n-p.sim-.03*p.lag/n);
+  const kept=[];
+  for(const p of peaks){if(kept.every(k=>Math.abs(k.lag-p.lag)>sec*.35))kept.push(p);if(kept.length===14)break}
+  const rows=[];
+  for(const p of kept){
+    await labPause();if(run!==LF.run)return;
+    const a=Math.round(p.at*hop*LF.step),b=Math.round((p.at+p.lag)*hop*LF.step),r=lfRefine(a,b,hop*LF.step*1.3);
+    rows.push({...r,sim:p.sim,score:p.sim*.6+Math.max(0,r.like)*.4+.03*p.lag/n});
+  }
+  rows.sort((p,q)=>q.score-p.score);
+  LF.rows=rows.slice(0,8);
+  if(LF.rows.length)lfPick(0);
+  else{LF.pick=-1;LF.a=0;LF.b=LF.mono.length-1;lfShow('No repeat found. Try a shorter loop, or drag the edges and use a crossfade.')}
+}
+const lfJudge=like=>like>.97?'Exact':like>.75?'Close':'Needs a crossfade';
+function lfPick(i){
+  const row=LF.rows[i];LF.pick=i;LF.a=row.a;LF.b=row.b;LF.quality=row.like;
+  if(LF.source)lfPlayFrom(LF.b/LF.buffer.sampleRate-3);
+  lfShow();
+}
+const lfTime=s=>{const t=s/LF.buffer.sampleRate;return `${Math.floor(t/60)}:${(t%60).toFixed(3).padStart(6,'0')}`};
+function lfShow(message){
+  const rate=LF.buffer.sampleRate;
+  $('lfA').value=(LF.a/rate).toFixed(3);$('lfB').value=(LF.b/rate).toFixed(3);
+  $('lfRows').innerHTML=LF.rows.map((r,i)=>`<tr${i===LF.pick?' data-success="true"':''}><td><button class="btn" type="button" data-lf="${i}" aria-pressed="${i===LF.pick}">Loop ${i+1}</button></td><td>${lfTime(r.a)}</td><td>${lfTime(r.b)}</td><td>${((r.b-r.a)/rate).toFixed(2)} s</td><td>${Math.round(r.sim*100)}%</td><td>${lfJudge(r.like)}</td></tr>`).join('');
+  const length=(LF.b-LF.a)/rate,join=lfJudge(LF.quality??0),fade=num('lfFade');
+  $('lfStatus').textContent=message||`${LF.name}: plays ${(LF.a/rate).toFixed(2)} s of intro once, then loops ${length.toFixed(2)} s. `+
+    ({Exact:'The waveform on both sides of the join is the same, so it needs no crossfade.',Close:'The join is close. Listen to it, and add a short crossfade if you hear it.','Needs a crossfade':fade?'The music lines up but the recording differs, so the crossfade hides the join.':'The music lines up but the recording differs. Add a crossfade of 50 to 200 ms.'}[join]);
+  lfDraw();
+}
+function lfDraw(){
+  if(!LF.buffer)return;
+  const theme=waveTheme('loopfind'),{g,w,h}=labCanvas($('lfView'),170),x=LF.mono,n=x.length;
+  if(LF.peaks?.w!==w){
+    const top=new Float32Array(w);for(let i=0;i<w;i++){let m=0;for(let k=Math.floor(i*n/w),e=Math.floor((i+1)*n/w);k<e;k+=3)m=Math.max(m,Math.abs(x[k]));top[i]=m}
+    LF.peaks={w,top,max:Math.max(.05,...top)};
+  }
+  const A=LF.a/n*w,B=LF.b/n*w,mid=h/2;
+  g.fillStyle=theme.bg;g.fillRect(0,0,w,h);
+  g.globalAlpha=.16;g.fillStyle=theme.accent;g.fillRect(A,0,B-A,h);g.globalAlpha=1;
+  for(let i=0;i<w;i++){const v=Math.max(1,LF.peaks.top[i]/LF.peaks.max*(h/2-26));g.fillStyle=i>=A&&i<B?theme.accent:theme.mute;g.globalAlpha=i>=A&&i<B?1:.55;g.fillRect(i,mid-v,1,v*2)}
+  g.globalAlpha=1;
+  for(const [px,label,side] of [[A,'Start',1],[B,'End',-1]]){
+    g.fillStyle=theme.ink;g.fillRect(px-1,0,2,h);g.fillRect(px-(side>0?0:10),h-16,10,16);
+    g.textAlign=side>0?'left':'right';g.fillText(label,px+side*6,14);
+  }
+  g.textAlign='left';
+  const now=lfPosition();
+  if(now!==null){g.fillStyle=cssv('--cat5')||'#f3d675';g.fillRect(now*LF.buffer.sampleRate/n*w-1,0,2,h)}
+  lfDrawJoin(theme);
+}
+function lfDrawJoin(theme){
+  const {g,w,h}=labCanvas($('lfZoom'),120),x=LF.mono,reach=Math.round(LF.buffer.sampleRate*.012),mid=h/2+6;
+  let max=.02;for(let i=0;i<reach;i++)max=Math.max(max,Math.abs(x[LF.b-1-i]||0),Math.abs(x[LF.a+i]||0));
+  g.fillStyle=theme.bg;g.fillRect(0,0,w,h);
+  g.lineWidth=2;
+  for(const [from,to,sample,colour] of [[-reach,0,i=>x[LF.b+i],theme.mute],[0,reach,i=>x[LF.a+i],theme.accent]]){
+    g.strokeStyle=colour;g.beginPath();
+    for(let i=from;i<=to;i++){const X=w/2+i/reach*w/2,Y=mid-(sample(i)||0)/max*(h/2-22);i===from?g.moveTo(X,Y):g.lineTo(X,Y)}
+    g.stroke();
+  }
+  g.strokeStyle=theme.ink;g.lineWidth=1;g.setLineDash([4,4]);g.beginPath();g.moveTo(w/2,20);g.lineTo(w/2,h);g.stroke();g.setLineDash([]);
+  g.fillStyle=theme.mute;g.textAlign='right';g.fillText('Last 12 ms of the loop',w/2-10,14);
+  g.fillStyle=theme.ink;g.textAlign='left';g.fillText('First 12 ms again',w/2+10,14);
+}
+/* The track up to the loop end, with the crossfade mixed into the last part of the loop */
+function lfBaked(){
+  const {buffer,a,b,quality}=LF,fade=Math.min(a,b-a,Math.round(num('lfFade')/1000*buffer.sampleRate)),out=[];
+  for(let c=0;c<Math.min(2,buffer.numberOfChannels);c++){
+    const d=buffer.getChannelData(c).slice(0,b),src=buffer.getChannelData(c);
+    for(let i=0;i<fade;i++){
+      const t=(i+1)/fade,alike=(quality??0)>.5,down=alike?1-t:Math.cos(t*Math.PI/2),up=alike?t:Math.sin(t*Math.PI/2);
+      d[b-fade+i]=src[b-fade+i]*down+src[a-fade+i]*up;
+    }
+    out.push(d);
+  }
+  return out;
+}
+function lfContext(){return ac=ac||new (window.AudioContext||window.webkitAudioContext)()}
+function lfPlayFrom(time){
+  lfStop();
+  const ctx=lfContext(),data=lfBaked(),rate=LF.buffer.sampleRate,b=ctx.createBuffer(data.length,data[0].length,rate);
+  ctx.resume?.();
+  data.forEach((d,c)=>b.copyToChannel(d,c));
+  const source=ctx.createBufferSource();source.buffer=b;source.loop=true;source.loopStart=LF.a/rate;source.loopEnd=LF.b/rate;
+  source.connect(ctx.destination);
+  const from=Math.max(0,time);source.start(0,from);
+  LF.source=source;LF.from=from;LF.began=ctx.currentTime;LF.span=[LF.a/rate,LF.b/rate];
+}
+function lfStop(){if(LF.source){try{LF.source.stop()}catch(e){}LF.source.disconnect();LF.source=null;if(LF.buffer)lfDraw()}}
+function lfPosition(){
+  if(!LF.source)return null;
+  const [a,b]=LF.span,t=LF.from+lfContext().currentTime-LF.began;
+  return t<b?t:a+(t-b)%(b-a);
+}
+let lfLast=0;
+function lfTick(ts){if(LF.source&&ts-lfLast>40){lfLast=ts;lfDraw()}}
+async function lfUse(buffer,name){
+  lfStop();
+  const n=buffer.length,mono=new Float32Array(n),channels=Math.min(2,buffer.numberOfChannels);
+  for(let c=0;c<channels;c++){const d=buffer.getChannelData(c);for(let i=0;i<n;i++)mono[i]+=d[i]/channels}
+  const step=LF.step=Math.max(1,Math.round(buffer.sampleRate/11025)),small=new Float32Array(Math.floor(n/step));
+  for(let i=0;i<small.length;i++){let s=0;for(let k=0;k<step;k++)s+=mono[i*step+k];small[i]=s/step}
+  Object.assign(LF,{buffer,mono,small,name,rows:[],pick:-1,peaks:null,a:0,b:n-1,quality:null});
+  for(const id of ['lfA','lfB'])$(id).max=buffer.duration.toFixed(3);
+  if(num('lfMin',8)>buffer.duration*.6)$('lfMin').value=Math.max(1,Math.floor(buffer.duration*.3));
+  lfDraw();
+  await lfSearch();
+}
+async function lfLoad(file){
+  try{
+    $('lfStatus').textContent='Opening '+file.name+'…';
+    const bytes=new Uint8Array(await file.arrayBuffer()),rate=Math.max(8000,Math.min(96000,lfRate(bytes)));
+    const buffer=await new OfflineAudioContext(2,1,rate).decodeAudioData(bytes.buffer);
+    if(buffer.duration<3)throw new Error('That sound is under 3 seconds. Open a longer track.');
+    if(buffer.duration>1200)throw new Error('That track is over 20 minutes. Cut out the part you want to loop first.');
+    await lfUse(buffer,file.name);
+  }catch(error){
+    toast(error.name==='EncodingError'?'This browser cannot read that audio file. WAV, MP3, OGG and FLAC usually work.':error.message);
+    if(LF.buffer)lfShow();else lfLoadSample();
+  }
+}
+/* the sample: two bars of intro, eight bars that repeat, then a fade out, like a finished song */
+function lfSong(){
+  const rate=44100,beat=.5,total=Math.round(29*rate),L=new Float32Array(total),R=new Float32Array(total),r=rng(5);
+  const hz=m=>440*2**((m-69)/12);
+  const note=(at,midi,length,level,shape,pan)=>{
+    const s=Math.round(at*rate),n=Math.round(length*rate),w=hz(midi)/rate;
+    for(let i=0;i<n&&s+i<total;i++){
+      const p=(i*w)%1,env=Math.min(1,i/220)*Math.exp(-3*i/n)*Math.min(1,(n-i)/300);
+      const v=(shape==='tri'?4*Math.abs(p-.5)-1:shape==='pulse'?(p<.25?.7:-.3):Math.sin(2*Math.PI*p))*env*level;
+      L[s+i]+=v*(1-pan);R[s+i]+=v*(1+pan);
+    }
+  };
+  const chords=[[57,60,64],[53,57,60],[48,52,55],[55,59,62],[57,60,64],[53,57,60],[50,53,57],[52,56,59]];
+  const tune=[76,72,74,76,-1,72,69,-1,77,-1,76,74,72,-1,69,-1,79,76,-1,74,72,-1,74,76,74,-1,71,-1,67,71,74,-1,76,-1,81,79,76,-1,72,-1,77,76,74,-1,72,69,-1,-1,74,-1,77,76,74,-1,69,-1,76,-1,71,-1,68,-1,64,-1];
+  const bar=(at,k,lead)=>{
+    const c=chords[k%8];
+    for(let b=0;b<4;b++){note(at+b*beat,c[0]-12,beat*.9,.2,'tri',0);note(at+b*beat+beat/2,c[1+b%2],beat*.5,.07,'pulse',-.35)}
+    for(let s=0;s<8;s++)note(at+s*beat/2,c[s%3]+12,beat*.45,.05,'sine',.4);
+    if(lead)for(let s=0;s<8;s++){const m=tune[(k%8)*8+s];if(m>0)note(at+s*beat/2,m,beat*.8,.11,'pulse',.12)}
+  };
+  bar(0,0,false);bar(2,4,false);
+  for(let k=0;k<8;k++)bar(4+k*2,k,true);
+  for(let k=0;k<4;k++)bar(20+k*2,k,true);
+  for(let i=Math.round(26*rate);i<total;i++){const v=Math.max(0,1-(i-26*rate)/(2.4*rate));L[i]*=v;R[i]*=v}
+  const b=new OfflineAudioContext(2,1,rate).createBuffer(2,total,rate);
+  b.copyToChannel(L,0);b.copyToChannel(R,1);
+  return b;
+}
+const lfLoadSample=()=>lfUse(lfSong(),'Sample track');
+/* 16-bit WAV. Loop points go in a "smpl" chunk, which Godot, FMOD and most samplers read */
+function lfWave(channels,rate,loop){
+  const n=channels[0].length,C=channels.length,size=n*C*2,extra=loop?68:0,b=new DataView(new ArrayBuffer(44+size+extra));
+  const text=(at,t)=>[...t].forEach((ch,i)=>b.setUint8(at+i,ch.charCodeAt(0)));
+  text(0,'RIFF');b.setUint32(4,36+size+extra,true);text(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,C,true);
+  b.setUint32(24,rate,true);b.setUint32(28,rate*C*2,true);b.setUint16(32,C*2,true);b.setUint16(34,16,true);text(36,'data');b.setUint32(40,size,true);
+  let p=44;
+  for(let i=0;i<n;i++)for(let c=0;c<C;c++,p+=2)b.setInt16(p,Math.max(-32768,Math.min(32767,Math.round(channels[c][i]*32767))),true);
+  if(loop){
+    text(p,'smpl');b.setUint32(p+4,60,true);b.setUint32(p+16,Math.round(1e9/rate),true);b.setUint32(p+20,60,true);b.setUint32(p+36,1,true);
+    b.setUint32(p+52,loop[0],true);b.setUint32(p+56,loop[1]-1,true);
+  }
+  return new Blob([b.buffer],{type:'audio/wav'});
+}
+const lfInfo=()=>{const rate=LF.buffer.sampleRate;return {file:base(LF.name)+'_loop.wav',sample_rate:rate,loop_start_sample:LF.a,loop_end_sample:LF.b,loop_length_samples:LF.b-LF.a,
+  loop_start_seconds:+(LF.a/rate).toFixed(6),loop_end_seconds:+(LF.b/rate).toFixed(6),crossfade_ms:num('lfFade')}};
+const LF_GODOT=i=>`extends AudioStreamPlayer
+## Plays the intro once, then repeats the loop with no gap.
+## Add this script to an AudioStreamPlayer and set its stream to ${i.file}.
+
+const LOOP_BEGIN := ${i.loop_start_sample}
+const LOOP_END := ${i.loop_end_sample}
+
+func _ready() -> void:
+	var track := stream as AudioStreamWAV
+	if track == null:
+		push_error("Set the stream to ${i.file}, imported as a WAV.")
+		return
+	track.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	track.loop_begin = LOOP_BEGIN
+	track.loop_end = LOOP_END
+	play()
+`;
+const LF_UNITY=`using UnityEngine;
+
+// Plays the intro once, then repeats the loop with no gap.
+// Assign the intro and loop clips. Leave intro empty if the loop starts at 0.
+public class LoopingMusic : MonoBehaviour
+{
+    public AudioClip intro;
+    public AudioClip loop;
+    [Range(0f, 1f)] public float volume = 1f;
+    AudioSource introSource, loopSource;
+
+    void Start()
+    {
+        introSource = gameObject.AddComponent<AudioSource>();
+        loopSource = gameObject.AddComponent<AudioSource>();
+        introSource.volume = loopSource.volume = volume;
+        introSource.playOnAwake = loopSource.playOnAwake = false;
+        double start = AudioSettings.dspTime + 0.2;
+        if (intro != null)
+        {
+            introSource.clip = intro;
+            introSource.PlayScheduled(start);
+            start += (double)intro.samples / intro.frequency;
+        }
+        loopSource.clip = loop;
+        loopSource.loop = true;
+        loopSource.PlayScheduled(start);
+    }
+}
+`;
+$('lfWav').onclick=()=>save(lfInfo().file,lfWave(lfBaked(),LF.buffer.sampleRate,[LF.a,LF.b]));
+$('lfJSON').onclick=()=>save(base(LF.name)+'_loop.json',waveJSON(lfInfo()));
+$('lfZip').onclick=async()=>{
+  const engine=$('lfEngine').value,i=lfInfo(),rate=i.sample_rate,data=lfBaked(),name=base(LF.name),whole={name:i.file,data:lfWave(data,rate,[LF.a,LF.b])},json={name:name+'_loop.json',data:waveJSON(i)};
+  const parts=()=>[...(LF.a?[{name:name+'_intro_part.wav',data:lfWave(data.map(d=>d.subarray(0,LF.a)),rate)}]:[]),{name:name+'_loop_part.wav',data:lfWave(data.map(d=>d.subarray(LF.a,LF.b)),rate)}];
+  const files=engine==='godot'?[whole,{name:'looping_music.gd',data:LF_GODOT(i)}]
+    :engine==='unity'?[...parts(),{name:'LoopingMusic.cs',data:LF_UNITY}]
+    :engine==='rpgmaker'?[whole,{name:'README.txt',data:`RPG Maker reads loop points from two tags in an OGG file.\n\nLOOPSTART=${LF.a}\nLOOPLENGTH=${LF.b-LF.a}\n\nWith ffmpeg installed, this makes the tagged OGG:\nffmpeg -i ${i.file} -c:a libvorbis -q:a 6 -metadata LOOPSTART=${LF.a} -metadata LOOPLENGTH=${LF.b-LF.a} ${name}.ogg\n\nKeep the sample rate at ${rate} Hz, or the numbers no longer match.\n`}]
+    :[...parts(),{name:'README.txt',data:'Play the intro part once, then the loop part on repeat. Start the loop exactly when the intro ends.\n'}];
+  save(name+'_'+engine+'.zip',await zip([...files,json]));
+};
+$('lfFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)lfLoad(f)});
+$('lfSample').onclick=lfLoadSample;$('lfFind').onclick=lfSearch;
+$('lfJoin').onclick=()=>lfPlayFrom(LF.b/LF.buffer.sampleRate-3);
+$('lfPlay').onclick=()=>lfPlayFrom(0);$('lfStop').onclick=lfStop;
+$('lfRows').addEventListener('click',e=>{const b=e.target.closest('[data-lf]');if(b){lfPick(+b.dataset.lf);$('lfRows').querySelector(`[data-lf="${LF.pick}"]`).focus()}});
+function lfMove(a,b){
+  const n=LF.mono.length,gap=Math.round(LF.buffer.sampleRate*.25);
+  if(a!==null)LF.a=Math.max(0,Math.min(LF.b-gap,Math.round(a)));
+  if(b!==null)LF.b=Math.min(n-1,Math.max(LF.a+gap,Math.round(b)));
+  LF.pick=-1;LF.quality=lfAlign(LF.mono,LF.a,LF.b,2048,0)[1];lfShow();
+}
+$('lfA').addEventListener('change',()=>lfMove(num('lfA')*LF.buffer.sampleRate,null));
+$('lfB').addEventListener('change',()=>lfMove(null,num('lfB')*LF.buffer.sampleRate));
+$('lfSnap').onclick=()=>{const r=lfRefine(LF.a,LF.b,LF.buffer.sampleRate*.12);LF.a=r.a;LF.b=r.b;LF.quality=r.like;LF.pick=-1;lfShow();toast(r.like>.75?'Lined up':'Lined up as well as it can. The two spots sound different')};
+$('lfFade').addEventListener('input',()=>{const v=num('lfFade');$('lfFadeOut').textContent=v?v+' ms':'Off';if(LF.buffer)lfShow()});
+$('lfFade').addEventListener('change',()=>{if(LF.source)lfPlayFrom(LF.b/LF.buffer.sampleRate-3)});
+$('lfView').addEventListener('pointerdown',e=>{
+  if(!LF.buffer)return;
+  const c=$('lfView'),n=LF.mono.length,at=e=>labPoint(c,e,c.clientWidth,170).x/c.clientWidth*n,p=at(e),start=Math.abs(p-LF.a)<Math.abs(p-LF.b);
+  c.setPointerCapture(e.pointerId);
+  const move=e=>start?lfMove(at(e),null):lfMove(null,at(e));
+  c.onpointermove=move;
+  c.onpointerup=c.onpointercancel=()=>{c.onpointermove=null};
+});
+
+/* ---------- netcode lag lab ---------- */
+const NC={sim:null,target:null,touched:0,playing:!calm,auto:true,keys:new Set(),last:0,marks:[],rest:0};
+const NC_W=640,NC_H=340,NC_SPEED=190,NC_R=14,NC_STEP=1/60;
+const NC_PRESETS={lan:[4,1,0],home:[35,6,.5],wifi:[90,25,3],mobile:[140,45,5],far:[280,30,2]};
+const ncTri=t=>1-Math.abs(((t%2)+2)%2-1);
+/* where the other player really is: strafing with sudden turns, like a person dodging */
+const ncFoe=t=>({x:430+150*ncTri(t/1.7+.3),y:40+(NC_H-80)*ncTri(t/1.35)});
+const ncClampX=x=>Math.max(NC_R,Math.min(NC_W-NC_R,x)),ncClampY=y=>Math.max(NC_R,Math.min(NC_H-NC_R,y));
+function ncMove(p,input){
+  const n=Math.hypot(input.x,input.y)||1;
+  p.x=ncClampX(p.x+input.x/n*NC_SPEED*NC_STEP);p.y=ncClampY(p.y+input.y/n*NC_SPEED*NC_STEP);
+}
+function ncConfig(){
+  return {ping:num('ncPing'),jitter:num('ncJitter'),loss:num('ncLoss')/100,tick:num('ncTick',20),shove:$('ncShove').checked,
+    predict:$('ncPredict').checked,interp:$('ncInterp').checked,delay:num('ncDelay'),rewind:$('ncRewind').checked};
+}
+const ncSuggested=c=>Math.min(400,Math.ceil((2000/c.tick+c.jitter)/5)*5);
+/* One client, one server and the wires between them, advanced in steps of 1/60 s */
+function ncSim(cfg,seed=11){
+  const r=rng(seed),up=[],down=[],pending=[],snaps=[],shots=[],waiting=new Map(),inbox=new Map();
+  const S={t:0,cfg,me:{x:150,y:170},server:{x:150,y:170},smooth:{x:0,y:0},foe:ncFoe(0),drawn:{x:150,y:170},
+    stats:{delay:0,delays:0,fixes:0,moved:0,stall:0,frames:0,sent:0,hit:0,dry:0},events:[]};
+  let seq=0,last=0,next=0,shove=3,newest=-1,foeBefore=null;
+  const flight=()=>Math.max(0,cfg.ping/2+(r()*2-1)*cfg.jitter)/1000;
+  const send=(wire,message)=>{if(r()>=cfg.loss)wire.push({at:S.t+flight(),message})};
+  const arrive=wire=>{const out=[];for(let i=wire.length-1;i>=0;i--)if(wire[i].at<=S.t)out.unshift(wire.splice(i,1)[0].message);return out};
+  const viewTime=()=>S.t-cfg.ping/2000-cfg.delay/1000;
+  function view(){
+    if(!snaps.length)return {...ncFoe(0),time:0};
+    if(!cfg.interp){const s=snaps[snaps.length-1];return {x:s.foe.x,y:s.foe.y,time:s.t}}
+    const time=viewTime();
+    while(snaps.length>2&&snaps[1].t<=time)snaps.shift();
+    const [a,b]=snaps;
+    if(!b||time<=a.t)return {x:a.foe.x,y:a.foe.y,time:a.t};
+    if(time>b.t){S.stats.dry++;return {x:b.foe.x,y:b.foe.y,time:b.t}}
+    const k=(time-a.t)/(b.t-a.t);
+    return {x:a.foe.x+(b.foe.x-a.foe.x)*k,y:a.foe.y+(b.foe.y-a.foe.y)*k,time};
+  }
+  S.shoot=(x,y)=>{
+    const seen=S.foe;
+    if(Math.hypot(x-seen.x,y-seen.y)>NC_R+3){S.events.push({x,y,text:'Miss',kind:'miss',t:S.t});return}
+    S.stats.sent++;
+    shots.push({at:S.t+flight(),x,y,time:seen.time});
+  };
+  S.step=input=>{
+    S.t+=NC_STEP;
+    const command={seq:++seq,x:input.x,y:input.y};
+    pending.push(command);
+    if(input.x||input.y)waiting.set(seq,S.t);
+    if(cfg.predict)ncMove(S.me,command);
+    send(up,pending.slice(-4)); /* resend the last few, so one lost packet does no harm */
+    for(const packet of arrive(up))for(const c of packet)if(c.seq>last)inbox.set(c.seq,c);
+    for(let i=shots.length-1;i>=0;i--)if(shots[i].at<=S.t){
+      const s=shots.splice(i,1)[0],foe=ncFoe(cfg.rewind?s.time:S.t),hit=Math.hypot(s.x-foe.x,s.y-foe.y)<=NC_R+4;
+      if(hit)S.stats.hit++;
+      S.events.push({x:s.x,y:s.y,text:hit?'Hit':'Server says miss',kind:hit?'hit':'denied',t:S.t});
+    }
+    if(S.t>=next){
+      next+=1/cfg.tick;if(next<S.t)next=S.t+1/cfg.tick;
+      for(const k of [...inbox.keys()].sort((a,b)=>a-b)){if(k>last){ncMove(S.server,inbox.get(k));last=k}inbox.delete(k)}
+      if(cfg.shove&&S.t>shove){shove+=3;const way=S.server.x>NC_W*.4?-1:1;S.server.x=ncClampX(S.server.x+46*way);S.server.y=ncClampY(S.server.y+(S.server.y>NC_H/2?-22:22))}
+      send(down,{t:S.t,x:S.server.x,y:S.server.y,last,foe:ncFoe(S.t)});
+    }
+    for(const m of arrive(down)){
+      if(m.t<=newest)continue;
+      newest=m.t;snaps.push(m);if(snaps.length>60)snaps.shift();
+      const before={...S.me};
+      S.me.x=m.x;S.me.y=m.y;
+      while(pending.length&&pending[0].seq<=m.last)pending.shift();
+      if(cfg.predict){
+        for(const c of pending)ncMove(S.me,c);
+        const dx=before.x-S.me.x,dy=before.y-S.me.y,off=Math.hypot(dx,dy);
+        if(off>1){S.stats.fixes++;S.stats.moved+=off;S.smooth.x+=dx;S.smooth.y+=dy}
+      }
+      for(const [k,t] of waiting)if(k<=m.last){if(!cfg.predict){S.stats.delay+=S.t-t;S.stats.delays++}waiting.delete(k)}
+    }
+    const fade=Math.exp(-NC_STEP*12);S.smooth.x*=fade;S.smooth.y*=fade;
+    S.drawn={x:S.me.x+S.smooth.x,y:S.me.y+S.smooth.y};
+    S.foe=view();S.truth=ncFoe(S.t);
+    if(foeBefore&&S.t>1){
+      const step=Math.hypot(S.foe.x-foeBefore.x,S.foe.y-foeBefore.y);
+      S.stats.frames++;
+      if(step<.4||step>12)S.stats.stall++;
+    }
+    foeBefore=S.foe;
+  };
+  return S;
+}
+/* the autopilot walks a loop and shoots exactly at what it sees */
+const ncPilot=t=>({x:Math.sign(Math.sin(t*1.1)+.2),y:Math.sign(Math.sin(t*1.7+1))});
+function ncMeasure(cfg,seconds=60){
+  const s=ncSim(cfg,29);
+  for(let i=0;i<seconds*60;i++){s.step(ncPilot(s.t));if(i%42===41)s.shoot(s.foe.x,s.foe.y);s.events.length=0}
+  const q=s.stats;
+  return {delay:cfg.predict?0:q.delay/Math.max(1,q.delays)*1000,stutter:q.stall/q.frames,hits:q.hit/Math.max(1,q.sent),fixes:q.fixes*60/seconds,size:q.moved/Math.max(1,q.fixes),dry:q.dry/q.frames};
+}
+const ncKbit=v=>v>=1000?(v/1000).toFixed(1)+' Mbit/s':Math.round(v)+' kbit/s';
+function ncUpdate(){
+  const c=ncConfig();
+  $('ncPingOut').textContent=c.ping+' ms';$('ncJitterOut').textContent='±'+c.jitter+' ms';$('ncLossOut').textContent=num('ncLoss')+'%';
+  $('ncTickOut').textContent=c.tick;$('ncDelayOut').textContent=c.delay+' ms';$('ncDelay').disabled=!c.interp;
+  if(NC.sim)Object.assign(NC.sim.cfg,c);else NC.sim=ncSim(c);
+  ncReport(c);
+}
+const ncReport=(()=>{let timer;return c=>{clearTimeout(timer);timer=setTimeout(()=>ncTable(c),60)}})();
+function ncTable(c){
+  const off={predict:false,interp:false,rewind:false},now=ncMeasure(c);
+  const setups=[['Nothing',{...c,...off}],['+ Prediction',{...c,...off,predict:true}],['+ Interpolation',{...c,...off,predict:true,interp:true}],['+ Lag compensation',{...c,predict:true,interp:true,rewind:true}]];
+  const cells=m=>`<td>${m.delay<1?'None':Math.round(m.delay)+' ms'}</td><td>${Math.round(m.stutter*100)}% of frames</td><td>${Math.round(m.hits*100)}%</td><td>${m.fixes?`${Math.round(m.fixes)} a minute`:'None'}</td>`;
+  $('ncRows').innerHTML=setups.map(([name,cfg])=>`<tr><th scope="row">${name}</th>${cells(ncMeasure(cfg))}</tr>`).join('')+`<tr data-success="true"><th scope="row">Your settings</th>${cells(now)}</tr>`;
+  const late=c.interp?c.ping/2+c.delay:c.ping/2+500/c.tick;
+  $('ncIn').textContent=now.delay<1?'None':Math.round(now.delay)+' ms';
+  $('ncLate').textContent=Math.round(late)+' ms';
+  $('ncHits').textContent=Math.round(now.hits*100)+'%';
+  const players=Math.max(2,num('ncPlayers',8)),each=c.tick*(36+players*Math.max(1,num('ncBytes',20)))*8/1000;
+  $('ncUp').textContent=ncKbit(each*players);
+  const best=ncSuggested(c),notes=[`Each player downloads ${ncKbit(each)}.`];
+  if(!c.predict)notes.push('Without prediction, every key press waits for a round trip.');
+  if(c.interp&&now.dry>.03)notes.push(`The interpolation buffer runs dry on ${Math.round(now.dry*100)}% of frames, so the other player freezes. Try ${best} ms.`);
+  else if(c.interp&&c.delay>best+60)notes.push(`${best} ms of interpolation delay would be enough here, and shows the other player sooner.`);
+  if(!c.interp)notes.push('Without interpolation, the other player jumps on every update.');
+  if(!c.rewind&&now.hits<.9)notes.push('Shots that hit on screen are refused, because the server checks where the target is now.');
+  if(c.rewind&&late>250)notes.push(`Players can be hit up to ${Math.round(late)} ms after they reach cover. Many games cap the rewind at about 200 to 250 ms.`);
+  $('ncStatus').textContent=notes.join(' ');
+}
+function ncDraw(){
+  const S=NC.sim;if(!S)return;
+  const c=$('ncView'),{g,w,h}=labCanvas(c,w=>w*NC_H/NC_W),k=w/NC_W,theme=waveTheme('netcode');
+  g.fillStyle='#14121f';g.fillRect(0,0,w,h);g.save();g.scale(k,k);
+  g.strokeStyle='#ffffff10';g.lineWidth=1;g.beginPath();for(let x=40;x<NC_W;x+=40){g.moveTo(x,0);g.lineTo(x,NC_H)}for(let y=20;y<NC_H;y+=40){g.moveTo(0,y);g.lineTo(NC_W,y)}g.stroke();
+  const ring=(p,colour)=>{g.strokeStyle=colour;g.lineWidth=2;g.setLineDash([5,4]);g.beginPath();g.arc(p.x,p.y,NC_R,0,7);g.stroke();g.setLineDash([])};
+  const body=(p,colour,dark)=>{g.fillStyle=dark;g.beginPath();g.arc(p.x,p.y,NC_R+2,0,7);g.fill();g.fillStyle=colour;g.beginPath();g.arc(p.x,p.y,NC_R,0,7);g.fill();g.fillStyle='#10131c';g.fillRect(p.x-6,p.y-5,4,7);g.fillRect(p.x+3,p.y-5,4,7)};
+  const truth=S.truth||S.foe;
+  g.strokeStyle='#ff957e66';g.lineWidth=2;g.beginPath();g.moveTo(S.foe.x,S.foe.y);g.lineTo(truth.x,truth.y);g.stroke();
+  ring(truth,'#ff957e');ring(S.server,'#76db97');
+  body(S.drawn,'#4cc46e','#0f3a22');body(S.foe,'#ff7a5c','#5a1c12');
+  g.font=`600 ${Math.max(13,13/k)}px Inter,sans-serif`;g.textAlign='center';
+  g.fillStyle='#c9f2d3';g.fillText('You',S.drawn.x,S.drawn.y-NC_R-8);g.fillStyle='#ffd0c4';g.fillText('Them',S.foe.x,S.foe.y-NC_R-8);
+  for(const m of NC.marks){
+    const age=S.t-m.t,colour={hit:'#f3d675',denied:'#ff8fb1',miss:'#9aa0b4'}[m.kind];
+    g.globalAlpha=Math.max(0,1-age/1.1);g.strokeStyle=g.fillStyle=colour;g.lineWidth=3;
+    g.beginPath();if(m.kind==='hit')g.arc(m.x,m.y,8+age*18,0,7);else{g.moveTo(m.x-7,m.y-7);g.lineTo(m.x+7,m.y+7);g.moveTo(m.x+7,m.y-7);g.lineTo(m.x-7,m.y+7)}g.stroke();
+    g.fillText(m.text,Math.max(60,Math.min(NC_W-60,m.x)),Math.max(16,m.y+34));
+  }
+  g.globalAlpha=1;g.restore();
+}
+function ncAdvance(){
+  const S=NC.sim,k=NC.keys,has=(...names)=>names.some(n=>k.has(n));
+  const to=NC.target,near=to&&Math.hypot(to.x-S.me.x,to.y-S.me.y)<6;
+  const input=NC.auto?ncPilot(S.t):to?near?{x:0,y:0}:{x:to.x-S.me.x,y:to.y-S.me.y}:{x:has('d','arrowright')-has('a','arrowleft'),y:has('s','arrowdown')-has('w','arrowup')};
+  S.step(input);
+  if(NC.auto&&Math.floor(S.t/.7)!==Math.floor((S.t-NC_STEP)/.7))S.shoot(S.foe.x,S.foe.y);
+  NC.marks.push(...S.events.splice(0));
+  NC.marks=NC.marks.filter(m=>S.t-m.t<1.1);
+}
+function ncTick(ts){
+  if(!NC.sim||!NC.playing){NC.last=ts;return}
+  NC.rest+=Math.min(.1,(ts-NC.last)/1000);NC.last=ts;
+  let moved=false;
+  while(NC.rest>=NC_STEP){NC.rest-=NC_STEP;ncAdvance();moved=true}
+  if(moved)ncDraw();
+}
+function ncButtons(){$('ncView').classList.toggle('taken',!NC.auto);$('ncPlay').textContent=NC.playing?'Pause':'Play';$('ncAuto').setAttribute('aria-pressed',NC.auto)}
+function ncTake(){if(NC.auto){NC.auto=false;ncButtons()}if(!NC.playing){NC.playing=true;ncButtons()}}
+$('ncPreset').addEventListener('change',()=>{
+  const p=NC_PRESETS[$('ncPreset').value];if(!p)return;
+  [$('ncPing').value,$('ncJitter').value,$('ncLoss').value]=p;
+  $('ncDelay').value=ncSuggested(ncConfig());ncUpdate();
+});
+onControls($('t-netcode'),'input',e=>{
+  if(['ncPing','ncJitter','ncLoss'].includes(e.target.id))$('ncPreset').value='custom';
+  if(!['ncEngine','ncPreset'].includes(e.target.id))ncUpdate();
+});
+$('ncSuggest').onclick=()=>{$('ncDelay').value=ncSuggested(ncConfig());$('ncInterp').checked=true;ncUpdate()};
+$('ncPlay').onclick=()=>{NC.playing=!NC.playing;ncButtons()};
+$('ncAuto').onclick=()=>{NC.auto=!NC.auto;NC.target=null;NC.keys.clear();ncButtons()};
+$('ncView').addEventListener('keydown',e=>{
+  const key=e.key.toLowerCase();
+  if(key===' '){e.preventDefault();e.stopPropagation();ncTake();NC.sim.shoot(NC.sim.foe.x,NC.sim.foe.y);return}
+  if(!/^(arrow(up|down|left|right)|[wasd])$/.test(key)||e.ctrlKey||e.metaKey||e.altKey)return;
+  e.preventDefault();e.stopPropagation();ncTake();NC.keys.add(key);
+});
+$('ncView').addEventListener('keyup',e=>NC.keys.delete(e.key.toLowerCase()));
+$('ncView').addEventListener('blur',()=>NC.keys.clear());
+$('ncView').addEventListener('pointerdown',e=>{
+  const c=$('ncView'),p=labPoint(c,e,NC_W,NC_H);
+  c.focus({preventScroll:true});ncTake();
+  if(e.pointerType==='mouse'){NC.sim.shoot(p.x,p.y);return}
+  /* touch: hold to walk there, tap to shoot */
+  c.setPointerCapture(e.pointerId);NC.target=p;NC.touched=performance.now();
+});
+$('ncView').addEventListener('pointermove',e=>{if(NC.target)NC.target=labPoint($('ncView'),e,NC_W,NC_H)});
+$('ncView').addEventListener('pointerup',()=>{if(NC.target&&performance.now()-NC.touched<220)NC.sim.shoot(NC.target.x,NC.target.y);NC.target=null});
+$('ncView').addEventListener('pointercancel',()=>{NC.target=null});
+const ncSettings=()=>{const c=ncConfig();return {server_updates_per_second:c.tick,interpolation_delay_ms:c.interp?c.delay:0,client_prediction:c.predict,lag_compensation:c.rewind,max_rewind_ms:Math.min(500,Math.round(c.ping/2+c.jitter+(c.interp?c.delay:0)+2000/c.tick)),tested_with:{ping_ms:c.ping,jitter_ms:c.jitter,packet_loss_percent:num('ncLoss')}}};
+const NC_GD_BUFFER=s=>`class_name SnapshotBuffer
+extends RefCounted
+## Shows a remote player a little in the past, so gaps between packets stay hidden.
+## push() every snapshot that arrives. sample() once per frame with your estimate of the server clock.
+
+const DELAY := ${(s.interpolation_delay_ms/1000).toFixed(3)}
+var _snapshots: Array[Dictionary] = []
+
+func push(server_time: float, position: Vector2) -> void:
+	if not _snapshots.is_empty() and server_time <= _snapshots[-1].time:
+		return # late or repeated packet
+	_snapshots.append({"time": server_time, "position": position})
+	if _snapshots.size() > 64:
+		_snapshots.pop_front()
+
+## The moment being shown. Send this with a shot, so the server can rewind to it.
+func view_time(server_time_now: float) -> float:
+	return server_time_now - DELAY
+
+func sample(server_time_now: float) -> Vector2:
+	if _snapshots.is_empty():
+		return Vector2.ZERO
+	var time := view_time(server_time_now)
+	while _snapshots.size() > 2 and _snapshots[1].time <= time:
+		_snapshots.pop_front()
+	var a := _snapshots[0]
+	if _snapshots.size() == 1 or time <= a.time:
+		return a.position
+	var b := _snapshots[1]
+	var weight := clampf((time - a.time) / (b.time - a.time), 0.0, 1.0)
+	return a.position.lerp(b.position, weight)
+`;
+const NC_GD_PREDICT=`class_name PredictedMover
+extends RefCounted
+## Moves your own player at once and corrects it when the server answers.
+## Client and server must call the same simulate function with the same inputs and time step.
+
+var position := Vector2.ZERO
+## Add this to the drawn position. It hides a correction by fading it out.
+var visual_offset := Vector2.ZERO
+var _simulate: Callable
+var _pending: Array[Dictionary] = []
+var _sequence := 0
+
+## simulate(position: Vector2, input: Vector2, delta: float) -> Vector2
+func _init(start: Vector2, simulate: Callable) -> void:
+	position = start
+	_simulate = simulate
+
+## Apply an input now. Send the returned commands to the server; the last few are repeated in case one is lost.
+func apply_input(input: Vector2, delta: float) -> Array[Dictionary]:
+	_sequence += 1
+	_pending.append({"sequence": _sequence, "input": input, "delta": delta})
+	position = _simulate.call(position, input, delta)
+	return _pending.slice(-4)
+
+## Call when the server reports your position and the last input it used.
+func reconcile(server_position: Vector2, last_sequence: int) -> void:
+	var before := position
+	position = server_position
+	while not _pending.is_empty() and _pending[0].sequence <= last_sequence:
+		_pending.pop_front()
+	for command in _pending:
+		position = _simulate.call(position, command.input, command.delta)
+	visual_offset += before - position
+
+func fade_correction(delta: float) -> void:
+	visual_offset *= exp(-12.0 * delta)
+`;
+const NC_GD_REWIND=s=>`class_name PositionHistory
+extends RefCounted
+## Server side: remembers where a player was, to check shots against what the shooter saw.
+
+const MAX_REWIND := ${(s.max_rewind_ms/1000).toFixed(3)}
+var _history: Array[Dictionary] = []
+
+func record(server_time: float, position: Vector2) -> void:
+	_history.append({"time": server_time, "position": position})
+	while _history.size() > 2 and _history[1].time < server_time - MAX_REWIND:
+		_history.pop_front()
+
+## seen_time comes from the client, so it is limited to MAX_REWIND.
+func position_at(seen_time: float, server_time_now: float) -> Vector2:
+	if _history.is_empty():
+		return Vector2.ZERO
+	var time := clampf(seen_time, server_time_now - MAX_REWIND, server_time_now)
+	for i in range(_history.size() - 1, 0, -1):
+		var a := _history[i - 1]
+		var b := _history[i]
+		if a.time <= time:
+			return a.position.lerp(b.position, clampf((time - a.time) / maxf(b.time - a.time, 0.0001), 0.0, 1.0))
+	return _history[0].position
+`;
+const NC_CS=s=>`using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+// Shows a remote player a little in the past, so gaps between packets stay hidden.
+public class SnapshotBuffer
+{
+    public const double Delay = ${(s.interpolation_delay_ms/1000).toFixed(3)};
+    readonly List<(double time, Vector2 position)> snapshots = new List<(double, Vector2)>();
+
+    public void Push(double serverTime, Vector2 position)
+    {
+        if (snapshots.Count > 0 && serverTime <= snapshots[snapshots.Count - 1].time) return; // late or repeated packet
+        snapshots.Add((serverTime, position));
+        if (snapshots.Count > 64) snapshots.RemoveAt(0);
+    }
+
+    // The moment being shown. Send this with a shot, so the server can rewind to it.
+    public double ViewTime(double serverTimeNow) => serverTimeNow - Delay;
+
+    public Vector2 Sample(double serverTimeNow)
+    {
+        if (snapshots.Count == 0) return Vector2.zero;
+        double time = ViewTime(serverTimeNow);
+        while (snapshots.Count > 2 && snapshots[1].time <= time) snapshots.RemoveAt(0);
+        var a = snapshots[0];
+        if (snapshots.Count == 1 || time <= a.time) return a.position;
+        var b = snapshots[1];
+        return Vector2.Lerp(a.position, b.position, (float)((time - a.time) / (b.time - a.time)));
+    }
+}
+
+// Moves your own player at once and corrects it when the server answers.
+// Client and server must use the same simulate function with the same inputs and time step.
+public class PredictedMover
+{
+    public struct Command { public int sequence; public Vector2 input; public float delta; }
+    public Vector2 Position { get; private set; }
+    // Add this to the drawn position. It hides a correction by fading it out.
+    public Vector2 VisualOffset { get; private set; }
+    readonly Func<Vector2, Vector2, float, Vector2> simulate;
+    readonly List<Command> pending = new List<Command>();
+    int sequence;
+
+    public PredictedMover(Vector2 start, Func<Vector2, Vector2, float, Vector2> simulate) { Position = start; this.simulate = simulate; }
+
+    // Apply an input now. Send the returned commands to the server; the last few are repeated in case one is lost.
+    public Command[] ApplyInput(Vector2 input, float delta)
+    {
+        pending.Add(new Command { sequence = ++sequence, input = input, delta = delta });
+        Position = simulate(Position, input, delta);
+        int count = Math.Min(4, pending.Count);
+        return pending.GetRange(pending.Count - count, count).ToArray();
+    }
+
+    // Call when the server reports your position and the last input it used.
+    public void Reconcile(Vector2 serverPosition, int lastSequence)
+    {
+        Vector2 before = Position;
+        Position = serverPosition;
+        pending.RemoveAll(c => c.sequence <= lastSequence);
+        foreach (var c in pending) Position = simulate(Position, c.input, c.delta);
+        VisualOffset += before - Position;
+    }
+
+    public void FadeCorrection(float delta) => VisualOffset *= Mathf.Exp(-12f * delta);
+}
+
+// Server side: remembers where a player was, to check shots against what the shooter saw.
+public class PositionHistory
+{
+    public const double MaxRewind = ${(s.max_rewind_ms/1000).toFixed(3)};
+    readonly List<(double time, Vector2 position)> history = new List<(double, Vector2)>();
+
+    public void Record(double serverTime, Vector2 position)
+    {
+        history.Add((serverTime, position));
+        while (history.Count > 2 && history[1].time < serverTime - MaxRewind) history.RemoveAt(0);
+    }
+
+    // seenTime comes from the client, so it is limited to MaxRewind.
+    public Vector2 PositionAt(double seenTime, double serverTimeNow)
+    {
+        if (history.Count == 0) return Vector2.zero;
+        double time = Math.Min(serverTimeNow, Math.Max(serverTimeNow - MaxRewind, seenTime));
+        for (int i = history.Count - 1; i > 0; i--)
+        {
+            var a = history[i - 1];
+            var b = history[i];
+            if (a.time <= time) return Vector2.Lerp(a.position, b.position, (float)((time - a.time) / Math.Max(b.time - a.time, 0.0001)));
+        }
+        return history[0].position;
+    }
+}
+`;
+$('ncJSON').onclick=()=>save('netcode_settings.json',waveJSON(ncSettings()));
+$('ncZip').onclick=async()=>{
+  const s=ncSettings(),godot=$('ncEngine').value==='godot';
+  save(`netcode_${$('ncEngine').value}.zip`,await zip([
+    ...(godot?[{name:'snapshot_buffer.gd',data:NC_GD_BUFFER(s)},{name:'predicted_mover.gd',data:NC_GD_PREDICT},{name:'position_history.gd',data:NC_GD_REWIND(s)}]:[{name:'NetcodeHelpers.cs',data:NC_CS(s)}]),
+    {name:'netcode_settings.json',data:waveJSON(s)},
+    {name:'README.txt',data:`Three helpers that work with any transport. You send the messages; they handle time.\n\nSnapshotBuffer: other players, on each client.\nPredictedMover: your own player, on your client.\nPositionHistory: every player, on the server, for lag compensation.\n\nAll times are seconds on the server clock. Each client needs an estimate of that clock: take the time in the newest snapshot and add half the ping.\n`}
+  ]));
+};
+
+/* ---------- utility AI lab ---------- */
+const UA={inputs:[],actions:[],now:[],pick:0,cells:null,share:null,ready:false};
+const UA_SAMPLE={inputs:'Health, 0, 100\nEnemy distance, 0, 30\nAmmo, 0, 12\nAllies nearby, 0, 4',now:[70,12,8,1],actions:[
+  {name:'Attack',weight:1,when:[{input:0,curve:'rise',power:.6,at:.5},{input:1,curve:'fall',power:1.5,at:.5},{input:2,curve:'above',power:1,at:.05}]},
+  {name:'Reload',weight:.95,when:[{input:2,curve:'fall',power:1.6,at:.5},{input:1,curve:'rise',power:.4,at:.5}]},
+  {name:'Flee',weight:1,when:[{input:0,curve:'sfall',power:3,at:.32},{input:1,curve:'fall',power:.8,at:.5}]},
+  {name:'Heal',weight:.9,when:[{input:0,curve:'fall',power:1.5,at:.5},{input:1,curve:'srise',power:3,at:.4}]},
+  {name:'Call for help',weight:.85,when:[{input:3,curve:'fall',power:1.6,at:.5},{input:1,curve:'bell',power:1.8,at:.5}]},
+  {name:'Patrol',weight:.5,when:[]}]};
+const UA_CURVES={rise:'Rises with it',fall:'Falls with it',srise:'Switches on around',sfall:'Switches off around',bell:'Peaks at',above:'Only above',below:'Only below'};
+const UA_USES_AT=new Set(['srise','sfall','bell','above','below']),UA_USES_POWER=new Set(['rise','fall','srise','sfall','bell']);
+function uaCurve(c,x){
+  switch(c.curve){
+    case 'rise':return x**c.power;
+    case 'fall':return(1-x)**c.power;
+    case 'srise':return 1/(1+Math.exp(-6*c.power*(x-c.at)));
+    case 'sfall':return 1/(1+Math.exp(6*c.power*(x-c.at)));
+    case 'bell':return Math.exp(-(((x-c.at)*2*c.power)**2));
+    case 'above':return x>=c.at?1:0;
+    default:return x<=c.at?1:0;
+  }
+}
+/* weight times the geometric mean, so an action with more conditions is not punished for having them */
+function uaScore(action,x){
+  if(!action.when.length)return action.weight;
+  let product=1;
+  for(const c of action.when)product*=uaCurve(c,x[c.input]??0);
+  return action.weight*product**(1/action.when.length);
+}
+function uaChoose(x,current=-1,stay=0){
+  let best=-1,top=-1,second=-1;
+  UA.actions.forEach((a,i)=>{const s=uaScore(a,x)*(i===current?1+stay:1);if(s>top){second=top;top=s;best=i}else if(s>second)second=s});
+  return {best,top,second};
+}
+const uaNorm=(value,i)=>{const d=UA.inputs[i];return Math.max(0,Math.min(1,(value-d.min)/(d.max-d.min)))};
+const uaState=()=>UA.now.map(uaNorm);
+function uaParse(text){
+  const rows=text.split('\n').map(line=>line.trim()).filter(Boolean).map(line=>line.split(',').map(cell=>cell.trim()));
+  if(!rows.length||rows.length>6)throw new Error('List one to six inputs.');
+  return rows.map(([name,min,max],i)=>{
+    if(!name||!Number.isFinite(parseFloat(min))||!Number.isFinite(parseFloat(max))||+max<=+min)throw new Error(`Line ${i+1} needs a name, a lowest number and a higher number, like “Health, 0, 100”.`);
+    return {name:name.slice(0,30),min:+min,max:+max};
+  });
+}
+const uaHue=i=>cssv('--cat'+[0,2,6,5,1,4,7,3][i%8])||'#888';
+const uaShort=v=>+v.toFixed(Math.abs(v)<10?1:0);
+function uaLoad(sample=UA_SAMPLE){
+  $('uaInputs').value=sample.inputs;UA.inputs=uaParse(sample.inputs);UA.now=[...sample.now];
+  UA.actions=structuredClone(sample.actions);UA.pick=0;
+  uaBuild();
+}
+/* rebuild every control that depends on the lists */
+function uaBuild(){
+  const names=UA.inputs.map((d,i)=>[i,d.name]),last=UA.inputs.length-1,x=Math.min(last,+($('uaX').value||1));
+  let y=Math.min(last,+($('uaY').value||0));if(x===y&&last>0)y=x?0:1;
+  waveSelect('uaX',names,x);waveSelect('uaY',names,y);
+  $('uaNow').innerHTML=UA.inputs.map((d,i)=>`<label class="f">${labEscape(d.name)} <output id="uaNowOut${i}"></output><input type="range" data-now="${i}" min="${d.min}" max="${d.max}" step="any" value="${UA.now[i]}"></label>`).join('');
+  uaEditor();uaDraw();
+}
+function uaEditor(){
+  UA.pick=Math.max(0,Math.min(UA.pick,UA.actions.length-1));
+  waveSelect('uaPick',UA.actions.map((a,i)=>[i,a.name]),UA.pick);
+  const a=UA.actions[UA.pick];
+  $('uaEdit').innerHTML=`<div class="row"><label class="f">Name<input id="uaName" maxlength="24" value="${labEscape(a.name)}"></label><label class="f">Importance<input id="uaWeight" type="number" min="0" max="3" step=".05" value="${a.weight}"></label></div>`+
+    a.when.map((c,i)=>`<fieldset data-when="${i}"><legend>Condition ${i+1}</legend>
+      <div class="row"><label class="f">Looks at<select data-k="input">${UA.inputs.map((d,j)=>`<option value="${j}"${j===c.input?' selected':''}>${labEscape(d.name)}</option>`).join('')}</select></label>
+      <label class="f">Score<select data-k="curve">${Object.entries(UA_CURVES).map(([k,name])=>`<option value="${k}"${k===c.curve?' selected':''}>${name}</option>`).join('')}</select></label></div>
+      <div class="ua-shape"><canvas width="120" height="60" aria-hidden="true"></canvas><div>
+      <label class="f"${UA_USES_POWER.has(c.curve)?'':' hidden'}>Sharpness<input type="range" data-k="power" min=".2" max="6" step=".1" value="${c.power}"></label>
+      <label class="f"${UA_USES_AT.has(c.curve)?'':' hidden'}>Point<input type="range" data-k="at" min="0" max="1" step=".01" value="${c.at}"></label></div></div>
+      <button class="btn" type="button" data-drop="${i}">Remove condition</button></fieldset>`).join('')+
+    `<button class="btn" type="button" id="uaCond"${a.when.length>4?' disabled':''}>Add condition</button>${a.when.length?'':'<p class="hint">With no conditions this action always scores its importance. That makes it a good fallback.</p>'}`;
+  $('uaRemove').disabled=UA.actions.length<2;$('uaAdd').disabled=UA.actions.length>7;
+  uaShapes();
+}
+function uaShapes(){
+  const theme=waveTheme('utility'),x=uaState();
+  $('uaEdit').querySelectorAll('fieldset').forEach((f,i)=>{
+    const c=UA.actions[UA.pick].when[i],v=f.querySelector('canvas'),g=v.getContext('2d');
+    if(!c)return;
+    g.fillStyle=theme.bg;g.fillRect(0,0,120,60);g.strokeStyle=uaHue(UA.pick);g.lineWidth=2.5;g.beginPath();
+    for(let k=0;k<=110;k++){const X=5+k,Y=55-uaCurve(c,k/110)*50;k?g.lineTo(X,Y):g.moveTo(X,Y)}g.stroke();
+    const at=x[c.input];g.fillStyle=theme.ink;g.beginPath();g.arc(5+at*110,55-uaCurve(c,at)*50,4,0,7);g.fill();
+  });
+}
+function uaDrawMap(){
+  const theme=waveTheme('utility'),{g,w,h}=labCanvas($('uaMap'),w=>Math.max(210,w*.5)),X=+$('uaX').value,Y=+$('uaY').value;
+  const left=44,bottom=36,W=w-left-10,H=h-bottom-10,cols=Math.round(W/8),rows=Math.round(H/8),state=uaState(),grid=[];
+  g.fillStyle=theme.bg;g.fillRect(0,0,w,h);
+  const middle=new Map();
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    const x=[...state];x[X]=(c+.5)/cols;x[Y]=1-(r+.5)/rows;
+    const {best,top,second}=uaChoose(x);
+    grid.push(best);
+    g.globalAlpha=.42+.58*Math.min(1,(top-Math.max(0,second))/Math.max(.001,top)*2.5);
+    g.fillStyle=uaHue(best);{const x0=Math.round(left+c*W/cols),y0=Math.round(10+r*H/rows);g.fillRect(x0,y0,Math.round(left+(c+1)*W/cols)-x0,Math.round(10+(r+1)*H/rows)-y0)}
+    const m=middle.get(best)||[0,0,0];m[0]+=c;m[1]+=r;m[2]++;middle.set(best,m);
+  }
+  g.globalAlpha=1;
+  /* label each area at one of its own cells, near its centre */
+  g.font='600 13px Inter,sans-serif';g.textAlign='center';
+  for(const [i,[c,r,n]] of middle){
+    if(n<cols*rows*.02)continue;
+    let at=0,near=Infinity;grid.forEach((v,k)=>{if(v!==i)return;const d=((k%cols)-c/n)**2+(Math.floor(k/cols)-r/n)**2;if(d<near){near=d;at=k}});
+    const name=UA.actions[i].name,half=g.measureText(name).width/2+7,px=Math.max(left+half,Math.min(w-10-half,left+(at%cols+.5)*W/cols)),py=Math.max(24,Math.min(10+H-12,10+(Math.floor(at/cols)+.5)*H/rows));
+    g.fillStyle='#101018dd';g.beginPath();g.roundRect(px-half,py-13,half*2,24,5);g.fill();g.fillStyle='#fff';g.fillText(name,px,py+4);
+  }
+  g.font='12px Inter,sans-serif';g.fillStyle=theme.mute;
+  const dx=UA.inputs[X],dy=UA.inputs[Y];
+  g.textAlign='left';g.fillText(uaShort(dx.min),left,h-18);g.textAlign='right';g.fillText(uaShort(dx.max),left+W,h-18);
+  g.textAlign='center';g.fillStyle=theme.ink;g.fillText(dx.name,left+W/2,h-14);
+  g.fillStyle=theme.mute;g.textAlign='right';g.fillText(uaShort(dy.max),left-6,20);g.fillText(uaShort(dy.min),left-6,10+H);
+  g.save();g.translate(14,10+H/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillStyle=theme.ink;g.fillText(dy.name,0,0);g.restore();
+  const px=left+state[X]*W,py=10+(1-state[Y])*H;
+  g.lineWidth=5;g.strokeStyle='#101018';g.beginPath();g.arc(px,py,8,0,7);g.stroke();g.lineWidth=2.5;g.strokeStyle='#fff';g.beginPath();g.arc(px,py,8,0,7);g.stroke();g.textAlign='left';
+  UA.box={left,W,H,w,h};
+}
+/* one minute of a changing situation, thinking ten times a second */
+function uaRun(stay){
+  const r=rng(77),n=UA.inputs.length,x=Array.from({length:n},()=>r()),goal=x.map(()=>r()),picks=[];
+  let current=-1,changes=0;
+  for(let t=0;t<600;t++){
+    for(let i=0;i<n;i++){if(r()<.012)goal[i]=r();x[i]=Math.max(0,Math.min(1,x[i]+(goal[i]-x[i])*.035+(r()-.5)*.05))}
+    const {best}=uaChoose(x,current,stay);
+    if(best!==current&&current>=0)changes++;
+    current=best;picks.push(best);
+  }
+  return {picks,changes};
+}
+function uaCoverage(){
+  const r=rng(3),n=UA.inputs.length,count=UA.actions.map(()=>0),N=8000;let close=0;
+  for(let k=0;k<N;k++){const x=Array.from({length:n},()=>r()),{best,top,second}=uaChoose(x);count[best]++;if(top>0&&(top-second)/top<.05)close++}
+  return {share:count.map(c=>c/N),close:close/N};
+}
+function uaDrawTrace(plain,kept){
+  const theme=waveTheme('utility'),{g,w,h}=labCanvas($('uaTrace'),104);
+  g.fillStyle=theme.bg;g.fillRect(0,0,w,h);
+  [[plain,'No bonus',22],[kept,`With ${num('uaStay')}% bonus`,72]].forEach(([run,label,y])=>{
+    g.fillStyle=theme.ink;g.fillText(`${label}: ${run.changes} changes of mind in a minute`,10,y-6);
+    const W=w-20;let from=0;
+    for(let i=1;i<=run.picks.length;i++)if(i===run.picks.length||run.picks[i]!==run.picks[from]){g.fillStyle=uaHue(run.picks[from]);g.fillRect(10+from/600*W,y,Math.max(.6,(i-from)/600*W-.5),20);from=i}
+  });
+}
+function uaDraw(){
+  if(!UA.inputs.length)return;
+  UA.now.forEach((v,i)=>{const o=$('uaNowOut'+i);if(o)o.textContent=uaShort(v)});
+  $('uaStayOut').textContent=num('uaStay')+'%';
+  uaDrawMap();uaShapes();
+  const x=uaState(),scores=UA.actions.map(a=>uaScore(a,x)),{best}=uaChoose(x),max=Math.max(1,...scores),{share,close}=uaCoverage();
+  $('uaScores').innerHTML=UA.actions.map((a,i)=>`<div class="ua-score${i===best?' on':''}"><span>${labEscape(a.name)}</span><i><b style="width:${(scores[i]/max*100).toFixed(1)}%;background:${uaHue(i)}"></b></i><output>${scores[i].toFixed(2)}</output></div>`).join('');
+  const plain=uaRun(0),kept=uaRun(num('uaStay')/100);
+  uaDrawTrace(plain,kept);
+  $('uaStatus').textContent=`Right now it would ${UA.actions[best].name.toLowerCase()}. Across every possible situation: ${UA.actions.map((a,i)=>[a.name,share[i]]).sort((p,q)=>q[1]-p[1]).map(([name,s])=>`${name} ${Math.round(s*100)}%`).join(', ')}.`;
+  const lines=[];
+  UA.actions.forEach((a,i)=>{
+    if(share[i]<.003)lines.push(`${a.name} almost never wins. Raise its importance or loosen its conditions.`);
+    else if(share[i]>.7)lines.push(`${a.name} wins ${Math.round(share[i]*100)}% of the time, which will feel repetitive.`);
+  });
+  if(close>.15)lines.push(`In ${Math.round(close*100)}% of situations the top two actions are within 5% of each other. Those are the places where the AI can flicker.`);
+  if(kept.changes>40)lines.push(`It still changes its mind ${kept.changes} times a minute. Try a bigger bonus.`);
+  if(!lines.length)lines.push('Every action gets its turn, and nothing dominates.');
+  waveReport('uaReport',lines);
+}
+const uaSoon=labDebounce(uaDraw,16);
+$('uaNow').addEventListener('input',e=>{UA.now[+e.target.dataset.now]=+e.target.value;uaSoon()});
+$('uaInputs').addEventListener('change',()=>{
+  try{
+    const next=uaParse($('uaInputs').value);
+    UA.now=next.map((d,i)=>{const old=UA.inputs.findIndex(o=>o.name===d.name);return Math.max(d.min,Math.min(d.max,old>=0?UA.now[old]:(d.min+d.max)/2))});
+    /* conditions follow their input by name; ones that lost it are removed */
+    for(const a of UA.actions)a.when=a.when.map(c=>({...c,input:next.findIndex(d=>d.name===UA.inputs[c.input].name)})).filter(c=>c.input>=0);
+    UA.inputs=next;uaBuild();
+  }catch(error){toast(error.message)}
+});
+$('uaPick').addEventListener('change',()=>{UA.pick=+$('uaPick').value;uaEditor()});
+$('uaEdit').addEventListener('input',e=>{
+  const a=UA.actions[UA.pick],key=e.target.dataset.k;
+  if(e.target.id==='uaName'){a.name=e.target.value.trim()||'Action';$('uaPick').options[UA.pick].textContent=a.name}
+  else if(e.target.id==='uaWeight')a.weight=Math.max(0,Math.min(3,num('uaWeight',1)));
+  else if(key){
+    const c=a.when[+e.target.closest('fieldset').dataset.when];
+    if(key==='curve'){
+      c.curve=e.target.value;const f=e.target.closest('fieldset');
+      f.querySelector('[data-k=power]').closest('label').hidden=!UA_USES_POWER.has(c.curve);f.querySelector('[data-k=at]').closest('label').hidden=!UA_USES_AT.has(c.curve);
+    }else c[key]=+e.target.value;
+  }
+  uaSoon();
+});
+$('uaEdit').addEventListener('click',e=>{
+  const drop=e.target.closest('[data-drop]'),a=UA.actions[UA.pick];
+  if(drop)a.when.splice(+drop.dataset.drop,1);
+  else if(e.target.closest('#uaCond'))a.when.push({input:0,curve:'rise',power:1,at:.5});
+  else return;
+  uaEditor();uaDraw();$('uaCond').focus();
+});
+$('uaAdd').onclick=()=>{UA.actions.push({name:'Action '+(UA.actions.length+1),weight:.8,when:[{input:0,curve:'rise',power:1,at:.5}]});UA.pick=UA.actions.length-1;uaEditor();uaDraw();$('uaName').focus();$('uaName').select()};
+$('uaRemove').onclick=()=>{UA.actions.splice(UA.pick,1);uaEditor();uaDraw()};
+$('uaReset').onclick=()=>uaLoad();
+$('uaStay').addEventListener('input',uaSoon);
+$('uaX').addEventListener('change',uaDraw);$('uaY').addEventListener('change',uaDraw);
+$('uaMap').addEventListener('pointerdown',e=>{
+  const c=$('uaMap');c.setPointerCapture(e.pointerId);
+  const set=e=>{
+    const b=UA.box,p=labPoint(c,e,b.w,b.h),X=+$('uaX').value,Y=+$('uaY').value,put=(i,v)=>{const d=UA.inputs[i];UA.now[i]=d.min+(d.max-d.min)*Math.max(0,Math.min(1,v));$('uaNow').querySelector(`[data-now="${i}"]`).value=UA.now[i]};
+    put(X,(p.x-b.left)/b.W);if(X!==Y)put(Y,1-(p.y-10)/b.H);uaSoon();
+  };
+  set(e);c.onpointermove=set;c.onpointerup=c.onpointercancel=()=>{c.onpointermove=null};
+});
+const uaKey=(name,i)=>name.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||'input_'+(i+1);
+function uaSpec(){
+  const ids=[];
+  UA.inputs.forEach((d,i)=>{let id=uaKey(d.name,i);while(ids.includes(id))id+='_'+(i+1);ids.push(id)});
+  return {stay_bonus:num('uaStay')/100,inputs:UA.inputs.map((d,i)=>({id:ids[i],min:d.min,max:d.max})),
+    actions:UA.actions.map(a=>({name:a.name,weight:a.weight,conditions:a.when.map(c=>({input:ids[c.input],curve:c.curve,power:c.power,at:c.at}))}))};
+}
+const UA_GODOT=`class_name UtilityBrain
+extends RefCounted
+## Picks an action by scoring all of them. The numbers live in utility_ai.json.
+##   var brain := UtilityBrain.new("res://utility_ai.json")
+##   var action := brain.choose({"health": 40, "enemy_distance": 6})
+## Leave an input out and it counts as its lowest value.
+
+var current := ""
+var _spec: Dictionary
+
+func _init(path: String) -> void:
+	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
+	_spec = data if data is Dictionary else {"stay_bonus": 0.0, "inputs": [], "actions": []}
+
+func choose(values: Dictionary) -> String:
+	var best := ""
+	var best_score := -1.0
+	for action in _spec.actions:
+		var score := score_action(action, values)
+		if action.name == current:
+			score *= 1.0 + float(_spec.stay_bonus)
+		if score > best_score:
+			best_score = score
+			best = action.name
+	current = best
+	return best
+
+func score_action(action: Dictionary, values: Dictionary) -> float:
+	var conditions: Array = action.conditions
+	if conditions.is_empty():
+		return float(action.weight)
+	var product := 1.0
+	for condition in conditions:
+		product *= _curve(condition, _normalised(condition.input, values))
+	return float(action.weight) * pow(product, 1.0 / conditions.size())
+
+func _normalised(id: String, values: Dictionary) -> float:
+	for input in _spec.inputs:
+		if input.id == id:
+			return clampf(inverse_lerp(float(input.min), float(input.max), float(values.get(id, input.min))), 0.0, 1.0)
+	return 0.0
+
+func _curve(c: Dictionary, x: float) -> float:
+	var power := float(c.power)
+	var at := float(c.at)
+	match c.curve:
+		"rise": return pow(x, power)
+		"fall": return pow(1.0 - x, power)
+		"srise": return 1.0 / (1.0 + exp(-6.0 * power * (x - at)))
+		"sfall": return 1.0 / (1.0 + exp(6.0 * power * (x - at)))
+		"bell": return exp(-pow((x - at) * 2.0 * power, 2.0))
+		"above": return 1.0 if x >= at else 0.0
+		"below": return 1.0 if x <= at else 0.0
+	return 0.0
+`;
+const UA_UNITY=`using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+// Picks an action by scoring all of them. The numbers live in utility_ai.json.
+//   var brain = new UtilityBrain(utilityJson.text);
+//   string action = brain.Choose(new Dictionary<string, float> { ["health"] = 40, ["enemy_distance"] = 6 });
+// Leave an input out and it counts as its lowest value.
+public class UtilityBrain
+{
+    [Serializable] public class Input { public string id; public float min, max; }
+    [Serializable] public class Condition { public string input, curve; public float power, at; }
+    [Serializable] public class Action { public string name; public float weight; public Condition[] conditions; }
+    [Serializable] public class Spec { public float stay_bonus; public Input[] inputs; public Action[] actions; }
+
+    public string Current { get; private set; } = "";
+    readonly Spec spec;
+
+    public UtilityBrain(string json) { spec = JsonUtility.FromJson<Spec>(json); }
+
+    public string Choose(Dictionary<string, float> values)
+    {
+        string best = "";
+        double bestScore = -1;
+        foreach (var action in spec.actions)
+        {
+            double score = Score(action, values);
+            if (action.name == Current) score *= 1 + spec.stay_bonus;
+            if (score > bestScore) { bestScore = score; best = action.name; }
+        }
+        Current = best;
+        return best;
+    }
+
+    public double Score(Action action, Dictionary<string, float> values)
+    {
+        if (action.conditions == null || action.conditions.Length == 0) return action.weight;
+        double product = 1;
+        foreach (var c in action.conditions) product *= Curve(c, Normalised(c.input, values));
+        return action.weight * Math.Pow(product, 1.0 / action.conditions.Length);
+    }
+
+    double Normalised(string id, Dictionary<string, float> values)
+    {
+        foreach (var input in spec.inputs)
+            if (input.id == id)
+            {
+                double value = values.TryGetValue(id, out float v) ? v : input.min;
+                return Math.Max(0, Math.Min(1, (value - input.min) / (input.max - input.min)));
+            }
+        return 0;
+    }
+
+    static double Curve(Condition c, double x)
+    {
+        switch (c.curve)
+        {
+            case "rise": return Math.Pow(x, c.power);
+            case "fall": return Math.Pow(1 - x, c.power);
+            case "srise": return 1 / (1 + Math.Exp(-6 * c.power * (x - c.at)));
+            case "sfall": return 1 / (1 + Math.Exp(6 * c.power * (x - c.at)));
+            case "bell": return Math.Exp(-Math.Pow((x - c.at) * 2 * c.power, 2));
+            case "above": return x >= c.at ? 1 : 0;
+            case "below": return x <= c.at ? 1 : 0;
+            default: return 0;
+        }
+    }
+}
+`;
+$('uaJSON').onclick=()=>save('utility_ai.json',waveJSON(uaSpec()));
+$('uaZip').onclick=async()=>{const godot=$('uaEngine').value==='godot';save(`utility_ai_${$('uaEngine').value}.zip`,await zip([{name:'utility_ai.json',data:waveJSON(uaSpec())},{name:godot?'utility_brain.gd':'UtilityBrain.cs',data:godot?UA_GODOT:UA_UNITY},{name:'README.txt',data:'Call choose a few times a second, not every frame. Inputs: '+uaSpec().inputs.map(i=>`${i.id} (${i.min} to ${i.max})`).join(', ')+'.\n'}]))};
+
+/* ---------- bullet pattern designer ---------- */
+const BP={layers:[],pick:0,run:null,playing:!calm,auto:true,keys:new Set(),target:null,last:0,rest:0,check:null,clock:0,hits:0,safe:0,job:0};
+const BP_W=360,BP_H=480,BP_AT={x:180,y:92},BP_HOME={x:180,y:410},BP_STEP=1/60;
+const BP_COLOURS=['#ff7a5c','#ffd23f','#5ee3f7','#c39bff','#7ff0a8','#ff8fc7'];
+const BP_BASE={arms:12,spread:360,gap:.5,speed:110,accel:0,spin:0,sway:0,turn:0,shots:0,rest:1,delay:0,size:5,aim:false,colour:0};
+const BP_FIELDS=[['arms','Bullets per shot',1,72,1],['spread','Fan, degrees',0,360,1],['gap','Shot gap, s',.03,4,.01],['speed','Bullet speed, px/s',20,500,1],
+  ['accel','Speed up, px/s²',-300,300,1],['spin','Spin, degrees/s',-720,720,1],['sway','Sway, degrees',0,180,1],['turn','Curve, degrees/s',-180,180,1],
+  ['shots','Shots per burst',0,60,1],['rest','Burst pause, s',0,10,.1],['delay','Starts after, s',0,15,.1],['size','Bullet radius, px',2,20,.5]];
+const BP_PRESETS={
+  flower:['Flower',[{arms:6,gap:.13,speed:95,spin:46,size:5,colour:0},{arms:6,gap:.13,speed:95,spin:-46,size:5,colour:3}]],
+  spiral:['Double spiral',[{arms:2,gap:.05,speed:120,spin:133,size:4.5,colour:2},{arms:20,gap:1.6,speed:70,size:7,delay:.8,colour:1}]],
+  rings:['Expanding rings',[{arms:22,gap:.75,speed:100,spin:7,size:5.5,colour:1}]],
+  sniper:['Aimed bursts',[{arms:3,spread:26,gap:.09,shots:6,rest:.9,speed:230,size:4.5,aim:true,colour:0},{arms:14,gap:1.1,speed:75,spin:19,size:6,colour:4}]],
+  curtain:['Swaying curtain',[{arms:9,spread:150,gap:.22,speed:125,sway:28,size:5,colour:2}]],
+  bloom:['Slow bloom',[{arms:16,gap:.8,speed:190,accel:-85,turn:24,size:6,colour:5},{arms:16,gap:.8,speed:190,accel:-85,turn:-24,size:6,delay:.4,colour:3}]],
+  wall:['Closing ring (cannot be dodged)',[{arms:72,gap:.55,speed:85,size:16,delay:.5,colour:0}]]
+};
+/* Seconds since the layer began for shot k */
+const bpShotTime=(l,k)=>l.shots?Math.floor(k/l.shots)*(l.shots*l.gap+l.rest)+(k%l.shots)*l.gap:k*l.gap;
+/* The exported scripts step bullets exactly like this */
+function bpWorld(layers){
+  const w={t:0,bullets:[],next:layers.map(()=>0),spawned:0};
+  w.step=player=>{
+    w.t+=BP_STEP;
+    let alive=0;
+    for(const b of w.bullets){
+      b.a+=b.turn*BP_STEP;b.s=Math.max(12,b.s+b.accel*BP_STEP);
+      b.px=b.x;b.py=b.y;b.x+=Math.cos(b.a)*b.s*BP_STEP;b.y+=Math.sin(b.a)*b.s*BP_STEP;b.age+=BP_STEP;
+      if(b.age<16&&b.x>-40&&b.x<BP_W+40&&b.y>-40&&b.y<BP_H+40)w.bullets[alive++]=b;
+    }
+    w.bullets.length=alive;
+    layers.forEach((l,i)=>{
+      for(let n=0;n<4&&l.delay+bpShotTime(l,w.next[i])<=w.t+1e-9;n++){
+        const at=bpShotTime(l,w.next[i]++),middle=(l.aim?Math.atan2(player.y-BP_AT.y,player.x-BP_AT.x):Math.PI/2)+(l.spin*at+l.sway*Math.sin(at*Math.PI/2))*Math.PI/180;
+        for(let k=0;k<l.arms&&w.bullets.length<5000;k++){
+          const off=l.spread>=360?k*360/l.arms:l.arms===1?0:-l.spread/2+k*l.spread/(l.arms-1),a=middle+off*Math.PI/180;
+          w.bullets.push({x:BP_AT.x,y:BP_AT.y,px:BP_AT.x,py:BP_AT.y,a,s:l.speed,accel:l.accel,turn:l.turn*Math.PI/180,r:l.size,layer:i,age:0});w.spawned++;
+        }
+      }
+    });
+  };
+  return w;
+}
+const BP_CELL=4,BP_C=BP_W/BP_CELL,BP_R=BP_H/BP_CELL;
+/* Tries with a little clearance first, then more. A path only counts once a player at the real speed has walked it without a hit. */
+async function bpSolve(layers,limits,job){
+  let first=null;
+  for(const margin of [1,2,3.5]){
+    const r=await bpFlood(layers,limits,margin,job);
+    if(!r)return null;
+    first||=r;
+    if(!r.path)break;
+    const walk=bpWalk(layers,limits,r.path);
+    if(!walk.hits)return {...r,path:walk.steps};
+  }
+  return first.path?{...first,path:null,unsure:true}:first;
+}
+/* Follows the path at the player's real speed, one position per 1/60 s */
+function bpWalk(layers,{speed,hit},path){
+  const world=bpWorld(layers),p={...BP_HOME},steps=[{...p}],max=speed*BP_STEP;let hits=0;
+  for(let i=1;i<=(path.length-1)*2;i++){
+    const q=path[Math.ceil(i/2)],dx=q.x-p.x,dy=q.y-p.y,n=Math.hypot(dx,dy),k=n>max?max/n:1;
+    p.x+=dx*k;p.y+=dy*k;steps.push({...p});world.step(BP_HOME);
+    if(world.bullets.some(b=>(b.x-p.x)**2+(b.y-p.y)**2<(b.r+hit)**2))hits++;
+  }
+  return {steps,hits};
+}
+/* Which cells can the player reach at each moment without touching a bullet? Two world steps per solver step. */
+async function bpFlood(layers,{speed,hit,time},margin,job){
+  const world=bpWorld(layers),cells=BP_C*BP_R,steps=Math.round(time*30),frames=[],room=new Float32Array(steps+1);
+  const limit=Math.ceil((hit+1)/BP_CELL-.5);
+  let reach=new Uint8Array(cells),budget=0,peak=0,tight=1,tightAt=0,failed=-1;
+  const inside=(c,r)=>c>=limit&&r>=limit&&c<BP_C-limit&&r<BP_R-limit;
+  /* how many cells an empty field would give the player by then, to compare with */
+  const far=[],hr=Math.floor(BP_HOME.y/BP_CELL),hc=Math.floor(BP_HOME.x/BP_CELL);let gone=0,open=1;
+  for(let r=0;r<BP_R;r++)for(let c=0;c<BP_C;c++)if(inside(c,r))far.push(Math.hypot(c-hc,r-hr));
+  far.sort((a,b)=>a-b);
+  reach[Math.floor(BP_HOME.y/BP_CELL)*BP_C+Math.floor(BP_HOME.x/BP_CELL)]=1;frames.push(reach);room[0]=1;
+  const discs=[],walls=[];
+  const disc=R=>discs[R]||=(()=>{const o=[];for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++)if((x||y)&&x*x+y*y<=R*R)o.push([x,y]);return o})();
+  const moves=[0];
+  for(let f=1;f<=steps;f++){
+    if(f%20===0){await labPause();if(job!==BP.job)return null}
+    const blocked=new Uint8Array(cells);
+    for(let half=0;half<2;half++){
+      world.step(BP_HOME);
+      for(const b of world.bullets){
+        const R=b.r+hit+margin,x0=Math.max(0,Math.floor((Math.min(b.x,b.px)-R)/BP_CELL)),x1=Math.min(BP_C-1,Math.floor((Math.max(b.x,b.px)+R)/BP_CELL)),y0=Math.max(0,Math.floor((Math.min(b.y,b.py)-R)/BP_CELL)),y1=Math.min(BP_R-1,Math.floor((Math.max(b.y,b.py)+R)/BP_CELL));
+        const dx=b.x-b.px,dy=b.y-b.py,len=dx*dx+dy*dy||1;
+        for(let r=y0;r<=y1;r++)for(let c=x0;c<=x1;c++){
+          const x=(c+.5)*BP_CELL-b.px,y=(r+.5)*BP_CELL-b.py,k=Math.max(0,Math.min(1,(x*dx+y*dy)/len));
+          if((x-dx*k)**2+(y-dy*k)**2<R*R)blocked[r*BP_C+c]=1;
+        }
+      }
+    }
+    peak=Math.max(peak,world.bullets.length);
+    budget+=speed/30/BP_CELL;const R=Math.floor(budget);budget-=R;moves.push(R);gone+=R;while(open<far.length&&far[open]<=gone)open++;
+    const next=new Uint8Array(cells),off=disc(R);let count=0;
+    for(let r=0;r<BP_R;r++)for(let c=0;c<BP_C;c++){
+      const i=r*BP_C+c;
+      if(!reach[i]||blocked[i])continue;
+      next[i]=1;
+      if(R&&!(c&&r&&c<BP_C-1&&r<BP_R-1&&[i-1,i+1,i-BP_C,i+BP_C].every(j=>reach[j]&&!blocked[j])))
+        for(const [x,y] of off)if(inside(c+x,r+y))next[(r+y)*BP_C+c+x]=1;
+    }
+    for(let i=0;i<cells;i++){if(blocked[i])next[i]=0;count+=next[i]}
+    frames.push(next);walls[f]=blocked;reach=next;room[f]=Math.min(1,count/open);
+    if(room[f]<tight){tight=room[f];tightAt=f}
+    if(!count){failed=f;break}
+  }
+  /* walk back from the end, staying as deep inside the safe area as possible */
+  let path=null;
+  if(failed<0){
+    const depth=(g,c,r)=>{let d=0;for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)if(c+x>=0&&r+y>=0&&c+x<BP_C&&r+y<BP_R)d+=g[(r+y)*BP_C+c+x];return d};
+    const end=frames[steps];let c=0,r=0,best=-Infinity;
+    for(let y=0;y<BP_R;y++)for(let x=0;x<BP_C;x++)if(end[y*BP_C+x]){const v=depth(end,x,y)-Math.hypot(x*BP_CELL-BP_HOME.x,y*BP_CELL-BP_HOME.y)*.03;if(v>best){best=v;c=x;r=y}}
+    path=[];
+    for(let f=steps;f>=0;f--){
+      path[f]={x:(c+.5)*BP_CELL,y:(r+.5)*BP_CELL};
+      if(!f)break;
+      const g=frames[f-1],shut=walls[f];let bc=c,br=r,top=-Infinity;
+      for(const [x,y] of [[0,0],...disc(moves[f])]){
+        const C=c+x,Q=r+y;if(C<0||Q<0||C>=BP_C||Q>=BP_R||!g[Q*BP_C+C]||shut[Q*BP_C+C])continue;
+        const v=depth(g,C,Q)-Math.hypot(x,y)*.4-Math.hypot(C*BP_CELL-BP_HOME.x,Q*BP_CELL-BP_HOME.y)*.02;if(v>top){top=v;bc=C;br=Q}
+      }
+      c=bc;r=br;
+    }
+  }
+  return {path,failed,room,steps:failed<0?steps:failed,total:steps,tight,tightAt,peak,aimed:layers.some(l=>l.aim)};
+}
+const bpLimits=()=>({speed:Math.max(20,Math.min(600,num('bpSpeed',170))),hit:Math.max(1,Math.min(20,num('bpHit',3))),time:Math.max(3,Math.min(20,num('bpTime',10)))});
+async function bpCheck(){
+  const job=++BP.job;
+  $('bpResult').textContent='Checking';
+  const r=await bpSolve(BP.layers,bpLimits(),job);
+  if(!r||job!==BP.job)return;
+  BP.check=r;
+  const at=r.tightAt/30,pct=r.tight*100;
+  $('bpResult').textContent=r.path?'Safe path':r.unsure?'Too tight':'No path';
+  $('bpTight').textContent=r.path||r.unsure?at.toFixed(1)+' s':(r.failed/30).toFixed(1)+' s';
+  $('bpPeak').textContent=r.peak;
+  $('bpStatus').textContent=(r.path
+    ?`A player moving at ${bpLimits().speed} px/s can survive ${r.total/30} seconds. The least room is at ${at.toFixed(1)} s, when bullets close off ${pct<1?'over 99':Math.round(100-pct)}% of the places the player could be${pct<8?', so expect it to feel brutal':''}.`
+    :r.unsure?`There are gaps, but no path that a player at ${bpLimits().speed} px/s could follow without a hit. The least room is at ${at.toFixed(1)} s. Widen the gaps a little.`
+    :`No safe path found: every reachable spot is hit by ${(r.failed/30).toFixed(1)} s. Leave a gap, slow the bullets down, or give the player more speed.`)
+    +(r.aimed?' Aimed bullets are checked against the starting spot, since they follow wherever the player goes.':'')
+    +` Pool at least ${Math.ceil(r.peak*1.15/10)*10} bullets.`;
+  bpStart();bpDraw();
+}
+const bpCheckSoon=labDebounce(bpCheck,220);
+function bpStart(){
+  BP.run=bpWorld(BP.layers);BP.player={...BP_HOME};BP.target=null;BP.hits=0;BP.safe=0;BP.rest=0;
+  $('bpHits').textContent='0';
+}
+function bpLoad(key){
+  BP.layers=BP_PRESETS[key][1].map(l=>({...BP_BASE,...l}));BP.pick=0;bpEditor();bpStart();bpDraw();bpCheck();
+}
+function bpEditor(){
+  waveSelect('bpLayer',BP.layers.map((l,i)=>[i,`Layer ${i+1}`]),BP.pick);
+  const l=BP.layers[BP.pick],cells=BP_FIELDS.map(([k,name,min,max,step])=>`<label class="f">${name}<input type="number" data-bp="${k}" min="${min}" max="${max}" step="${step}" value="${l[k]}"></label>`);
+  let html='';for(let i=0;i<cells.length;i+=2)html+=`<div class="row">${cells[i]}${cells[i+1]}</div>`;
+  $('bpEdit').innerHTML=html+`<p class="hint">A fan of 360 is a full ring. Zero shots per burst means steady fire.</p><label class="ck"><input type="checkbox" data-bp="aim"${l.aim?' checked':''}>Aim at the player</label>
+    <div class="bp-colours" role="group" aria-label="Bullet colour">${BP_COLOURS.map((c,i)=>`<button type="button" data-colour="${i}" aria-pressed="${i===l.colour}" aria-label="Colour ${i+1}" style="background:${c}"></button>`).join('')}</div>`;
+  $('bpDel').disabled=BP.layers.length<2;$('bpAdd').disabled=$('bpCopy').disabled=BP.layers.length>5;
+}
+function bpBullets(g,bullets,layers){
+  for(const b of bullets){g.fillStyle=BP_COLOURS[layers[b.layer]?.colour??0];g.beginPath();g.arc(b.x,b.y,b.r+1,0,7);g.fill()}
+  g.fillStyle='#fff';for(const b of bullets){g.beginPath();g.arc(b.x,b.y,b.r*.55,0,7);g.fill()}
+}
+function bpPaint(g){
+  const {run,player}=BP,hit=bpLimits().hit;
+  g.fillStyle='#151024';g.fillRect(0,0,BP_W,BP_H);
+  g.fillStyle='#ffffff14';for(let i=0;i<40;i++)g.fillRect(i*97%BP_W,(i*61+run.t*(14+i%3*8))%BP_H,2,2);
+  g.fillStyle='#ff5a4e';g.fillRect(BP_AT.x-13,BP_AT.y-9,26,18);g.fillStyle='#ffd23f';g.fillRect(BP_AT.x-5,BP_AT.y-14,10,8);g.fillStyle='#1a1326';g.fillRect(BP_AT.x-8,BP_AT.y-3,5,5);g.fillRect(BP_AT.x+3,BP_AT.y-3,5,5);
+  bpBullets(g,run.bullets,BP.layers);
+  const hurt=BP.safe>0&&Math.floor(BP.safe*20)%2;
+  g.globalAlpha=hurt?.35:1;
+  g.fillStyle='#8fd6ff';g.beginPath();g.moveTo(player.x,player.y-13);g.lineTo(player.x+10,player.y+10);g.lineTo(player.x-10,player.y+10);g.fill();
+  g.globalAlpha=1;g.fillStyle='#fff';g.beginPath();g.arc(player.x,player.y,hit+1,0,7);g.fill();g.fillStyle='#e0245e';g.beginPath();g.arc(player.x,player.y,hit,0,7);g.fill();
+}
+function bpDraw(){
+  if(!BP.run)return;
+  const {g,w}=labCanvas($('bpView'),w=>w*BP_H/BP_W,390);
+  g.scale(w/BP_W,w/BP_W);bpPaint(g);
+  bpDrawRoom();
+}
+function bpDrawRoom(){
+  const r=BP.check,theme=waveTheme('bullets'),{g,w,h}=labCanvas($('bpRoom'),96),x=10,W=w-20,y=24,H=h-34;
+  g.fillStyle=theme.bg;g.fillRect(0,0,w,h);
+  g.fillStyle=theme.ink;g.fillText('Room to move, compared with an empty field',x,15);
+  if(!r)return;
+  g.fillStyle=theme.accent;g.beginPath();g.moveTo(x,y+H);
+  for(let f=0;f<=r.steps;f++)g.lineTo(x+f/r.total*W,y+H-r.room[f]*H);
+  g.lineTo(x+r.steps/r.total*W,y+H);g.fill();
+  if(!r.path&&!r.unsure){g.fillStyle='#e0245e';g.fillRect(x+r.failed/r.total*W-1,y,3,H);g.fillStyle=theme.ink;const right=r.failed/r.total>.7;g.textAlign=right?'right':'left';g.fillText('Nowhere left',x+r.failed/r.total*W+(right?-6:8),y+16);g.textAlign='left'}
+  g.fillStyle=theme.ink;g.fillRect(x+Math.min(1,BP.run.t*30/r.total)*W-1,y-2,2,H+2);
+}
+function bpAdvance(){
+  const {run,player:p,keys:k}=BP,{speed,hit}=bpLimits(),has=(...names)=>names.some(n=>k.has(n)),step=speed*BP_STEP;
+  run.step(BP.auto?BP_HOME:p);
+  const path=BP.check?.path;
+  if(BP.auto){
+    if(path)Object.assign(p,path[Math.min(path.length-1,Math.round(run.t/BP_STEP))]);
+  }else{
+    let x=has('d','arrowright')-has('a','arrowleft'),y=has('s','arrowdown')-has('w','arrowup'),n=Math.hypot(x,y);
+    if(n){x=x/n*step;y=y/n*step}
+    else if(BP.target){x=BP.target.x-p.x;y=BP.target.y-p.y;n=Math.hypot(x,y);if(n>step){x=x/n*step;y=y/n*step}}
+    p.x=Math.max(hit,Math.min(BP_W-hit,p.x+x));p.y=Math.max(hit,Math.min(BP_H-hit,p.y+y));
+  }
+  BP.safe=Math.max(0,BP.safe-BP_STEP);
+  if(!BP.safe&&run.bullets.some(b=>(b.x-p.x)**2+(b.y-p.y)**2<(b.r+hit)**2)){BP.hits++;BP.safe=1;$('bpHits').textContent=BP.hits}
+  if(run.t>=bpLimits().time)bpStart();
+}
+function bpTick(ts){
+  if(!BP.run||!BP.playing){BP.last=ts;return}
+  BP.rest+=Math.min(.1,(ts-BP.last)/1000);BP.last=ts;
+  let moved=false;
+  while(BP.rest>=BP_STEP){BP.rest-=BP_STEP;bpAdvance();moved=true}
+  if(moved)bpDraw();
+}
+function bpButtons(){$('bpView').classList.toggle('taken',!BP.auto);$('bpPlay').textContent=BP.playing?'Pause':'Play';$('bpAuto').setAttribute('aria-pressed',BP.auto)}
+function bpTake(){if(BP.auto){BP.auto=false;bpStart()}BP.playing=true;bpButtons()}
+$('bpPreset').innerHTML=Object.entries(BP_PRESETS).map(([k,[name]])=>`<option value="${k}">${name}</option>`).join('');
+$('bpPreset').addEventListener('change',()=>bpLoad($('bpPreset').value));
+$('bpLayer').addEventListener('change',()=>{BP.pick=+$('bpLayer').value;bpEditor()});
+function bpInsert(layer){BP.layers.push(layer);BP.pick=BP.layers.length-1;bpEditor();bpCheck()}
+$('bpAdd').onclick=()=>bpInsert({...BP_BASE,colour:BP.layers.length%BP_COLOURS.length});
+$('bpCopy').onclick=()=>{const l=BP.layers[BP.pick];bpInsert({...l,colour:(l.colour+1)%BP_COLOURS.length,spin:-l.spin,turn:-l.turn})};
+$('bpDel').onclick=()=>{BP.layers.splice(BP.pick,1);BP.pick=Math.max(0,BP.pick-1);bpEditor();bpCheck()};
+$('bpEdit').addEventListener('input',e=>{
+  const k=e.target.dataset.bp,l=BP.layers[BP.pick];if(!k)return;
+  if(k==='aim')l.aim=e.target.checked;
+  else{const [,,min,max,step]=BP_FIELDS.find(f=>f[0]===k),v=parseFloat(e.target.value);if(!Number.isFinite(v))return;l[k]=Math.max(min,Math.min(max,step===1?Math.round(v):v))}
+  bpCheckSoon();
+});
+$('bpEdit').addEventListener('click',e=>{const b=e.target.closest('[data-colour]');if(!b)return;BP.layers[BP.pick].colour=+b.dataset.colour;$('bpEdit').querySelectorAll('[data-colour]').forEach(x=>x.setAttribute('aria-pressed',x===b));bpDraw()});
+for(const id of ['bpSpeed','bpHit','bpTime'])$(id).addEventListener('input',bpCheckSoon);
+$('bpPlay').onclick=()=>{BP.playing=!BP.playing;bpButtons()};
+$('bpRestart').onclick=()=>{bpStart();bpDraw()};
+$('bpAuto').onclick=()=>{BP.auto=!BP.auto;BP.keys.clear();bpStart();bpButtons();bpDraw()};
+$('bpView').addEventListener('keydown',e=>{
+  const key=e.key.toLowerCase();
+  if(!/^(arrow(up|down|left|right)|[wasd])$/.test(key)||e.ctrlKey||e.metaKey||e.altKey)return;
+  e.preventDefault();e.stopPropagation();bpTake();BP.target=null;BP.keys.add(key);
+});
+$('bpView').addEventListener('keyup',e=>BP.keys.delete(e.key.toLowerCase()));
+$('bpView').addEventListener('blur',()=>BP.keys.clear());
+$('bpView').addEventListener('pointerdown',e=>{const c=$('bpView');c.focus({preventScroll:true});c.setPointerCapture(e.pointerId);bpTake();BP.target=labPoint(c,e,BP_W,BP_H)});
+$('bpView').addEventListener('pointermove',e=>{if(!BP.auto&&(e.pointerType==='mouse'||e.buttons))BP.target=labPoint($('bpView'),e,BP_W,BP_H)});
+const bpSpec=()=>({field:[BP_W,BP_H],emitter:[BP_AT.x,BP_AT.y],step_seconds:'1/60',layers:BP.layers.map(l=>({bullets:l.arms,spread:l.spread,interval:l.gap,speed:l.speed,acceleration:l.accel,spin:l.spin,sway:l.sway,curve:l.turn,burst:l.shots,pause:l.rest,delay:l.delay,radius:l.size,aimed:l.aim,color:BP_COLOURS[l.colour]}))});
+const BP_GODOT=`extends Node2D
+## Plays bullet_pattern.json from this node's position and draws the bullets.
+## Set target to the player for aimed layers and hits. Call start() to begin again.
+
+signal player_hit
+
+@export_file("*.json") var pattern_path := "res://bullet_pattern.json"
+@export var target: Node2D
+@export var target_radius := 3.0
+@export var bounds := Rect2(-180, -92, 360, 480) ## Bullets are removed 40 px outside this area.
+@export var autostart := true
+
+const STEP := 1.0 / 60.0
+var bullets: Array[Dictionary] = []
+var running := false
+var time := 0.0
+var _layers: Array = []
+var _next: Array[int] = []
+var _rest := 0.0
+
+func _ready() -> void:
+	var data = JSON.parse_string(FileAccess.get_file_as_string(pattern_path))
+	if data is Dictionary:
+		_layers = data.layers
+	if autostart:
+		start()
+
+func start() -> void:
+	bullets.clear()
+	_next.assign(_layers.map(func(_layer): return 0))
+	time = 0.0
+	_rest = 0.0
+	running = true
+
+func _physics_process(delta: float) -> void:
+	if not running:
+		return
+	_rest += delta
+	while _rest >= STEP - 0.000001:
+		_rest -= STEP
+		advance()
+	queue_redraw()
+
+func advance() -> void:
+	time += STEP
+	var area := bounds.grow(40.0)
+	var aim := target.global_position - global_position if target else Vector2.DOWN
+	var hit := false
+	var alive: Array[Dictionary] = []
+	for b in bullets:
+		b.angle += b.curve * STEP
+		b.speed = maxf(12.0, b.speed + b.acceleration * STEP)
+		b.position += Vector2.from_angle(b.angle) * b.speed * STEP
+		b.age += STEP
+		if b.age < 16.0 and area.has_point(b.position):
+			alive.append(b)
+			if target and b.position.distance_to(aim) < b.radius + target_radius:
+				hit = true
+	bullets = alive
+	for i in _layers.size():
+		var layer: Dictionary = _layers[i]
+		while float(layer.delay) + _shot_time(layer, _next[i]) <= time + 0.000000001:
+			_fire(layer, _shot_time(layer, _next[i]), aim)
+			_next[i] += 1
+	if hit:
+		player_hit.emit()
+
+func _shot_time(layer: Dictionary, shot: int) -> float:
+	var burst := int(layer.burst)
+	if burst == 0:
+		return shot * float(layer.interval)
+	@warning_ignore("integer_division")
+	return (shot / burst) * (burst * float(layer.interval) + float(layer.pause)) + (shot % burst) * float(layer.interval)
+
+func _fire(layer: Dictionary, at: float, aim: Vector2) -> void:
+	var middle := aim.angle() if layer.aimed else PI / 2.0
+	middle += deg_to_rad(float(layer.spin) * at + float(layer.sway) * sin(at * PI / 2.0))
+	var count := int(layer.bullets)
+	var spread := float(layer.spread)
+	for k in count:
+		var offset := 0.0
+		if spread >= 360.0:
+			offset = k * 360.0 / count
+		elif count > 1:
+			offset = -spread / 2.0 + k * spread / (count - 1)
+		bullets.append({"position": Vector2.ZERO, "angle": middle + deg_to_rad(offset), "speed": float(layer.speed),
+			"acceleration": float(layer.acceleration), "curve": deg_to_rad(float(layer.curve)), "radius": float(layer.radius),
+			"color": Color(layer.color), "age": 0.0})
+
+func _draw() -> void:
+	for b in bullets:
+		draw_circle(b.position, b.radius + 1.0, b.color)
+		draw_circle(b.position, b.radius * 0.55, Color.WHITE)
+`;
+const BP_UNITY=`using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+// Plays bullet_pattern.json from this object. Assign the JSON, a round sprite for the bullets, and the player.
+// The pattern is in pixels with y down; pixelsPerUnit and the minus sign below turn it into Unity units with y up.
+public class BulletPattern : MonoBehaviour
+{
+    [Serializable] public class Layer { public int bullets, burst; public float spread, speed, acceleration, spin, sway, curve, radius; public double interval, pause, delay; public bool aimed; public string color; }
+    [Serializable] public class Pattern { public Layer[] layers; }
+    public class Bullet { public Vector2 position; public float angle, speed, acceleration, curve, radius, age; public Color color; public SpriteRenderer view; }
+
+    public TextAsset json;
+    public Sprite bulletSprite;
+    public Transform target;
+    public float targetRadius = 3f;
+    public float pixelsPerUnit = 100f;
+    public Rect bounds = new Rect(-180, -92, 360, 480); // pixels around the emitter; bullets go 40 px outside it
+    public event Action PlayerHit;
+    public readonly List<Bullet> Bullets = new List<Bullet>();
+
+    const float Step = 1f / 60f;
+    readonly Stack<SpriteRenderer> pool = new Stack<SpriteRenderer>();
+    Pattern pattern;
+    int[] next;
+    double time, rest;
+
+    void Start() { Load(json.text); }
+
+    public void Load(string text)
+    {
+        pattern = JsonUtility.FromJson<Pattern>(text);
+        next = new int[pattern.layers.Length];
+        time = rest = 0;
+        foreach (var b in Bullets) Recycle(b);
+        Bullets.Clear();
+    }
+
+    void Update()
+    {
+        if (pattern == null) return;
+        rest += Time.deltaTime;
+        while (rest >= Step) { rest -= Step; Advance(); }
+        foreach (var b in Bullets)
+            if (b.view != null) b.view.transform.localPosition = new Vector3(b.position.x, -b.position.y, 0) / pixelsPerUnit;
+    }
+
+    public void Advance()
+    {
+        time += 1.0 / 60.0;
+        Vector2 aim = Vector2.up; // y is down here, so this points down the screen
+        if (target != null) { Vector3 local = transform.InverseTransformPoint(target.position) * pixelsPerUnit; aim = new Vector2(local.x, -local.y); }
+        bool hit = false;
+        for (int i = Bullets.Count - 1; i >= 0; i--)
+        {
+            var b = Bullets[i];
+            b.angle += b.curve * Step;
+            b.speed = Mathf.Max(12f, b.speed + b.acceleration * Step);
+            b.position += new Vector2(Mathf.Cos(b.angle), Mathf.Sin(b.angle)) * b.speed * Step;
+            b.age += Step;
+            bool inside = b.position.x > bounds.xMin - 40 && b.position.x < bounds.xMax + 40 && b.position.y > bounds.yMin - 40 && b.position.y < bounds.yMax + 40;
+            if (b.age >= 16f || !inside) { Recycle(b); Bullets.RemoveAt(i); continue; }
+            if (target != null && Vector2.Distance(b.position, aim) < b.radius + targetRadius) hit = true;
+        }
+        for (int i = 0; i < next.Length; i++)
+        {
+            var layer = pattern.layers[i];
+            while (layer.delay + ShotTime(layer, next[i]) <= time + 1e-9) { Fire(layer, ShotTime(layer, next[i]), aim); next[i]++; }
+        }
+        if (hit) PlayerHit?.Invoke();
+    }
+
+    static double ShotTime(Layer l, int shot) => l.burst == 0 ? shot * l.interval
+        : (shot / l.burst) * (l.burst * l.interval + l.pause) + (shot % l.burst) * l.interval;
+
+    void Fire(Layer l, double at, Vector2 aim)
+    {
+        float middle = l.aimed ? Mathf.Atan2(aim.y, aim.x) : Mathf.PI / 2f;
+        middle += (float)(l.spin * at + l.sway * Math.Sin(at * Math.PI / 2)) * Mathf.Deg2Rad;
+        ColorUtility.TryParseHtmlString(l.color, out Color color);
+        for (int k = 0; k < l.bullets; k++)
+        {
+            float offset = l.spread >= 360f ? k * 360f / l.bullets : l.bullets == 1 ? 0f : -l.spread / 2f + k * l.spread / (l.bullets - 1);
+            var b = new Bullet { angle = middle + offset * Mathf.Deg2Rad, speed = l.speed, acceleration = l.acceleration, curve = l.curve * Mathf.Deg2Rad, radius = l.radius, color = color };
+            Show(b);
+            Bullets.Add(b);
+        }
+    }
+
+    void Show(Bullet b)
+    {
+        if (bulletSprite == null) return;
+        var view = pool.Count > 0 ? pool.Pop() : new GameObject("Bullet").AddComponent<SpriteRenderer>();
+        view.gameObject.SetActive(true);
+        view.transform.SetParent(transform, false);
+        view.sprite = bulletSprite;
+        view.color = b.color;
+        view.transform.localPosition = Vector3.zero;
+        view.transform.localScale = Vector3.one * (b.radius * 2f / pixelsPerUnit / bulletSprite.bounds.size.x);
+        b.view = view;
+    }
+
+    void Recycle(Bullet b) { if (b.view != null) { b.view.gameObject.SetActive(false); pool.Push(b.view); b.view = null; } }
+}
+`;
+$('bpJSON').onclick=()=>save('bullet_pattern.json',waveJSON(bpSpec()));
+$('bpZip').onclick=async()=>{const godot=$('bpEngine').value==='godot';save(`bullet_pattern_${$('bpEngine').value}.zip`,await zip([{name:'bullet_pattern.json',data:waveJSON(bpSpec())},{name:godot?'bullet_pattern.gd':'BulletPattern.cs',data:godot?BP_GODOT:BP_UNITY},{name:'README.txt',data:`Put the emitter where the enemy is. In the designer it sits at (${BP_AT.x}, ${BP_AT.y}) on a ${BP_W} x ${BP_H} px field with the player starting at (${BP_HOME.x}, ${BP_HOME.y}).\n${BP.check?`Most bullets at once: ${BP.check.peak}.\n`:''}`}]))};
+$('bpPNG').onclick=async()=>{const c=mk(BP_W*3,BP_H*3),g=c.getContext('2d');g.scale(3,3);bpPaint(g);save('bullet_pattern.png',await toBlob(c))};
+
+/* ---------- save migration checker ---------- */
+/* Paths are lists of keys. '[]' means every item of a list. */
+const SV={old:null,fresh:null,plan:[],result:null,ready:false};
+const SV_OLD={version:1,player_name:'Mossy',hp:42,gold:1250,level:'7',position:[128,64],stats:{str:5,agility:8},inventory:[{id:'potion',count:3},{id:'iron_sword',count:1,rarity:2}],quests_done:['find_cat','old_mill'],debug_mode:false,settings:{music:.8,sfx:1}};
+const SV_NEW={version:2,player:{name:'Fern',health:80,position:{x:210,y:96}},coins:300,level:9,attributes:{strength:6,agility:9,luck:3},inventory:[{item_id:'potion',amount:2,rarity:1,equipped:false},{item_id:'bow',amount:1,rarity:3,equipped:true}],quests_done:['find_cat'],settings:{music:.5,sfx:.7,subtitles:true}};
+const svType=v=>v===null?'empty':Array.isArray(v)?'list':typeof v==='object'?'group':typeof v==='boolean'?'yes/no':typeof v==='string'?'text':'number';
+const svShow=path=>path.reduce((s,k)=>k==='[]'?s+'[]':s?s+'.'+k:k,'');
+const svSame=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const svWords=k=>k.replace(/([a-z0-9])([A-Z])/g,'$1_$2').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+const SV_ALIKE=[['hp','health','life','hitpoints'],['gold','coins','coin','money','cash','currency'],['pos','position','location'],['lvl','level'],['xp','exp','experience'],['inv','inventory','items','bag'],
+  ['count','amount','qty','quantity','num'],['str','strength'],['agi','agility'],['dex','dexterity'],['int','intelligence'],['stats','attributes'],['mp','mana'],['max','maximum'],['vol','volume'],['id','key'],['time','playtime'],['score','points']];
+const svCanon=new Map(SV_ALIKE.flatMap(group=>group.map(word=>[word,group[0]])));
+function svEdit(a,b){let row=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const next=[i];for(let j=1;j<=b.length;j++)next[j]=Math.min(row[j]+1,next[j-1]+1,row[j-1]+(a[i-1]===b[j-1]?0:1));row=next}return row[b.length]}
+/* 0 to 1: how likely two field names mean the same thing */
+function svAlike(a,b){
+  const A=svWords(a).map(w=>svCanon.get(w)||w),B=svWords(b).map(w=>svCanon.get(w)||w),x=A.join(''),y=B.join('');
+  if(x===y)return 1;
+  const shared=A.filter(w=>B.includes(w)).length*2/(A.length+B.length),letters=1-svEdit(x,y)/Math.max(x.length,y.length,1);
+  return Math.max(shared*.9,letters);
+}
+/* every value found at one place in the save; lists are merged, so all items count */
+const svKeys=values=>[...new Set(values.flatMap(Object.keys))];
+const svAt=(values,key)=>values.filter(v=>Object.hasOwn(v,key)).map(v=>v[key]);
+const svKind=values=>{const v=values.find(v=>v!==null);return v===undefined?'empty':svType(v)};
+function svGuess(aKey,aValues,bKey,bValues){
+  const ta=svKind(aValues),tb=svKind(bValues);
+  let s=svAlike(aKey,bKey);
+  if(ta!==tb)s-=['number','text','yes/no'].includes(ta)&&['number','text','yes/no'].includes(tb)?.2:.45;
+  else if(ta==='group'){const A=svKeys(aValues.filter(Boolean)),B=svKeys(bValues.filter(Boolean));s+=.5*A.filter(k=>B.some(q=>svAlike(k,q)>.8)).length/Math.max(1,A.length,B.length)}
+  else if(ta==='text'&&svSame(aValues[0],bValues[0])&&String(aValues[0]).length>2)s+=.35;
+  return Math.min(1,s);
+}
+function svDiff(oldSave,newSave,skip){
+  const renames=[],converts=[],gone=[],added=[];
+  const compare=(a,b,path)=>{
+    const ta=svKind(a),tb=svKind(b);
+    if(ta==='empty'||tb==='empty')return;
+    if(ta!==tb){converts.push({kind:'convert',path,from:ta,to:tb,value:b.find(v=>v!==null),old:a});return}
+    if(ta==='list'){const x=a.filter(Array.isArray).flat(),y=b.filter(Array.isArray).flat();if(x.length&&y.length)compare(x,y,[...path,'[]']);return}
+    if(ta!=='group')return;
+    a=a.filter(v=>svType(v)==='group');b=b.filter(v=>svType(v)==='group');
+    const A=svKeys(a).filter(k=>path.length||k!==skip),B=svKeys(b).filter(k=>path.length||k!==skip);
+    let left=A.filter(k=>!B.includes(k)),right=B.filter(k=>!A.includes(k));
+    for(const k of B.filter(k=>A.includes(k))){
+      if(path.includes('[]')&&svAt(a,k).length<a.length&&svAt(b,k).length===b.length)added.push({path:[...path,k],values:svAt(b,k),some:true});
+      compare(svAt(a,k),svAt(b,k),[...path,k]);
+    }
+    const pairs=left.flatMap(x=>right.map(y=>({x,y,score:svGuess(x,svAt(a,x),y,svAt(b,y))}))).filter(p=>p.score>=.62).sort((p,q)=>q.score-p.score);
+    for(const {x,y,score} of pairs){
+      if(!left.includes(x)||!right.includes(y))continue;
+      left=left.filter(k=>k!==x);right=right.filter(k=>k!==y);
+      renames.push({kind:'rename',from:[...path,x],path:[...path,y],score,value:svAt(b,y)[0],old:svAt(a,x)});
+      compare(svAt(a,x),svAt(b,y),[...path,y]);
+    }
+    for(const k of left)gone.push({path:[...path,k],values:svAt(a,k)});
+    for(const k of right)added.push({path:[...path,k],values:svAt(b,k)});
+  };
+  compare([oldSave],[newSave],[]);
+  /* what is left may have moved into, or out of, a group. Look one group deep on either side. */
+  const inside=list=>list.flatMap(e=>[e,...(svKind(e.values)==='group'?svKeys(e.values.filter(Boolean)).map(k=>({path:[...e.path,k],values:svAt(e.values.filter(Boolean),k),parent:e})):[])]);
+  const list=path=>svShow(path.slice(0,path.lastIndexOf('[]')+1)),from=inside(gone),to=inside(added),used=new Set();
+  const parentWord=e=>e.path.length>1?e.path[e.path.length-2]+'_'+e.path[e.path.length-1]:e.path[e.path.length-1];
+  const moves=from.flatMap(a=>to.filter(b=>list(a.path)===list(b.path)&&(a.parent||b.parent)).map(b=>({a,b,score:Math.max(svGuess(a.path.at(-1),a.values,b.path.at(-1),b.values),svGuess(parentWord(a),a.values,parentWord(b),b.values),svGuess(a.path.at(-1),a.values,parentWord(b),b.values),svGuess(parentWord(a),a.values,b.path.at(-1),b.values))})))
+    .filter(m=>m.score>=(m.a.path.at(-1)===m.b.path.at(-1)?.5:.75)).sort((p,q)=>q.score-p.score);
+  const taken=e=>used.has(e)||(e.parent&&used.has(e.parent))||[...used].some(u=>u.parent===e);
+  for(const {a,b,score} of moves){
+    if(taken(a)||taken(b))continue;
+    used.add(a);used.add(b);
+    renames.push({kind:'rename',from:a.path,path:b.path,score,value:b.values[0],old:a.values,moved:true});
+    compare(a.values,b.values,b.path);
+  }
+  const drops=gone.filter(e=>!used.has(e)).map(e=>({e,rest:svKind(e.values)==='group'?svKeys(e.values.filter(Boolean)).filter(k=>![...used].some(u=>u.parent===e&&u.path.at(-1)===k)):[1]}))
+    .map(({e,rest})=>({kind:'drop',path:e.path,old:e.values,empty:!rest.length}));
+  const adds=added.filter(e=>!used.has(e)&&!(svKind(e.values)==='group'&&svKeys(e.values).every(k=>[...used].some(u=>u.parent===e&&u.path.at(-1)===k))))
+    .map(e=>({kind:'add',path:e.path,value:e.values.find(v=>v!==null)??null,some:e.some}));
+  return [...renames,...converts,...adds,...drops];
+}
+const SV_SIMPLE=new Set(['number','text','yes/no']);
+const svCanConvert=(from,to)=>(SV_SIMPLE.has(from)&&SV_SIMPLE.has(to))||(to==='list'&&SV_SIMPLE.has(from));
+const svPairKeys=c=>c.from==='list'&&c.to==='group'&&c.value&&c.old.every(v=>Array.isArray(v)&&v.length===Object.keys(c.value).length&&v.every((x,i)=>svType(x)===svType(Object.values(c.value)[i])))?Object.keys(c.value):null;
+const svUnique=path=>/^(id|uid|uuid|guid)$|_(uid|uuid|guid)$/i.test(path.at(-1))||(path.length===1&&/_id$|[a-z]Id$/.test(path[0]));
+/* the choices offered for each kind of change; the first one is used until the player picks another */
+function svChoices(c){
+  if(c.kind==='rename')return[['move','Keep the value'],['fresh','Not the same: use the new value']];
+  if(c.kind==='add')return[['fill','Fill in this value']];
+  if(c.kind==='drop')return[['drop','Delete it'],['keep','Leave it in the save']];
+  return[...(svCanConvert(c.from,c.to)&&(c.to!=='list'||!c.value?.length||c.value.every(v=>svType(v)===c.from))?[['convert','Convert the old value']]:[]),...(svPairKeys(c)?[['named','Turn items into '+svPairKeys(c).join(', ')]]:[]),c.path.at(-1)==='[]'?['empty','Empty the list']:['replace','Replace with this value']];
+}
+/* The plan as plain steps. The exported code runs the same list in the same order. */
+function svSteps(plan=SV.plan){
+  const moves=[],fresh=[],late=[],drops=[];
+  for(const c of plan){
+    if(c.action==='move')moves.push({op:'move',from:c.from,to:c.path});
+    else if(c.action==='fresh'){fresh.push({op:'drop',path:c.from});late.push({op:'fill',path:c.path,value:c.value})}
+    else if(c.action==='convert')moves.push({op:'convert',path:c.path,to:c.to});
+    else if(c.action==='named')moves.push({op:'name_items',path:c.path,keys:svPairKeys(c)});
+    else if(c.action==='replace')moves.push({op:'set',path:c.path,value:c.value});
+    else if(c.action==='empty')moves.push({op:'set',path:c.path.slice(0,-1),value:[]});
+    else if(c.action==='fill')late.push({op:'fill',path:c.path,value:c.value});
+    else if(c.action==='drop')drops.push({op:'drop',path:c.path});
+  }
+  return [...moves,...fresh,...late,...drops];
+}
+function svConvert(v,to){
+  if(to==='text')return v===null?'':String(v);
+  if(to==='number'){const n=typeof v==='boolean'?+v:parseFloat(v);return Number.isFinite(n)?n:0}
+  if(to==='yes/no')return typeof v==='string'?!/^(|0|no|false|off)$/i.test(v.trim()):!!v;
+  return [v];
+}
+/* Walks to every place a step applies to. Items of a plain list ("[]" last) are converted in place. */
+function svVisit(node,path,at,last,step){
+  if(at>last){if(node&&svType(node)==='group'&&at<path.length)svStep(node,path.slice(at),step,last+1)}
+  else if(path[at]==='[]'){
+    if(!Array.isArray(node))return;
+    if(at===path.length-1){if(step.op==='convert')node.forEach((v,i)=>{node[i]=svConvert(v,step.to)})}
+    else node.forEach(item=>svVisit(item,path,at+1,last,step));
+  }else if(node&&svType(node)==='group'&&Object.hasOwn(node,path[at]))svVisit(node[path[at]],path,at+1,last,step);
+}
+const svParent=(node,keys,make)=>{for(const k of keys.slice(0,-1)){if(svType(node[k]??null)!=='group'){if(!make)return null;node[k]={}}node=node[k]}return node};
+function svFill(node,key,value){
+  if(!Object.hasOwn(node,key)||node[key]===null)node[key]=structuredClone(value);
+  else if(svType(value)==='group'&&svType(node[key])==='group')for(const k of Object.keys(value))svFill(node[key],k,value[k]);
+}
+function svStep(node,keys,s,cut){
+  const key=keys.at(-1),parent=svParent(node,keys,s.op==='fill'||s.op==='set');
+  if(!parent)return;
+  if(s.op==='fill'){svFill(parent,key,s.value);return}
+  if(s.op==='set'){parent[key]=structuredClone(s.value);return}
+  if(!Object.hasOwn(parent,key))return;
+  if(s.op==='drop')delete parent[key];
+  else if(s.op==='convert')parent[key]=svConvert(parent[key],s.to);
+  else if(s.op==='name_items'){if(Array.isArray(parent[key]))parent[key]=Object.fromEntries(s.keys.map((k,i)=>[k,parent[key][i]??null]))}
+  else{const value=parent[key],to=s.to.slice(cut);delete parent[key];svParent(node,to,true)[to.at(-1)]=value}
+}
+function svApply(save,steps){
+  const root=structuredClone(save);
+  for(const s of steps){const path=s.op==='move'?s.from:s.path;svVisit(root,path,0,path.lastIndexOf('[]'),s)}
+  return root;
+}
+const svBrief=v=>{const t=JSON.stringify(v);return t.length>60?t.slice(0,57)+'…':t};
+function svRead(id,label){
+  const text=$(id).value.trim();
+  if(!text)throw new Error(`Paste or open the ${label} save.`);
+  let data;
+  try{data=JSON.parse(text)}catch(error){
+    const at=+(/position (\d+)/.exec(error.message)||[])[1],line=Number.isFinite(at)?text.slice(0,at).split('\n').length:0;
+    throw new Error(`The ${label} save is not valid JSON${line?`: check line ${line}`:''}.`);
+  }
+  if(svType(data)!=='group')throw new Error(`The ${label} save should be a JSON object, with { } around it.`);
+  return data;
+}
+function svCompare(){
+  try{
+    SV.old=svRead('svOld','old');SV.fresh=svRead('svNew','new');
+  }catch(error){
+    SV.plan=[];SV.result=null;$('svRows').replaceChildren();$('svReport').replaceChildren();$('svOut').value='';
+    for(const id of ['svResult','svCount','svLost','svAfter'])$(id).textContent='–';
+    $('svStatus').textContent=error.message;return;
+  }
+  /* find the version field, if the saves have one */
+  const guess=Object.keys(SV.fresh).find(k=>/^(save|data|file|schema)?_?(version|ver|schema)$/i.test(k)&&typeof SV.fresh[k]==='number');
+  if(guess&&!Object.hasOwn(SV.fresh,$('svField').value))$('svField').value=guess;
+  const field=$('svField').value.trim();
+  if(typeof SV.fresh[field]==='number'){$('svTo').value=SV.fresh[field];$('svFrom').value=typeof SV.old[field]==='number'?SV.old[field]:Math.max(0,SV.fresh[field]-1)}
+  SV.plan=svDiff(SV.old,SV.fresh,field).map(c=>({...c,action:svChoices(c)[0][0]}));
+  svRender();
+}
+function svUpgrade(){
+  const field=$('svField').value.trim(),out=svApply(SV.old,svSteps());
+  if(!field)return out;
+  const rest={...out};delete rest[field];
+  return {[field]:num('svTo',2),...rest};
+}
+function svWhat(c){
+  if(c.kind==='rename')return `${c.moved?'Moved':'Renamed'} from ${svShow(c.from)}${c.score<.85?'. A guess: check it':''}`;
+  if(c.kind==='add')return c.some?'Missing from some items':'New';
+  if(c.kind==='drop')return c.empty?'Empty now that its fields moved':'No longer in the save';
+  return `Was ${c.from}, now ${c.to}`;
+}
+function svRender(){
+  $('svRows').innerHTML=SV.plan.map((c,i)=>{
+    const options=svChoices(c),typed=['fill','replace','fresh'].includes(c.action),where=svShow(c.path);
+    return `<tr><th scope="row">${labEscape(where)}</th><td>${labEscape(svWhat(c))}</td><td>${options.length>1?`<label class="f"><select data-sv="${i}" aria-label="What to do with ${labEscape(where)}">${options.map(([k,name])=>`<option value="${k}"${k===c.action?' selected':''}>${labEscape(name)}</option>`).join('')}</select></label>`:labEscape(options[0][1])}</td><td>${typed?`<input data-value="${i}" aria-label="Value for ${labEscape(where)}, as JSON" value="${labEscape(JSON.stringify(c.value))}">`:labEscape(svBrief((c.old||[])[0]))}</td></tr>`;
+  }).join('');
+  $('svTable').hidden=!SV.plan.length;
+  svResult();
+}
+function svResult(){
+  const up=SV.result=svUpgrade(),field=$('svField').value.trim(),left=svDiff(up,SV.fresh,field).filter(c=>!(c.kind==='drop')&&!(c.kind==='rename'&&SV.plan.some(p=>p.kind==='drop'&&p.action==='keep')));
+  const drops=SV.plan.filter(c=>c.action==='drop'&&!c.empty),breaks=SV.plan.filter(c=>c.kind!=='drop').length;
+  $('svResult').textContent=breaks?'Break':'Load fine';$('svCount').textContent=SV.plan.length;$('svLost').textContent=drops.length?drops.length+(drops.length>1?' fields':' field'):'None';
+  $('svAfter').textContent=left.length?left.length+' left':'Load fine';
+  $('svOut').value=JSON.stringify(up,null,2);
+  $('svStatus').textContent=!SV.plan.length?'Both saves have the same structure. Old saves will load as they are.'
+    :breaks?`Without an upgrade, the new version would miss or misread ${breaks} ${breaks===1?'field':'fields'} in an old save. ${left.length?'The upgrade still leaves something to fix.':'With this upgrade, the old save has everything the new version expects.'}`
+    :'Old saves have everything the new version needs. The upgrade only tidies up what is no longer used.';
+  const notes=[];
+  for(const c of SV.plan){
+    const name=svShow(c.path);
+    if(c.kind==='rename'&&c.action==='move'&&c.score<.85)notes.push(`Check that ${svShow(c.from)} really became ${name}.`);
+    if(c.action==='convert'&&c.to==='number'){const bad=c.old.filter(v=>typeof v==='string'&&!/^\s*-?\d+(\.\d+)?\s*$/.test(v));if(bad.length)notes.push(`${name}: ${svBrief(bad[0])} is not a clean number. Text that cannot be read becomes 0.`)}
+    if(c.action==='replace')notes.push(`${name} resets to ${svBrief(c.value)}. The old value is lost.`);
+    if(c.action==='empty')notes.push(`${svShow(c.path.slice(0,-1))} is emptied. The old items are lost.`);
+    if(['fill','fresh'].includes(c.action)&&svUnique(c.path))notes.push(`${name} looks like a unique ID. Give each save its own in your code, not the same value.`);
+    if(c.action==='fill'&&c.path.length===1&&/tutorial|intro|seen|first/i.test(name))notes.push(`${name}: existing players may not want this from the start. Check the value.`);
+  }
+  if(drops.length)notes.push(`Deleted for good: ${drops.map(c=>svShow(c.path)).join(', ')}. Keep a copy of the old file until players have loaded the new version safely.`);
+  for(const c of left.slice(0,5))notes.push(`Still wrong after the upgrade: ${svShow(c.path)}.`);
+  if(!notes.length&&SV.plan.length)notes.push('No risky steps. Keep a copy of the old file anyway.');
+  $('svReport').hidden=!notes.length;waveReport('svReport',notes);
+}
+const svCompareSoon=labDebounce(svCompare,250);
+function svLoadSample(){$('svOld').value=JSON.stringify(SV_OLD,null,2);$('svNew').value=JSON.stringify(SV_NEW,null,2);$('svField').value='version';svCompare()}
+for(const id of ['svOld','svNew'])$(id).addEventListener('input',svCompareSoon);
+$('svField').addEventListener('change',svCompare);
+for(const id of ['svFrom','svTo'])$(id).addEventListener('input',()=>{if(SV.result)svResult()});
+for(const [file,box] of [['svOldFile','svOld'],['svNewFile','svNew']])$(file).addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(f.size>8e6){toast('That save is over 8 MB. Use a smaller one.');return}
+  const text=await f.text();
+  if(/[\u0000-\u0008]/.test(text.slice(0,2000))){toast('That is a binary save. Export it as JSON from your game first.');return}
+  $(box).value=text;svCompare();
+});
+$('svSample').onclick=svLoadSample;
+$('svRows').addEventListener('change',e=>{
+  if(e.target.dataset.sv!==undefined){const i=+e.target.dataset.sv;SV.plan[i].action=e.target.value;svRender();$('svRows').querySelector(`[data-sv="${i}"]`)?.focus()}
+  else if(e.target.dataset.value!==undefined){
+    const c=SV.plan[+e.target.dataset.value];
+    try{c.value=JSON.parse(e.target.value);e.target.removeAttribute('aria-invalid');svResult()}
+    catch(error){e.target.setAttribute('aria-invalid','true');toast('Write the value as JSON: 5, true, "text" or {"a": 1}')}
+  }
+});
+const svLine=s=>({move:()=>`${svShow(s.from)} -> ${svShow(s.to)}`,convert:()=>`${svShow(s.path)}: convert to ${s.to}`,name_items:()=>`${svShow(s.path)}: list items become ${s.keys.join(', ')}`,set:()=>`${svShow(s.path)} = ${svBrief(s.value)}`,fill:()=>`${svShow(s.path)}: fill in ${svBrief(s.value)} if missing`,drop:()=>`${svShow(s.path)}: delete`})[s.op]();
+/* JSON text inside a source string: escape for the language's quotes */
+const svLiteral=v=>JSON.stringify(JSON.stringify(v));
+function svCode(lang){
+  const steps=svSteps(),from=num('svFrom',1),to=num('svTo',2),field=$('svField').value.trim()||'version',F=JSON.stringify(field);
+  const head=steps.map(s=>svLine(s).replace(/[\r\n]+/g,' '));
+  if(lang==='gd')return ['save_migration.gd',`class_name SaveMigration
+extends RefCounted
+## Upgrades a save from version ${from} to ${to}.
+##   var data = JSON.parse_string(text)
+##   data = SaveMigration.upgrade(data)
+## Steps:
+${head.map(l=>'##   '+l).join('\n')||'##   none'}
+
+const FROM := ${from}
+const TO := ${to}
+const FIELD := ${F}
+const STEPS := ${svLiteral(steps)}
+
+## Returns an upgraded copy. Saves that are not version ${from} come back unchanged.
+static func upgrade(data: Dictionary) -> Dictionary:
+	if int(data.get(FIELD, FROM)) != FROM:
+		return data
+	var out := data.duplicate(true)
+	for step in JSON.parse_string(STEPS):
+		var path: Array = step.from if step.op == "move" else step.path
+		_visit(out, path, 0, path.rfind("[]"), step)
+	out[FIELD] = TO
+	return out
+
+static func _visit(node: Variant, path: Array, at: int, last_list: int, step: Dictionary) -> void:
+	if at > last_list:
+		if node is Dictionary and at < path.size():
+			_apply(node, path.slice(at), step, last_list + 1)
+	elif path[at] == "[]":
+		if node is Array:
+			if at == path.size() - 1:
+				if step.op == "convert":
+					for i in node.size():
+						node[i] = _convert(node[i], step.to)
+			else:
+				for item in node:
+					_visit(item, path, at + 1, last_list, step)
+	elif node is Dictionary and node.has(path[at]):
+		_visit(node[path[at]], path, at + 1, last_list, step)
+
+static func _parent(node: Dictionary, keys: Array, make: bool) -> Variant:
+	for key in keys.slice(0, -1):
+		if not node.get(key) is Dictionary:
+			if not make:
+				return null
+			node[key] = {}
+		node = node[key]
+	return node
+
+static func _apply(node: Dictionary, keys: Array, step: Dictionary, cut: int) -> void:
+	var key: String = keys[-1]
+	var parent = _parent(node, keys, step.op in ["fill", "set"])
+	if parent == null:
+		return
+	match step.op:
+		"fill":
+			_fill(parent, key, step.value)
+			return
+		"set":
+			parent[key] = step.value.duplicate(true) if step.value is Array or step.value is Dictionary else step.value
+			return
+	if not parent.has(key):
+		return
+	match step.op:
+		"drop":
+			parent.erase(key)
+		"convert":
+			parent[key] = _convert(parent[key], step.to)
+		"name_items":
+			if parent[key] is Array:
+				var named := {}
+				for i in step.keys.size():
+					named[step.keys[i]] = parent[key][i] if i < parent[key].size() else null
+				parent[key] = named
+		"move":
+			var value = parent[key]
+			var to: Array = step.to.slice(cut)
+			parent.erase(key)
+			_parent(node, to, true)[to[-1]] = value
+
+static func _fill(node: Dictionary, key: String, value: Variant) -> void:
+	if node.get(key) == null:
+		node[key] = value.duplicate(true) if value is Array or value is Dictionary else value
+	elif value is Dictionary and node[key] is Dictionary:
+		for inner in value:
+			_fill(node[key], inner, value[inner])
+
+static func _convert(value: Variant, to: String) -> Variant:
+	match to:
+		"text":
+			if value == null:
+				return ""
+			return str(int(value)) if value is float and value == floorf(value) else str(value)
+		"number":
+			return value.to_float() if value is String else float(value if value != null else 0)
+		"yes/no":
+			return not value.strip_edges().to_lower() in ["", "0", "no", "false", "off"] if value is String else bool(value if value != null else false)
+	return [value]
+`];
+  if(lang==='cs')return ['SaveMigration.cs',`using System;
+using System.Globalization;
+using System.Linq;
+using System.Text.RegularExpressions;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+
+// Upgrades a save from version ${from} to ${to}. Needs Json.NET: in Unity, add the package com.unity.nuget.newtonsoft-json.
+//   JObject data = SaveMigration.Upgrade(SaveMigration.Read(text));
+// Steps:
+${head.map(l=>'//   '+l).join('\n')||'//   none'}
+public static class SaveMigration
+{
+    public const int From = ${from}, To = ${to};
+    const string Field = ${F};
+    const string Steps = ${svLiteral(steps)};
+
+    // Reads JSON without turning date-like text into dates.
+    public static JObject Read(string text) => JsonConvert.DeserializeObject<JObject>(text, new JsonSerializerSettings { DateParseHandling = DateParseHandling.None });
+
+    // Returns an upgraded copy. Saves that are not version ${from} come back unchanged.
+    public static JObject Upgrade(JObject data)
+    {
+        if ((int)(data[Field] ?? From) != From) return data;
+        var root = (JObject)data.DeepClone();
+        foreach (JObject step in (JArray)Read("{\\"steps\\":" + Steps + "}")["steps"])
+        {
+            string[] path = (step["op"].ToString() == "move" ? step["from"] : step["path"]).Select(k => k.ToString()).ToArray();
+            Visit(root, path, 0, Array.LastIndexOf(path, "[]"), step);
+        }
+        root[Field] = To;
+        return root;
+    }
+
+    static void Visit(JToken node, string[] path, int at, int lastList, JObject step)
+    {
+        if (at > lastList)
+        {
+            if (node is JObject o && at < path.Length) Apply(o, path.Skip(at).ToArray(), step, lastList + 1);
+        }
+        else if (path[at] == "[]")
+        {
+            if (!(node is JArray list)) return;
+            if (at == path.Length - 1)
+            {
+                if (step["op"].ToString() == "convert")
+                    for (int i = 0; i < list.Count; i++) list[i] = Convert(list[i], step["to"].ToString());
+            }
+            else foreach (var item in list.ToList()) Visit(item, path, at + 1, lastList, step);
+        }
+        else if (node is JObject group && group[path[at]] != null) Visit(group[path[at]], path, at + 1, lastList, step);
+    }
+
+    static JObject Parent(JObject node, string[] keys, bool make)
+    {
+        foreach (string key in keys.Take(keys.Length - 1))
+        {
+            if (!(node[key] is JObject)) { if (!make) return null; node[key] = new JObject(); }
+            node = (JObject)node[key];
+        }
+        return node;
+    }
+
+    static void Apply(JObject node, string[] keys, JObject step, int cut)
+    {
+        string op = step["op"].ToString(), key = keys[keys.Length - 1];
+        JObject parent = Parent(node, keys, op == "fill" || op == "set");
+        if (parent == null) return;
+        if (op == "fill") { Fill(parent, key, step["value"]); return; }
+        if (op == "set") { parent[key] = step["value"].DeepClone(); return; }
+        if (!parent.ContainsKey(key)) return;
+        switch (op)
+        {
+            case "drop": parent.Remove(key); break;
+            case "convert": parent[key] = Convert(parent[key], step["to"].ToString()); break;
+            case "name_items":
+                if (parent[key] is JArray items)
+                {
+                    var named = new JObject();
+                    int i = 0;
+                    foreach (var name in step["keys"]) { named[name.ToString()] = i < items.Count ? items[i].DeepClone() : JValue.CreateNull(); i++; }
+                    parent[key] = named;
+                }
+                break;
+            case "move":
+                JToken value = parent[key].DeepClone();
+                string[] to = step["to"].Select(k => k.ToString()).Skip(cut).ToArray();
+                parent.Remove(key);
+                Parent(node, to, true)[to[to.Length - 1]] = value;
+                break;
+        }
+    }
+
+    static void Fill(JObject node, string key, JToken value)
+    {
+        if (node[key] == null || node[key].Type == JTokenType.Null) node[key] = value.DeepClone();
+        else if (value is JObject group && node[key] is JObject have)
+            foreach (var inner in group.Properties()) Fill(have, inner.Name, inner.Value);
+    }
+
+    static JToken Convert(JToken value, string to)
+    {
+        bool empty = value.Type == JTokenType.Null, text = value.Type == JTokenType.String, flag = value.Type == JTokenType.Boolean;
+        string raw = empty ? "" : value.Type == JTokenType.Float ? ((double)value).ToString("R", CultureInfo.InvariantCulture) : flag ? ((bool)value ? "true" : "false") : (value as JValue)?.Value is IFormattable f ? f.ToString(null, CultureInfo.InvariantCulture) : value.ToString();
+        switch (to)
+        {
+            case "text": return raw;
+            case "number":
+                if (flag) return (bool)value ? 1 : 0;
+                raw = Regex.Match(raw, @"^\\s*[+-]?(\\d+\\.?\\d*|\\.\\d+)([eE][+-]?\\d+)?").Value; // read the number at the start, if any
+                if (!double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out double n)) return 0;
+                return n == Math.Floor(n) && Math.Abs(n) < 1e15 ? (JToken)(long)n : n;
+            case "yes/no": return !new[] { "", "0", "no", "false", "off" }.Contains(raw.Trim().ToLowerInvariant());
+            default: return new JArray(value.DeepClone());
+        }
+    }
+}
+`];
+  return ['save_migration.js',`// Upgrades a save from version ${from} to ${to}.
+//   const data = upgradeSave(JSON.parse(text));
+// Steps:
+${head.map(l=>'//   '+l).join('\n')||'//   none'}
+const FROM = ${from}, TO = ${to}, FIELD = ${F};
+const STEPS = ${JSON.stringify(steps)};
+const isGroup = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const copy = v => v === undefined ? v : JSON.parse(JSON.stringify(v));
+
+// Returns an upgraded copy. Saves that are not version ${from} come back unchanged.
+export function upgradeSave(data) {
+  if ((data[FIELD] ?? FROM) !== FROM) return data;
+  const root = copy(data);
+  for (const step of STEPS) {
+    const path = step.op === 'move' ? step.from : step.path;
+    visit(root, path, 0, path.lastIndexOf('[]'), step);
+  }
+  root[FIELD] = TO;
+  return root;
+}
+function visit(node, path, at, lastList, step) {
+  if (at > lastList) { if (isGroup(node) && at < path.length) apply(node, path.slice(at), step, lastList + 1); }
+  else if (path[at] === '[]') {
+    if (!Array.isArray(node)) return;
+    if (at === path.length - 1) { if (step.op === 'convert') node.forEach((v, i) => { node[i] = convert(v, step.to); }); }
+    else node.forEach(item => visit(item, path, at + 1, lastList, step));
+  } else if (isGroup(node)) visit(node[path[at]], path, at + 1, lastList, step);
+}
+function parentOf(node, keys, make) {
+  for (const key of keys.slice(0, -1)) {
+    if (!isGroup(node[key])) { if (!make) return null; node[key] = {}; }
+    node = node[key];
+  }
+  return node;
+}
+function apply(node, keys, step, cut) {
+  const key = keys[keys.length - 1], parent = parentOf(node, keys, step.op === 'fill' || step.op === 'set');
+  if (!parent) return;
+  if (step.op === 'fill') return fill(parent, key, step.value);
+  if (step.op === 'set') { parent[key] = copy(step.value); return; }
+  if (!has(parent, key)) return;
+  if (step.op === 'drop') delete parent[key];
+  else if (step.op === 'convert') parent[key] = convert(parent[key], step.to);
+  else if (step.op === 'name_items') {
+    if (Array.isArray(parent[key])) parent[key] = Object.fromEntries(step.keys.map((k, i) => [k, parent[key][i] ?? null]));
+  } else {
+    const value = parent[key], to = step.to.slice(cut);
+    delete parent[key];
+    parentOf(node, to, true)[to[to.length - 1]] = value;
+  }
+}
+function fill(node, key, value) {
+  if (!has(node, key) || node[key] === null) node[key] = copy(value);
+  else if (isGroup(value) && isGroup(node[key])) for (const k of Object.keys(value)) fill(node[key], k, value[k]);
+}
+function convert(v, to) {
+  if (to === 'text') return v === null ? '' : String(v);
+  if (to === 'number') { const n = typeof v === 'boolean' ? +v : parseFloat(v); return Number.isFinite(n) ? n : 0; }
+  if (to === 'yes/no') return typeof v === 'string' ? !/^(|0|no|false|off)$/i.test(v.trim()) : !!v;
+  return [v];
+}
+`];
+}
+$('svJSON').onclick=()=>{if(SV.result)save('save_upgraded.json',waveJSON(SV.result));else toast('Fix the saves first')};
+$('svZip').onclick=async()=>{
+  if(!SV.result){toast('Fix the saves first');return}
+  const [name,code]=svCode($('svEngine').value);
+  save(`save_migration_v${num('svFrom',1)}_to_v${num('svTo',2)}.zip`,await zip([{name,data:code},{name:'test_old_save.json',data:waveJSON(SV.old)},{name:'test_expected.json',data:waveJSON(SV.result)},
+    {name:'README.txt',data:'1. Copy the old save file before you change it.\n2. Load it, run the upgrade, then load the result as usual.\n3. Add a test: upgrading test_old_save.json must give test_expected.json. The order of the fields does not matter.\n4. Keep this script when you make the next version, and run the upgrades one after another.\n'}]));
+};
+
+function loop(ts){requestAnimationFrame(loop);if(cur==='netcode')ncTick(ts);if(cur==='bullets')bpTick(ts);if(cur==='loopfind')lfTick(ts);if(cur==='juice')ijTick(ts);if(cur==='adaptive')amTick();if(cur==='stack')xsTick(ts);if(cur==='haptics')hpTick(ts);if(cur==='home')tickSparkDemo(ts);if(cur==='home')heroTick(ts);if(cur==='sheet')tickAnim(ts);if(cur==='anim')anTick(ts);if(cur==='vfx')vxTick(ts);if(cur==='ease')ezTick(ts);if(cur==='shake')skTick(ts);if(cur==='prompt'&&!calm)ipTick(ts);if(cur==='jump')jtTick(ts);if(cur==='dead')dzTick(ts);else SK.last=0;if(cur==='hit')hbTick(ts);if(cur==='swap')psTick(ts);if(cur==='ach')acTick(ts);if(MU.playing){if(cur!=='music')muStop();else if(ts-(MU.lt||0)>60){MU.lt=ts;muDraw()}}if(cur==='para'&&PA.layers.length)paTick(ts);if(cur==='normal'&&!NM.light&&!calm&&NM.N&&NM.src.width*NM.src.height<200000){NM.auto+=.03;light()}}
 openHash();
 if(!cur)go('home');
 applyEngine();requestAnimationFrame(loop);
