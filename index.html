@@ -171,7 +171,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .viewport h3 .icon { color:var(--c); width:16px; height:16px }
 .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 label.f{display:grid;gap:4px;font-size:13px;font-weight:500;color:var(--mute)}
-input[type=number],input[type=text],input[type=search],select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg2);border:0;border-radius:6px;padding:8px 10px;min-height:42px;width:100%;box-shadow:0 0 0 1px var(--line)}
+input[type=number],input[type=text],input:not([type]),input[type=search],select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg2);border:0;border-radius:6px;padding:8px 10px;min-height:42px;width:100%;box-shadow:0 0 0 1px var(--line)}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 textarea{min-height:80px;resize:vertical;font-size:14px}
 input[type=range]{width:100%;accent-color:var(--gold)}
@@ -1046,7 +1046,7 @@ body { --workspace-top:var(--topbar); --tool-scroll:calc(var(--workspace-top) + 
 .theme-simple :is(.tool,.ctl,.viewport,.btn,.f input,.f select,.f textarea,.ck,.chips,.stage) { box-shadow:none }
 .theme-simple :is(.ctl,.viewport) { border:1px solid var(--line); border-radius:12px }
 .theme-simple .ctl { padding:clamp(14px,2vw,24px) }
-.theme-simple .ctl h3,.theme-simple .viewport > h3 { font-size:1rem; font-weight:700 }
+.theme-simple .ctl h3,.theme-simple .viewport h3 { font-size:1rem; font-weight:700 }
 .theme-simple .tool > header h2 { font-size:clamp(1.65rem,3vw,2.65rem); font-weight:750; letter-spacing:-.035em }
 .theme-simple .f { font-weight:500 }
 .theme-simple .btn { border:1px solid var(--line); border-radius:7px; min-height:38px; font-size:.875rem }
@@ -1294,7 +1294,6 @@ body { --hi:rgba(255,255,255,.05) }
   body.mode-launcher .preview-col > .export-dock { flex:0 0 auto; max-height:calc(var(--pane-h) * .55); overflow-y:auto; scrollbar-width:thin }
   body.mode-launcher .export-dock > .btns:has(.btn.pri) { position:sticky; bottom:-14px; z-index:1; margin-bottom:-14px; padding-block:6px 14px; background:var(--panel) }
   body.mode-launcher .export-dock > .btn.pri { position:sticky; bottom:0; z-index:1; box-shadow:0 -8px 0 var(--panel),0 14px 0 var(--panel) }
-  body.mode-launcher .work .viewport > h3 { position:sticky; top:0; z-index:2; background:var(--panel) }
 }
 @media(max-width:940px) { .preview-col { display:contents } .work > .ctl { order:0 } .export-dock { order:1 } }
 @media(max-width:850px) { .category-bar { display:none } }
@@ -1309,7 +1308,7 @@ body { --field-line:color-mix(in srgb,var(--mute) 62%,var(--panel)); --track:col
 :is(.theme-simple,.theme-retro) :is(.tool,dialog) :is(input:not([type=range],[type=checkbox],[type=radio],[type=color],[type=file]),select,textarea) { box-shadow:inset 0 0 0 1px var(--field-line) }
 :is(.theme-simple,.theme-retro) :is(.tool,dialog) :is(input:not([type=range],[type=checkbox],[type=radio],[type=color],[type=file]),select,textarea):hover:not(:disabled) { box-shadow:inset 0 0 0 1px var(--mute) }
 /* phones keep 16px text: anything smaller makes iOS zoom in on focus */
-@media(min-width:941px) { :is(.theme-simple,.theme-retro) .tool .ctl :is(input[type=number],input[type=text],select) { min-height:38px; font-size:.9375rem } }
+@media(min-width:941px) { :is(.theme-simple,.theme-retro) .tool .ctl :is(input[type=number],input[type=text],input:not([type]),select) { min-height:38px; font-size:.9375rem } }
 :is(.theme-simple,.theme-retro) .tool input[type=number] { font-family:var(--mono); font-variant-numeric:tabular-nums }
 :is(.theme-simple,.theme-retro) input[type=color] { box-shadow:inset 0 0 0 1px var(--field-line); cursor:pointer }
 input[type=color]:hover:not(:disabled) { box-shadow:inset 0 0 0 1px var(--mute) }
@@ -1349,6 +1348,136 @@ dialog h2,#sparkDialog #sparkDemo h2 { font:400 27px/1 "Jersey 15",var(--ui,syst
 /* an empty inventory slot, drawn on the same 3px pixel grid as the tool icons */
 .nohit-art { flex:none; width:54px; height:54px; background:linear-gradient(var(--mute) 0 0) 50%/6px 6px no-repeat,var(--panel2); clip-path:polygon(6px 0,48px 0,48px 6px,54px 6px,54px 48px,48px 48px,48px 54px,6px 54px,6px 48px,0 48px,0 6px,6px 6px) }
 @media(max-width:560px) { .nohit { align-items:flex-start; padding:18px 14px } }
+/* Polish, step 4: one tool bar, full-height panes, sibling tools in the sidebar */
+.tool-heading { min-width:0 }
+.tool-heading p { margin:0; color:var(--mute); font-size:.8125rem; line-height:1.35 }
+#back { flex:none; max-width:44vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+#workspaceToolIcon { flex:none; padding:5px; border:1px solid color-mix(in srgb,var(--c) 40%,var(--line)); border-radius:7px; background:color-mix(in srgb,var(--c) 14%,var(--panel)); image-rendering:pixelated }
+body.mode-classic :is(#workspaceToolIcon,.tool-heading p) { display:none }
+/* the bar shows the name, so the section heading stays for screen readers and focus only */
+body.mode-launcher .tool > header { position:absolute; width:1px; height:1px; padding:0; margin:0; border:0; clip-path:inset(50%); overflow:hidden }
+.side-tools { position:relative; display:grid; gap:1px; margin:2px 0 6px 19px; padding-left:9px; overflow-y:auto; scrollbar-width:thin; border-left:1px solid var(--line) }
+.side-tools a { display:flex; align-items:center; gap:9px; min-height:32px; padding:4px 8px; color:var(--mute); font-size:.8125rem; font-weight:500; line-height:1.2; text-decoration:none; border-radius:6px }
+.side-tools a:hover { color:var(--ink); background:var(--panel) }
+.side-tools a:focus-visible { outline:2px solid var(--gold); outline-offset:-2px }
+.side-tools a[aria-current] { color:var(--ink); font-weight:600; background:var(--panel2) }
+.side-tools img { flex:none; box-sizing:border-box; width:22px; height:22px; padding:3px; background:color-mix(in srgb,var(--c) 22%,var(--panel)); border-radius:5px; image-rendering:pixelated }
+.export-dock.has-code { grid-template-columns:minmax(0,1fr) }
+.dock-side { display:grid; gap:9px; align-content:start; min-width:0 }
+@media(max-width:940px) {
+  body.mode-launcher .tool-heading p,#workspaceToolIcon { display:none }
+  /* no room for the description in the bar, so it sits under it */
+  body.mode-launcher .tool > header { position:static; display:block; width:auto; height:auto; clip-path:none; margin:0 0 12px }
+  body.mode-launcher .tool > header img { display:none }
+  body.mode-launcher .tool > header h2 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  body.mode-launcher .tool > header p { margin:0; font-size:.875rem; line-height:1.45 }
+  .tool-utilities,#tv .tool-location { flex-wrap:nowrap }
+  #tv .tool-location { min-width:0 }
+  body #workspaceToolTitle { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; white-space:normal }
+}
+@media(min-width:941px) {
+  body.mode-launcher #workspaceToolTitle { display:block; font:400 27px/1 "Jersey 15",var(--ui,system-ui),sans-serif }
+  body.mode-launcher #tv .tool-utilities { box-sizing:border-box; min-height:76px; padding-block:4px; margin-bottom:14px }
+  body.mode-launcher .tool-heading p { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; margin-top:3px }
+  body.mode-launcher .work { align-items:stretch }
+  body.mode-launcher .work > :is(.ctl,.preview-col) { height:var(--pane-h) }
+  body.mode-launcher .preview-col > .viewport { display:flex; flex-direction:column; flex:1 1 0; container-type:size }
+  body.mode-launcher .preview-col > .viewport > .stage { flex:1 0 auto; align-content:safe center; min-height:0 }
+  /* 3D views use the height that is left instead of always being 800px wide */
+  .export-dock.has-code { grid-template-columns:clamp(240px,38%,340px) minmax(0,1fr); column-gap:18px }
+  .export-dock.has-code > :is(h3,.hint) { grid-column:1/-1 }
+  .export-dock.has-code > textarea { min-height:132px; height:100%; resize:none }
+}
+.viewport-head { display:flex; align-items:center; gap:10px; min-height:42px; padding-right:8px; border-bottom:1px solid var(--tool-border); background:var(--panel) }
+.viewport .viewport-head h3 { flex:1; min-width:0; border:0 }
+.view-tools { display:flex; align-items:center; gap:12px }
+.backdrops { display:flex; gap:9px }
+.backdrops button { all:unset; box-sizing:border-box; width:20px; height:20px; border:1px solid var(--field-line); border-radius:5px; cursor:pointer }
+.backdrops [data-backdrop-set=checker] { background:conic-gradient(var(--mute) 25%,var(--panel) 0 50%,var(--mute) 0 75%,var(--panel) 0) 0 0/10px 10px }
+.backdrops [data-backdrop-set=dark] { background:#0b0d12 }
+.backdrops [data-backdrop-set=grey] { background:#7b7f88 }
+.backdrops [data-backdrop-set=light] { background:#f4f4f1 }
+.backdrops [aria-pressed=true] { box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--gold) }
+.zoomer { display:flex; border:1px solid var(--line); border-radius:7px; overflow:hidden }
+.zoomer button { all:unset; box-sizing:border-box; min-width:28px; height:28px; padding:0 6px; color:var(--ink); background:var(--panel2); font:600 .8125rem/28px var(--ui,system-ui); text-align:center; cursor:pointer }
+.zoomer button + button { border-left:1px solid var(--line) }
+.zoomer .zoom-value { min-width:48px; font-family:var(--mono); font-weight:500; font-size:.75rem }
+.zoomer button:hover:not(:disabled) { background:var(--hover) }
+.zoomer button:disabled { color:var(--mute); opacity:.5; cursor:default }
+.view-tools button:focus-visible { outline:2px solid var(--ink); outline-offset:2px }
+.zoomer button:focus-visible { outline-offset:-3px }
+body[data-backdrop=dark] .sprite-stage { --chk1:#0b0d12; --chk2:#0b0d12 }
+body[data-backdrop=grey] .sprite-stage { --chk1:#7b7f88; --chk2:#7b7f88 }
+body[data-backdrop=light] .sprite-stage { --chk1:#f4f4f1; --chk2:#f4f4f1 }
+.sprite-stage { justify-items:safe center }
+.sprite-stage .pair { justify-content:safe center }
+.sprite-stage.zoomed { overflow:auto }
+.sprite-stage.zoomed .pair { flex-wrap:nowrap; justify-self:start; min-width:max-content; margin-inline:auto }
+.sprite-stage.zoomed .pair figure { min-width:max-content }
+.sprite-stage.zoomed :has(> .zoomable) { justify-items:safe center !important }
+.sprite-stage.zoomed .zoomable { zoom:var(--zoom); max-width:none; max-height:none }
+/* X, Y and Z (or width, height, depth) stay on one line */
+.row:has(> label:nth-child(3):last-child > input[type=number]):not(:has(select)) { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.library-group { grid-column:1/-1; display:flex; align-items:center; gap:9px; margin:18px 0 1px; color:var(--ink); font:600 1rem/1.3 Inter,system-ui,sans-serif }
+.library-group:first-child { margin-top:2px }
+.library-group .icon { width:18px; height:18px; color:var(--c) }
+.sidebar :is(.follow-x,.support-link) { align-self:stretch; justify-content:center; width:auto; min-height:40px }
+.sidebar .follow-x { margin-bottom:7px }
+@media(max-width:940px) { .side-tools { display:none } }
+@media(max-width:560px) { .view-tools { gap:8px } .backdrops { gap:7px } }
+@media(min-width:941px) {
+  body.mode-launcher .tool-utilities,body.mode-launcher #tv .tool-location { flex-wrap:nowrap }
+  body.mode-launcher .work > .ctl { align-content:start }
+  body.mode-launcher .viewport-head { position:sticky; top:0; left:0; z-index:2 }
+  body.mode-launcher .work .viewport h3 { position:static }
+  body.mode-launcher[data-v=tool] #workspace { padding-top:4px }
+  body.mode-launcher .sprite-stage:not(.zoomed) .zoomable { max-height:max(200px,100cqh - 112px) }
+  body.mode-launcher .viewport .g3-view { width:min(100%,960px,max(320px,(100cqh - 158px)*1.6)) }
+  /* the tool list needs the room, so category rows close up while a tool is open */
+  body[data-v=tool] .sidebar .brand { margin-bottom:0 }
+  body[data-v=tool] #hot { gap:1px }
+  body[data-v=tool] #hot .nav-item { min-height:36px; padding-block:2px }
+  .side-tools { max-height:max(168px,calc(100dvh - 624px)) }
+  /* a target picker and its download button share a line, which leaves more height for the preview */
+  body.mode-launcher .export-dock:not(.has-code) { display:flex; flex-wrap:wrap; align-items:end; gap:9px 12px }
+  body.mode-launcher .export-dock:not(.has-code) > * { flex:1 1 100% }
+  body.mode-launcher .export-dock:not(.has-code) > label.f { flex:2 1 230px }
+  body.mode-launcher .export-dock:not(.has-code) > .btn { flex:1 1 190px }
+  body.mode-launcher .export-dock:not(.has-code) > .row { flex:1 1 300px }
+  body.mode-launcher .export-dock:not(.has-code) > label.f + .btns:not(:has(> :nth-child(3))) { flex:1 1 320px }
+  /* Level bundle: options left, contents right */
+  .export-dock > .export-package:not([hidden]) { border:0; padding:0; background:none }
+  :is(#lvBundlePanel,#launchPanel) { grid-template-columns:clamp(240px,38%,340px) minmax(0,1fr); grid-template-rows:auto auto auto 1fr; gap:6px 18px }
+  :is(#lvBundlePanel,#launchPanel) > h3 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  :is(#lvBundlePanel,#launchPanel) > label { grid-area:1/1/3/2; align-self:start }
+  :is(#lvBundlePanel,#launchPanel) > button { grid-area:3/1/5/2; align-self:start }
+  :is(#lvBundlePanel,#launchPanel) > :is(p,ul) { grid-column:2 }
+}
+.theme-simple .g3-editor h4 { font:600 1rem/1.3 Inter,system-ui,sans-serif }
+.g3-row-three:has(> :nth-child(4):last-child) { grid-template-columns:repeat(4,minmax(0,1fr)) }
+/* tablets and narrow windows: nothing in the top bar may overlap */
+@media(max-width:1100px) {
+  .theme-switch { display:none }
+  .theme-cycle { display:grid }
+  #workspace-search-slot .searchbox kbd { display:none }
+}
+@media(min-width:681px) and (max-width:960px) {
+  #settingsToggle { display:grid }
+  .topbar-tools { position:absolute; right:var(--gutter); top:calc(100% + 5px); z-index:1; display:none; align-items:stretch; flex-direction:column; gap:9px; padding:10px; width:230px; color:var(--ink); border:1px solid var(--line); border-radius:9px; background:var(--panel); box-shadow:var(--nav-shadow) }
+  .topbar[data-settings-open] { z-index:30 }
+  .topbar[data-settings-open] .topbar-tools { display:flex }
+  .topbar-tools .engine #engineSelect { width:100%; min-height:43px }
+}
+@media(min-width:561px) and (max-width:680px) {
+  .topbar { flex-wrap:wrap; min-height:var(--topbar); padding-block:8px }
+  #workspace-search-slot { flex:1 0 100%; max-width:100%; order:4 }
+}
+@media(min-width:941px) {
+  .ctl .row select { padding-left:8px; padding-right:20px; font-size:.875rem }
+  body.mode-launcher .work { grid-template-columns:clamp(290px,31%,352px) minmax(0,1fr) }
+  body.mode-launcher.theme-simple .work > .ctl { padding:16px 14px 18px 18px }
+  body.mode-launcher.theme-simple .preview-col > .export-dock { padding:14px 18px }
+}
 </style>
 </head>
 <body class="mode-launcher theme-simple">
@@ -1458,7 +1587,7 @@ dialog h2,#sparkDialog #sparkDemo h2 { font:400 27px/1 "Jersey 15",var(--ui,syst
           <p id="sparkDetails"></p>
           <div class="spark-actions">
             <button class="action" type="button" id="sparkDownload">Download PNG sheet</button>
-            <button class="text-button" type="button" id="sparkEdit">Open in VFX Maker</button>
+            <button class="text-button" type="button" id="sparkEdit">Open in VFX maker</button>
           </div>
         </div>
       </div>
@@ -1514,8 +1643,10 @@ dialog h2,#sparkDialog #sparkDemo h2 { font:400 27px/1 "Jersey 15",var(--ui,syst
     <div class="tool-utilities">
       <div class="tool-location">
         <button class="text-button" type="button" id="back">← All tools</button>
-        <strong id="workspaceToolTitle"></strong>
+        <img id="workspaceToolIcon" alt="" width="34" height="34">
+        <div class="tool-heading" aria-hidden="true"><strong id="workspaceToolTitle"></strong><p id="workspaceToolNote"></p></div>
       </div>
+      <button class="text-button" type="button" id="toolReset" title="Put this tool’s settings back to their defaults" aria-label="Reset settings" hidden>Reset</button>
       <button class="text-button" type="button" id="toolPin" aria-pressed="false"><span aria-hidden="true">★</span><span>Pin</span></button>
     </div>
     <section class="workflow-trail" id="workflowTrail" aria-labelledby="workflowTitle" hidden>
@@ -1535,6 +1666,7 @@ dialog h2,#sparkDialog #sparkDemo h2 { font:400 27px/1 "Jersey 15",var(--ui,syst
     <div class="editor-jumps" id="editorJumps" role="group" aria-label="Jump within this tool">
       <button class="text-button" type="button" data-jump="viewport"><span data-icon="preview"></span>Preview</button>
       <button class="text-button" type="button" data-jump="ctl"><span data-icon="engine"></span>Controls</button>
+      <button class="text-button" type="button" data-jump="export-dock"><span data-icon="ship"></span>Export</button>
     </div>
 
 <section class="tool" id="t-sheet">
@@ -1556,7 +1688,7 @@ dialog h2,#sparkDialog #sparkDemo h2 { font:400 27px/1 "Jersey 15",var(--ui,syst
       <div class="row"><label class="ck"><input type="checkbox" id="shPlay" checked>Play</label><label class="ck"><input type="checkbox" id="shPing">Ping-pong</label></div>
       <h3>Export the From–To range</h3>
       <div class="btns">
-        <button class="btn" data-x="frames">Frames .zip</button>
+        <button class="btn pri" data-x="frames">Frames .zip</button>
         <button class="btn" data-x="strip">GameMaker strip</button>
         <button class="btn" data-x="godot">Godot SpriteFrames</button>
         <button class="btn" data-x="json">JSON atlas</button>
@@ -1978,7 +2110,8 @@ dialog h2,#sparkDialog #sparkDemo h2 { font:400 27px/1 "Jersey 15",var(--ui,syst
   <div class="work">
     <div class="ctl">
       <h3>Curve settings</h3>
-      <div class="row"><label class="f">Curve<select id="ezF"><option value="linear">Linear</option><option value="sine">Sine</option><option value="quad">Quad</option><option value="cubic">Cubic</option><option value="quart">Quart</option><option value="quint">Quint</option><option value="expo">Expo</option><option value="circ">Circ</option><option value="back" selected>Back (overshoot)</option><option value="elastic">Elastic</option><option value="bounce">Bounce</option><option value="bezier">Custom Bézier</option></select></label><label class="f" id="ezDirL">Direction<select id="ezDir"><option value="in">In</option><option value="out" selected>Out</option><option value="inout">In-out</option></select></label></div>
+      <label class="f">Curve<select id="ezF"><option value="linear">Linear</option><option value="sine">Sine</option><option value="quad">Quad</option><option value="cubic">Cubic</option><option value="quart">Quart</option><option value="quint">Quint</option><option value="expo">Expo</option><option value="circ">Circ</option><option value="back" selected>Back (overshoot)</option><option value="elastic">Elastic</option><option value="bounce">Bounce</option><option value="bezier">Custom Bézier</option></select></label>
+      <label class="f" id="ezDirL">Direction<select id="ezDir"><option value="in">In</option><option value="out" selected>Out</option><option value="inout">In-out</option></select></label>
       <label class="slid" id="ezSL">Overshoot<input type="range" id="ezS" min="0" max="4" step="0.05" value="1.7"><output id="ezSo"></output></label>
       <label class="slid" id="ezPL">Period<input type="range" id="ezP" min="0.1" max="1" step="0.01" value="0.3"><output id="ezPo"></output></label>
       <div id="ezBz" style="display:grid;gap:9px">
@@ -2281,7 +2414,7 @@ dialog h2,#sparkDialog #sparkDemo h2 { font:400 27px/1 "Jersey 15",var(--ui,syst
       <div class="row"><label class="f">Format<select id="lzFmt"><option value="auto">Detect</option><option value="json">JSON</option><option value="csv">CSV (Godot, spreadsheets)</option><option value="po">gettext .po</option><option value="kv">key = value, .strings</option><option value="lines">One string per line</option></select></label><label class="f">CSV text column<select id="lzCol"></select></label></div>
       <p class="hint" id="lzDet"></p>
       <h3>Pseudo text</h3>
-      <label class="f">Make it longer<select id="lzExp"><option value="ibm">Like real translations (short text grows most)</option><option value=".3">By 30%</option><option value=".5">By 50%</option><option value="1">By 100%</option><option value="0">Keep the length</option></select></label>
+      <label class="f">Make it longer<select id="lzExp" title="Like real translations: short text grows the most"><option value="ibm">Like real translations</option><option value=".3">By 30%</option><option value=".5">By 50%</option><option value="1">By 100%</option><option value="0">Keep the length</option></select></label>
       <label class="ck"><input type="checkbox" id="lzAcc" checked>Accented letters (Ŵéļçöɱé)</label>
       <label class="ck"><input type="checkbox" id="lzBr" checked>Wrap in [ ] to spot cut-off text</label>
       <h3>Box to fit</h3>
@@ -2361,7 +2494,7 @@ dialog h2,#sparkDialog #sparkDemo h2 { font:400 27px/1 "Jersey 15",var(--ui,syst
       <label class="f">Wave<select id="sfWave"><option>square</option><option>saw</option><option>triangle</option><option>sine</option><option>noise</option></select></label>
       <div id="sfSl" style="display:grid;gap:6px"></div>
       <h3>Export</h3>
-      <div class="btns"><button class="btn pri" id="sfEx">Download WAV</button><button class="btn" id="sfRumble">Use in Haptics Designer</button></div>
+      <div class="btns"><button class="btn pri" id="sfEx">Download WAV</button><button class="btn" id="sfRumble">Use in haptics designer</button></div>
     </div>
     <div class="stage"><canvas id="sfWaveC" width="640" height="200" style="image-rendering:auto;width:100%"></canvas><div class="cap" id="sfInfo"></div></div>
   </div>
@@ -2445,7 +2578,7 @@ dialog h2,#sparkDialog #sparkDemo h2 { font:400 27px/1 "Jersey 15",var(--ui,syst
       <p class="hint">The sound changes the made-up words in every kind, so an orcish weapon is named after an orc. The same seed always gives the same list.</p>
       <h3>Export</h3>
       <p class="hint" id="ngWhat"></p>
-      <div class="btns"><button class="btn" id="ngCopy">Copy</button><button class="btn" id="ngTxt">.txt</button><button class="btn" id="ngJson">.json</button><button class="btn" id="ngCsv">.csv</button><button class="btn" id="ngGd">Godot .gd</button><button class="btn" id="ngCs">Unity .cs</button></div>
+      <div class="btns"><button class="btn pri" id="ngCopy">Copy</button><button class="btn" id="ngTxt">.txt</button><button class="btn" id="ngJson">.json</button><button class="btn" id="ngCsv">.csv</button><button class="btn" id="ngGd">Godot .gd</button><button class="btn" id="ngCs">Unity .cs</button></div>
     </div>
     <div class="stage">
       <div class="cap">Click a name to keep it. Kept names stay when you roll again.</div>
@@ -2493,7 +2626,7 @@ dialog h2,#sparkDialog #sparkDemo h2 { font:400 27px/1 "Jersey 15",var(--ui,syst
   <div class="work">
     <div class="ctl">
       <h3>Layout</h3>
-      <div class="seg" id="dgMode"><button class="btn" type="button" data-m="rooms" aria-pressed="true">Rooms</button><button class="btn" type="button" data-m="caves" aria-pressed="false">Caves</button><button class="btn" type="button" data-m="mixed" aria-pressed="false">Ruins</button></div>
+      <div class="seg" id="dgMode" data-keep><button class="btn" type="button" data-m="rooms" aria-pressed="true">Rooms</button><button class="btn" type="button" data-m="caves" aria-pressed="false">Caves</button><button class="btn" type="button" data-m="mixed" aria-pressed="false">Ruins</button></div>
       <div class="row"><label class="f">Width, tiles<input type="number" id="dgW" value="64" min="20" max="200"></label><label class="f">Height, tiles<input type="number" id="dgH" value="40" min="16" max="200"></label></div>
       <div class="row"><label class="f">Seed<input type="number" id="dgSeed" value="7" min="0"></label><div class="f" style="align-self:end"><button class="btn pri" id="dgRoll" style="width:100%">New dungeon</button></div></div>
       <div id="dgRoomCtl">
@@ -2658,8 +2791,8 @@ dialog h2,#sparkDialog #sparkDemo h2 { font:400 27px/1 "Jersey 15",var(--ui,syst
       <label class="btn">Older build .zip<input class="sr-only" type="file" id="bsOldZip" accept=".zip,application/zip"></label>
       <h3>Budgets in MB</h3>
       <div class="row">
-        <label class="f">Whole build<input type="number" id="bsBTotal" min="0" step="any" value="400"></label>
-        <label class="f">Audio<input type="number" id="bsBAudio" min="0" step="any" value="80"></label>
+        <label class="f">Whole build<input type="number" id="bsBTotal" min="0" step="any" value="400" placeholder="None"></label>
+        <label class="f">Audio<input type="number" id="bsBAudio" min="0" step="any" value="80" placeholder="None"></label>
       </div>
       <div class="row">
         <label class="f">Images<input type="number" id="bsBImage" min="0" step="any" placeholder="None"></label>
@@ -2753,7 +2886,7 @@ dialog h2,#sparkDialog #sparkDemo h2 { font:400 27px/1 "Jersey 15",var(--ui,syst
       <label class="ck"><input type="checkbox" id="xsOutline" checked>One-pixel outline</label>
       <button class="btn" id="xsPlay" type="button" aria-pressed="false">Play rotation</button>
       <h3>Export</h3>
-      <div class="btns"><button class="btn pri" id="xsBake" type="button">Direction sheet PNG</button><button class="btn" id="xsSend" type="button">Open in Sprite Sheet Studio</button></div>
+      <div class="btns"><button class="btn pri" id="xsBake" type="button">Direction sheet PNG</button><button class="btn" id="xsSend" type="button">Open in sprite sheet studio</button></div>
       <label class="f">Runtime<select id="xsEngine" data-engsel><option value="godot" data-e="godot">Godot 4</option><option value="unity" data-e="unity">Unity</option></select></label>
       <button class="btn" id="xsExport" type="button">Runtime ZIP</button>
     </div>
@@ -2849,7 +2982,7 @@ dialog h2,#sparkDialog #sparkDemo h2 { font:400 27px/1 "Jersey 15",var(--ui,syst
   <div class="work">
     <div class="ctl">
       <h3>Dialogue</h3>
-      <label class="btn">Open gameplay screenshot<input class="sr-only" type="file" accept="image/*" data-load="subs"></label>
+      <label class="btn pri">Open gameplay screenshot<input class="sr-only" type="file" accept="image/*" data-load="subs"></label>
       <label class="btn">Import SRT, WebVTT or text<input class="sr-only" type="file" id="sbFile" accept=".srt,.vtt,.txt"></label>
       <label class="f">Cue text or timed subtitles<textarea id="sbText" rows="5" spellcheck="false">Mara: The bridge is out.
 [stone crumbling]
@@ -2889,7 +3022,7 @@ Ivo = #9ddfff</textarea></label>
       <div id="ijLayers" class="wave2-roster"></div>
       <div class="row"><label class="f">Effect<select id="ijEffect"><option value="breathe">Breathe</option><option value="bob">Bob</option><option value="squash">Landing squash</option><option value="wobble">Wobble</option><option value="sway">Sway</option><option value="flash">Hit flash</option><option value="dissolve">Dissolve</option></select></label><button class="btn wave3-add" id="ijAdd">Add layer</button></div>
       <h3>Export</h3>
-      <div class="btns"><button class="btn pri" id="ijPNG">Sprite sheet</button><button class="btn" id="ijGIF">GIF</button><button class="btn" id="ijSend">Open in Sprite Sheet Studio</button></div>
+      <div class="btns"><button class="btn pri" id="ijPNG">Sprite sheet</button><button class="btn" id="ijGIF">GIF</button><button class="btn" id="ijSend">Open in sprite sheet studio</button></div>
       <label class="f">Tween script<select id="ijEngine" data-engsel><option value="godot" data-e="godot">Godot 4</option><option value="unity" data-e="unity">Unity</option></select></label>
       <button class="btn" id="ijExport">Engine ZIP</button>
     </div>
@@ -2904,7 +3037,7 @@ Ivo = #9ddfff</textarea></label>
   <div class="work">
     <div class="ctl">
       <h3>Training sample</h3>
-      <div class="btns"><button class="btn" id="wfAuto">Use Autotile Builder</button><button class="btn" id="wfRip">Use Tileset Ripper</button></div>
+      <div class="btns"><button class="btn" id="wfAuto">Use autotile builder</button><button class="btn" id="wfRip">Use tileset ripper</button></div>
       <label class="f">Tile brush<select id="wfTile"></select></label>
       <label class="f">Paint target<select id="wfTarget"><option value="sample">Training sample</option><option value="pin">Pin an output tile</option><option value="erase">Remove an output pin</option></select></label>
       <div class="row"><label class="f">Column<input id="wfX" type="number" min="1" max="8" value="1"></label><label class="f">Row<input id="wfY" type="number" min="1" max="8" value="1"></label></div>
@@ -2914,9 +3047,9 @@ Ivo = #9ddfff</textarea></label>
       <label class="f">Seed<input id="wfSeed" type="number" min="0" max="2147483647" value="921"></label>
       <div class="btns"><button class="btn pri" id="wfRun">Generate map</button><button class="btn" id="wfClear">Clear pins</button></div>
       <h3>Export</h3>
-      <div class="btns"><button class="btn" id="wfSend">Open in Level Painter</button><button class="btn" id="wfJson">Map JSON</button></div>
+      <div class="btns"><button class="btn" id="wfSend">Open in level painter</button><button class="btn" id="wfJson">Map JSON</button></div>
       <label class="f">Map format<select id="wfEngine" data-engsel><option value="godot" data-e="godot">Godot 4 scene</option><option value="unity" data-e="unity">Unity tilemap script</option><option value="tiled">Tiled map</option></select></label>
-      <button class="btn" id="wfExport">Map ZIP</button>
+      <button class="btn pri" id="wfExport">Map ZIP</button>
     </div>
     <div class="stage" data-preview-label="Tile sample and generated map" data-preview-icon="layers">
       <div class="wave3-canvases"><div><p class="cap">Training sample</p><canvas id="wfSample" class="wave3-paint" role="img" aria-label="Training sample. Paint with the brush or the column and row controls."></canvas></div><div><p class="cap">Generated map</p><canvas id="wfMap" class="wave3-paint" role="img" aria-label="Generated map. Pin tiles with the brush or the column and row controls."></canvas></div></div>
@@ -2979,7 +3112,7 @@ Expert, 28, 2, 1.18</textarea></label>
       <h3>Export</h3>
       <div class="btns"><button class="btn" id="ecCSV">Every run CSV</button><button class="btn" id="ecPNG">Chart PNG</button><button class="btn" id="ecJSON">Economy JSON</button></div>
       <label class="f">Runtime helper<select id="ecEngine" data-engsel><option value="godot" data-e="godot">Godot 4</option><option value="unity" data-e="unity">Unity</option></select></label>
-      <button class="btn" id="ecExport">Engine ZIP</button>
+      <button class="btn pri" id="ecExport">Engine ZIP</button>
     </div>
     <div class="stage" data-preview-label="Player progression" data-preview-icon="design">
       <canvas id="ecView" class="wave2-canvas" width="680" height="315" role="img" aria-label="Median wallet or upgrades per profile and first grind wall"></canvas>
@@ -3008,7 +3141,7 @@ Expert, 28, 2, 1.18</textarea></label>
       <h3>Export</h3>
       <div class="btns"><button class="btn" id="amJSON">Mix JSON</button></div>
       <label class="f">Mixer script<select id="amEngine" data-engsel><option value="godot" data-e="godot">Godot 4</option><option value="unity" data-e="unity">Unity</option></select></label>
-      <button class="btn" id="amExport">Engine ZIP</button>
+      <button class="btn pri" id="amExport">Engine ZIP</button>
     </div>
     <div class="stage" data-preview-label="Intensity and stem mix" data-preview-icon="audio">
       <canvas id="amView" class="wave2-canvas" width="640" height="285" role="img" aria-label="Stem gain curves by intensity"></canvas>
@@ -3091,7 +3224,7 @@ const number = (id, name, min, max, value, step = 1) =>
   `<label class="f">${name}<input type="number" id="${id}" min="${min}" max="${max}" value="${value}" step="${step}"></label>`;
 const options = (id, name, values) => `<label class="f">${name}<select id="${id}">${values.map(([v, text])=>`<option value="${v}">${text}</option>`).join('')}</select></label>`;
 const button = (id, label, primary = false) => `<button type="button" class="btn${primary?' pri':''}" id="${id}">${label}</button>`;
-const upload = (id, label, accept, multiple = false) => `<label class="btn g3-upload">${label}<input type="file" id="${id}" class="sr-only" accept="${accept}"${multiple?' multiple':''}></label>`;
+const upload = (id, label, accept, multiple = false) => `<label class="btn${multiple?'':' pri'} g3-upload">${label}<input type="file" id="${id}" class="sr-only" accept="${accept}"${multiple?' multiple':''}></label>`;
 const check = (id, label, checked = false) => `<label class="ck"><input type="checkbox" id="${id}"${checked?' checked':''}>${label}</label>`;
 const row = (...items) => `<div class="row">${items.join('')}</div>`;
 const actions = (...items) => `<div class="btns">${items.join('')}</div>`;
@@ -3546,7 +3679,7 @@ function voxelTool(root,api) {
     '<p class="hint">128 × 128 × 128 grid, up to 32,000 blocks. Layers run bottom to top.</p>'+
     title('Export')+row(number('g3VScale','Metres per voxel',.01,2,.1,.01))+
     actions(button('g3VGLB','GLB model',true),button('g3VOBJ','OBJ + materials'),button('g3VVOX','MagicaVoxel'))+
-    actions(button('g3VSlice','PNG slices'),button('g3VStack','Open in Sprite Stack Studio')),
+    actions(button('g3VSlice','PNG slices'),button('g3VStack','Open in sprite stack studio')),
     preview('Orbit the voxel model')+`<div class="g3-editor">
     <canvas id="g3VGrid" class="g3-editor-canvas" width="384" height="384" aria-label="Editable voxel layer"></canvas>
     <div><h4>Layer editor</h4><p>Paint on this grid or enter cell coordinates in the controls. The pale blocks show the layer below.</p><p id="g3VStats" role="status"></p></div></div>`,api);
@@ -3766,7 +3899,7 @@ function materialTool(root,api) {
     title('Map generation')+slider('g3MDetail','Frequency detail',0,40,19)+slider('g3MDepth','Normal strength',0,65,21)+
     slider('g3MAO','Occlusion strength',0,40,17)+slider('g3MRough','Base roughness',4,100,64)+slider('g3MMetal','Metallic',0,100,0)+
     title('Preview')+options('g3MShape','Surface',[['sphere','Sphere'],['cube','Cube'],['plane','Plane']])+slider('g3MLight','Light angle',0,360,40)+
-    actions(button('g3MSeams','Open in Seamless Checker'))+
+    actions(button('g3MSeams','Open in seamless tile checker'))+
     title('Export')+options('g3MEngine','Texture pack',[['godot','Godot 4 · ORM + material'],['unity','Unity · HDRP mask + URP maps'],['unreal','Unreal · ORM'],['png','Individual PNGs']])+
     button('g3MExport','Download material ZIP',true),
     preview('Orbit the surface material')+'<div id="g3MMaps" class="g3-thumbs" aria-label="Generated texture maps"></div><p class="cap" id="g3MStatus" role="status"></p>',api);
@@ -4822,7 +4955,7 @@ const slider = (id,label,min,max,value,step=1) => `<label class="f g3-slider">${
 const numeric = (id,label,min,max,value,step=1) => `<label class="f">${label}<input id="$id-${id}" type="number" min="${min}" max="${max}" value="${value}" step="${step}"></label>`;
 const color = (id,label,value) => `<label class="f">${label}<input id="$id-${id}" type="color" value="${value}"></label>`;
 const check = (id,label,on=false) => `<label class="ck"><input type="checkbox" id="$id-${id}"${on?' checked':''}>${label}</label>`;
-const modelInput = `<label class="btn g3-upload">Open local model<input class="sr-only" type="file" id="$id-model" multiple accept=".glb,.gltf,.obj,.bin,.mtl,image/*"></label>
+const modelInput = `<label class="btn pri g3-upload">Open local model<input class="sr-only" type="file" id="$id-model" multiple accept=".glb,.gltf,.obj,.bin,.mtl,image/*"></label>
   <p class="hint">GLB, glTF or OBJ. Select dependent textures, BIN or MTL files together. Up to 200 MB and one million triangles.</p>`;
 const statusBar = '<p class="cap" role="status" id="$id-status"></p>';
 
@@ -5042,8 +5175,8 @@ function baker(root,api){
     heading('Bake settings')+row(select('directions','Directions',[[4,'4'],[8,'8'],[16,'16']]),numeric('size','Frame pixels',16,96,64))+
     row(numeric('frames','Frames per direction',1,16,6),numeric('fps','Playback FPS',1,30,12))+
     select('projection','Projection',[['ortho','Orthographic'],['iso','Isometric elevation']])+
-    select('style','Shading',[['flat','Flat colours'],['toon','Toon']])+check('outline','One-pixel outline',true)+check('palette','Lock to Palette Studio colours')+
-    heading('Export')+buttons(btn('bake','Bake sheet ZIP',true),btn('gif','GIF preview'),btn('send','Open in Sprite Sheet Studio')),
+    select('style','Shading',[['flat','Flat colours'],['toon','Toon']])+check('outline','One-pixel outline',true)+check('palette','Lock to palette studio colours')+
+    heading('Export')+buttons(btn('bake','Bake sheet ZIP',true),btn('gif','GIF preview'),btn('send','Open in sprite sheet studio')),
     statusBar+'<div id="$id-sheet" class="g3-image"></div>',api,'Orbit the sprite source model');
   const viewer=new Viewer(ui),animation=animationControls(ui);
   viewer.grid.visible=false;
@@ -5068,7 +5201,7 @@ function baker(root,api){
     const count=clip?Math.round(ui.num('frames')):1, fps=Math.round(ui.num('fps'));
     const ortho=ui.val('projection')==='ortho',toon=ui.val('style')==='toon', outline=ui.checked('outline');
     const colors=ui.checked('palette')?api.palette():[];
-    if(ui.checked('palette')&&!colors.length)throw new Error('Open a palette in Palette Studio before enabling colour lock.');
+    if(ui.checked('palette')&&!colors.length)throw new Error('Open a palette in the palette studio before enabling colour lock.');
     const name=model.name, object=cloneModel(model.object), scene=new T.Scene(),camera=new T.OrthographicCamera();
     scene.add(object);
     const settings={colors:DEFAULT_RAMP,rim:.13,gloss:.07,useTint:true};
@@ -5240,7 +5373,7 @@ function inspector(root,api){
     heading('Budgets')+select('profile','Target',[['mobile','Mobile'],['desktop','Desktop'],['handheld','Handheld'],['custom','Custom']])+
     row(numeric('triangles','Triangles',1,1000000,75000),numeric('materials','Materials',1,100,8))+
     row(numeric('draws','Draw calls',1,500,18),numeric('maxEdge','Texture edge',64,16384,2048))+
-    numeric('memory','Texture MiB',1,2048,48)+heading('Report')+buttons(btn('csv','CSV'),btn('html','HTML report',true),btn('repair','Open in Mesh Repair Bench')),
+    numeric('memory','Texture MiB',1,2048,48)+heading('Report')+buttons(btn('csv','CSV'),btn('html','HTML report',true),btn('repair','Open in mesh repair bench')),
     statusBar+'<dl class="g32-metrics" id="$id-overview"></dl><div class="wave2-report" id="$id-findings"></div><div class="tbl g32-table" id="$id-textures"></div>',api,'Orbit the inspected model');
   const viewer=new Viewer(ui);
   let model,modelFiles,summary,worker,revision=0,box,topology=null;
@@ -5881,7 +6014,7 @@ function cameraLab(root,api){
     slider('shoulder','Shoulder offset (m)',-1.5,1.5,.6,.05)+slider('follow','Position response',1,20,11,.2)+
     slider('rotation','Rotation response',1,22,12,.2)+slider('ahead','Look-ahead (m)',0,3,1.1,.05)+
     slider('collision','Collision radius (m)',.04,.6,.18,.01)+slider('fov','Field of view (°)',36,95,65)+
-    slider('sprintFov','Sprint FOV boost (°)',0,25,12)+buttons(btn('reset','Reset course'),btn('jumpSync','Use Jump Tuner settings'))+
+    slider('sprintFov','Sprint FOV boost (°)',0,25,12)+buttons(btn('reset','Reset course'),btn('jumpSync','Use jump tuner settings'))+
     heading('Export')+select('engine','Target',[['godot','Godot 4'],['unity','Unity'],['json','JSON']])+btn('export','Download camera',true),
     '<p class="cap g32-game-help">Drag or use arrow keys to look. Use the buttons or focus the view for WASD, Shift to sprint and Space to jump.</p>'+
     '<div class="g32-game-controls" aria-label="On-screen movement controls">'+
@@ -5995,7 +6128,7 @@ function cameraLab(root,api){
   ui.on('preset','change',()=>{if(CAMERA_PRESETS[ui.val('preset')])preset(ui.val('preset'));});
   for(const id of Object.keys(CAMERA_PRESETS.action))ui.on(id,'input',()=>{ui.set('preset','custom');opts=config();});
   ui.on('reset','click',reset);
-  ui.on('jumpSync','click',()=>{physics=api.jump();api.toast('Jump Tuner settings loaded');});
+  ui.on('jumpSync','click',()=>{physics=api.jump();api.toast('Jump tuner settings loaded');});
   ui.run('export',async()=>{
     const s=config(),format=ui.val('engine'),data={...s,jump:physics};
     if(format==='json')return api.save('gamekit_camera.json',json(data));
@@ -6381,7 +6514,7 @@ function lodEditor(root,api){
     row(numeric('ratio1','LOD 1 (%)',5,95,55),numeric('ratio2','LOD 2 (%)',3,94,25),numeric('ratio3','LOD 3 (%)',1,93,10))+
     buttons(btn('build','Generate levels',true))+
     heading('Compare and export')+select('mode','Preview',[['compare','Side by side'],['distance','Distance switching']])+
-    slider('distance','Camera distance (m)',.1,160,8,.1)+buttons(btn('dolly','Play distance sweep'),btn('export','Download LOD bundle')),
+    slider('distance','Camera distance (m)',.1,160,8,.1)+buttons(btn('dolly','Play distance sweep'),btn('export','Download LOD bundle',true)),
     statusBar+'<div id="$id-report" class="g33-report"></div>',api,'Compare levels of detail');
   const viewer=new Viewer(ui);
   normalHint(viewer,'The LOD preview');
@@ -6660,10 +6793,9 @@ function greyboxEditor(root,api){
     select('items','Select a shape',[])+
     heading('Player fit and reach')+row(numeric('height','Player height (m)',.7,3,1.75,.05),numeric('radius','Radius (m)',.14,.7,.3,.02))+
     buttons(btn('arc','Show jump arc'),btn('walk','Walk through level'))+
-    hint('Use the preview buttons or WASD to move, arrow keys to look, Space to jump, and Escape to exit. Jump physics follow the Jump and Movement Tuner.')+
-    heading('Export and hand off')+buttons(btn('nav','Open in Navmesh and Reach Previewer'),btn('export','Download level bundle'))+
-    '<label class="btn g3-upload">Open level JSON<input id="$id-import" class="sr-only" type="file" accept=".json,application/json"></label>'+
-    buttons(btn('sample','Restore sample')),
+    hint('Use the preview buttons or WASD to move, arrow keys to look, Space to jump, and Escape to exit. Jump physics follow the jump and movement tuner.')+
+    heading('Export and hand off')+buttons(btn('nav','Open in navmesh and reach previewer'),btn('export','Download level bundle',true))+
+    buttons('<label class="btn g3-upload">Open level JSON<input id="$id-import" class="sr-only" type="file" accept=".json,application/json"></label>',btn('sample','Restore sample')),
     '<div class="g33-walk-pad" id="$id-pad" role="group" aria-label="Walk mode controls" hidden>'+
     [['w','Forward'],['a','Left'],['s','Back'],['d','Right'],['ArrowLeft','Turn left'],['ArrowRight','Turn right'],['Space','Jump'],['Exit','Exit walk']]
       .map(([key,label])=>'<button type="button" class="btn" data-walk-key="'+key+'">'+label+'</button>').join('')+
@@ -7055,7 +7187,7 @@ function navEditor(root,api){
     row(numeric('cell','Cell size (m)',.06,3,.22,.01),check('jumps','Use jump links',true))+
     buttons(btn('build','Build navigation',true))+
     heading('Path and report')+select('layer','Map height',[['auto','Topmost surface']])+
-    buttons(btn('clear','Clear points'),btn('png','Download PNG report'),btn('export','Download engine settings')),
+    buttons(btn('clear','Clear points'),btn('png','Download PNG report'),btn('export','Download engine settings',true)),
     statusBar+'<div id="$id-mapwrap" class="g33-report" hidden><div class="g33-legend">'+
     '<span><i style="--swatch:#3ea987"></i>Walkable</span><span><i style="--swatch:#b58bee"></i>Unreachable</span>'+
     '<span><i style="--swatch:#ff9f63"></i>Steep</span><span><i style="--swatch:#687580"></i>Clearance</span>'+
@@ -7300,14 +7432,14 @@ function navEditor(root,api){
 
 function modularEditor(root,api){
   const ui=setup(root,heading('Kit pieces')+
-    '<label class="btn g3-upload">Open local pieces<input class="sr-only" id="$id-files" type="file" multiple accept=".glb,.gltf,.obj,.bin,.mtl,image/*"></label>'+
+    '<label class="btn pri g3-upload">Open local pieces<input class="sr-only" id="$id-files" type="file" multiple accept=".glb,.gltf,.obj,.bin,.mtl,image/*"></label>'+
     hint('Select up to 12 static GLB, glTF or OBJ pieces and any local dependencies. Units are metres. The pivot is expected at the centre of the piece on its base.')+
     buttons(btn('sample','Load sample kit'))+heading('Grid and seam')+
     row(numeric('grid','Grid size (m)',.25,20,4,.25),numeric('tolerance','Tolerance (mm)',.1,100,3,.5))+
     row(select('first','First piece',[]),select('second','Second piece',[]))+
     row(select('axis','Seam direction',[['x','X axis'],['z','Z axis']]),
       select('mode','Preview',[['room','Test room'],['pair','Selected seam']]))+
-    buttons(btn('export','Download kit report',true)),
+    heading('Export')+buttons(btn('export','Download kit report',true)),
     statusBar+'<div class="g33-report" id="$id-report"></div>',api,'Orbit the modular test room and highlighted seams');
   const viewer=new Viewer(ui);
   normalHint(viewer,'The modular kit preview');
@@ -7978,7 +8110,7 @@ function leave(){
 }
 /* Lossless glTF packaging shared by the asset workbenches. */
 const assetLimit=200*1024*1024;
-const sourceInput=(label,types)=>'<label class="btn g3-upload">'+label+
+const sourceInput=(label,types,primary=false)=>`<label class="btn${primary?' pri':''} g3-upload">`+label+
   '<input class="sr-only" type="file" id="$id-model" multiple accept="'+types+'"></label>';
 const formatsGLTF='.glb,.gltf,.bin,image/*,.ktx2';
 const assetBox='<div class="g33-report gk-asset-report" id="$id-report" hidden></div>';
@@ -8176,10 +8308,10 @@ function bindAssetInput(ui,handler){
 }
 
 function packageEditor(root,api){
-  const ui=setup(root,heading('Package a local asset')+sourceInput('Choose glTF and dependencies',formatsGLTF)+
+  const ui=setup(root,heading('Package a local asset')+sourceInput('Choose glTF and dependencies',formatsGLTF,true)+
     hint('Select one glTF or GLB and any local BIN files and textures it uses. The packager preserves the original animation, materials, and extension data.')+
     buttons(btn('sample','Load sample with separate buffer'))+heading('Self-contained export')+
-    buttons(btn('export','Download GLB',true),btn('transform','Open in Transform & Pivot')),
+    buttons(btn('export','Download GLB',true),btn('transform','Open in transform & pivot workbench')),
     statusBar+assetBox,api,'Orbit the packaged model');
   const viewer=new Viewer(ui);
   normalHint(viewer,'The package preview');
@@ -8256,7 +8388,7 @@ const meterUnits={m:1,cm:.01,mm:.001,in:.0254,ft:.3048};
 const axisChoices=Object.keys(axisVectors).map(axis=>[axis,axis]);
 const vectorText=point=>point.toArray().map(value=>rounded(value,4)).join(' / ');
 function transformEditor(root,api){
-  const ui=setup(root,heading('Source asset')+sourceInput('Open GLB, glTF or OBJ',formatsGLTF+',.obj,.mtl')+
+  const ui=setup(root,heading('Source asset')+sourceInput('Open GLB, glTF or OBJ',formatsGLTF+',.obj,.mtl',true)+
     buttons(btn('sample','Load centimetre-scale chair'))+heading('Units and axes')+
     row(select('units','Source units',[['m','Metres'],['cm','Centimetres'],['mm','Millimetres'],['in','Inches'],['ft','Feet']]),
       numeric('scale','Extra scale',.001,100,1,.001))+
@@ -8265,7 +8397,7 @@ function transformEditor(root,api){
     heading('Place the origin')+select('pivot','Pivot',[['original','Keep source origin'],['ground','Bottom centre'],['center','Bounding-box centre'],['manual','Enter a source point']])+
     row(numeric('x','Source X',-100000,100000,0,.01),numeric('y','Source Y',-100000,100000,0,.01),numeric('z','Source Z',-100000,100000,0,.01))+
     buttons(btn('fit','Fit preview'))+heading('Export')+
-    buttons(btn('export','Download GLB + log',true),btn('collision','Open in Collision Proxy Builder')),
+    buttons(btn('export','Download GLB + log',true),btn('collision','Open in collision proxy builder')),
     statusBar+assetBox,api,'Orbit the transformed model, ruler and origin axes');
   const viewer=new Viewer(ui,{grid:false});
   normalHint(viewer,'The transform preview');
@@ -8547,7 +8679,7 @@ function proxyEditor(root,api){
     row(numeric('w','Width',.001,10000,1,.01),numeric('h','Height',.001,10000,1,.01),numeric('d','Depth',.001,10000,1,.01))+
     row(numeric('yaw','Y rotation (°)',-360,360,0,1),check('xray','Show through model',true))+
     buttons(btn('update','Apply changes'),btn('remove','Remove collider'),btn('align','Fit view'))+
-    heading('Engine export')+buttons(btn('export','Download collider bundle')),
+    heading('Engine export')+buttons(btn('export','Download collider bundle',true)),
     statusBar+assetBox,api,'Orbit the source and fitted collision proxies');
   const viewer=new Viewer(ui);
   normalHint(viewer,'The collider preview');
@@ -8947,7 +9079,7 @@ function repairEditor(root,api){
     hint('Welds require matching vertex attributes, including UVs and normals. Repairs stay within each material primitive. Authored normals remain in the asset.')+
     buttons(btn('apply','Preview repairs',true))+heading('Compare and export')+
     row(select('view','Displayed model',[['before','Before'],['after','After']]),check('wire','Wireframe'))+
-    buttons(btn('export','Download repaired GLB + log'),btn('transform','Open in Transform & Pivot')),
+    buttons(btn('export','Download repaired GLB + log',true),btn('transform','Open in transform & pivot workbench')),
     statusBar+assetBox,api,'Compare the original and repaired mesh');
   const viewer=new Viewer(ui);
   normalHint(viewer,'The mesh repair preview');
@@ -9281,7 +9413,7 @@ function clipCutterEditor(root,api){
     '<label class="f">Clip name<input id="$id-name" type="text" maxlength="70"></label>'+
     timelineInput()+buttons(btn('fit','Fit current pose'),btn('add','Add to export',true))+
     heading('Export queue')+select('cuts','Queued clip',[])+buttons(btn('remove','Remove selected'))+
-    check('keep','Keep original clips',true)+buttons(btn('export','Download animation GLB'),btn('root','Open source in Root Motion Lab')),
+    check('keep','Keep original clips',true)+buttons(btn('export','Download animation GLB',true),btn('root','Open source in root motion lab')),
     statusBar+assetBox,api,'Preview the selected glTF animation clip');
   const viewer=new Viewer(ui);
   normalHint(viewer,'The animation preview');
@@ -9465,7 +9597,7 @@ function paintMotionPath(canvas,points){
 }
 
 function rootMotionEditor(root,api){
-  const ui=setup(root,heading('Animated source')+sourceInput('Open animated glTF or GLB',formatsGLTF)+buttons(btn('sample','Load animated scout'))+
+  const ui=setup(root,heading('Animated source')+sourceInput('Open animated glTF or GLB',formatsGLTF,true)+buttons(btn('sample','Load animated scout'))+
     select('clip','Source clip',[])+select('node','Animated root node',[])+
     check('yaw','Remove horizontal turn as well')+
     hint('Horizontal travel uses the selected node’s parent-local X and Z axes. Vertical motion stays in the clip. Yaw removal works at LINEAR and STEP rotation keys.')+
@@ -9629,7 +9761,7 @@ function socketEditor(root,api){
     buttons(btn('add','Add socket',true),btn('update','Update selected'),btn('remove','Remove selected'))+
     select('selection','Saved socket',[])+
     heading('Preview attachment in motion')+select('clip','Animation',[])+timelineInput()+
-    buttons(btn('fit','Fit current pose'),btn('export','Download socket GLB + JSON')),
+    buttons(btn('fit','Fit current pose'))+heading('Export')+buttons(btn('export','Download socket GLB + JSON',true)),
     statusBar+assetBox,api,'Orbit the host model and its attachment sockets');
   const viewer=new Viewer(ui);
   normalHint(viewer,'The attachment preview');
@@ -9876,7 +10008,7 @@ function uvEditor(root,api){
     heading('Inspect results')+select('mesh','Mesh',[])+
     select('filter','Overlay',[['all','All faces'],['overlap','UV overlaps'],['mirror','Mirrored stacks'],['densityFlag','Density outliers'],
       ['outside','Outside the tile'],['degenerate','Collapsed UV or geometry']])+
-    buttons(btn('previous','Previous face'),btn('next','Next face'))+buttons(btn('export','Download PNG + CSV')),
+    buttons(btn('previous','Previous face'),btn('next','Next face'))+heading('Export')+buttons(btn('export','Download PNG + CSV',true)),
     statusBar+assetBox+
       '<div class="g33-report gk-asset-report"><div class="g33-legend"><span><i style="--swatch:#ff7b94"></i>Overlap</span><span><i style="--swatch:#c390fb"></i>Mirrored</span><span><i style="--swatch:#ffd07a"></i>Density</span><span><i style="--swatch:#7ba6f0"></i>Outside</span></div>'+
       '<canvas class="gk-analysis-canvas" id="$id-uv" width="600" height="570" aria-label="UV chart. Click a face to find it on the 3D model."></canvas></div>',
@@ -10100,31 +10232,32 @@ window.GamekitWave3={
 <script>
 {
 const $=id=>document.getElementById(id);
+/* id, name, card text, description */
 const TOOLS3D=[
- ['voxel','Voxel Modeller','Paint blocks and export merged meshes or sprite slices'],
- ['pbr','PBR Material Maker','Build material maps from one texture'],
- ['skybox','Skybox Converter','Convert panoramas, cube faces and crosses'],
- ['trim','Trim Sheet Designer','Plan texture strips and test wall UVs'],
- ['terrain','Heightmap Terrain Forge','Generate, erode and paint landscapes'],
- ['baker','Model to Sprite Baker','Bake animated model directions into pixel sprites'],
- ['inspect3d','Model Inspector','Check meshes, texture budgets and geometry errors'],
- ['toon3d','Toon Shader Studio','Tune cel shading, rim light and outlines'],
- ['light3d','Lighting and Fog Lab','Preview time of day, lighting, fog and exposure'],
- ['camera3d','Third-Person Camera Lab','Play a test course and tune a follow camera'],
- ['turntable','3D Model & Voxel Turntable','Orbit local models and bake transparent PNG sprite sheets.'],
- ['lod3d','LOD Lab','Simplify static meshes, compare triangle counts, and preview level-of-detail switches.'],
- ['grey3d','Greybox Level Blocker','Snap shapes to a metric grid and walk or jump through your level.'],
- ['kit3d','Modular Kit Checker','Find seams, overlaps and off-grid pivots before assembling a modular kit.'],
- ['nav3d','Navmesh and Reach Previewer','Check walkable surfaces, agent clearance, paths and jump links in a 3D level.'],
- ['walker3d','Procedural Creature Walker','Design a multi-legged creature, test its gait, and export two-bone IK controllers.'],
- ['transform3d','Transform & Pivot Workbench','Fix model scale, up and forward axes, and prop origins before importing into an engine.'],
- ['proxy3d','3D Collision Proxy Builder','Fit boxes, capsules, and convex hulls around props and levels.'],
- ['repair3d','Mesh Repair Bench','Remove broken faces, weld matching vertices, and correct inconsistent winding.'],
- ['package3d','GLB Packaging Workbench','Bundle local glTF buffers and textures into a self-contained GLB.'],
- ['uv3d','UV & Texel Density Inspector','Find UV overlaps, mirrored stacks, and inconsistent density across 3D meshes.'],
- ['clip3d','Animation Clip Cutter','Mark in and out points and export named clips from an animated glTF or GLB.'],
- ['rootmotion3d','Root Motion Lab','Measure root travel and heading, then export an in-place animation and motion curves.'],
- ['socket3d','Socket & Attachment Editor','Place model- or bone-relative attachment points and preview them on animated rigs.']
+ ['voxel','Voxel modeller','Blocks to GLB, OBJ or slices','Paint blocks and export merged meshes or sprite slices.'],
+ ['pbr','PBR material maker','One texture → full map set','Build material maps from one texture.'],
+ ['skybox','Skybox converter','Panoramas, cube faces, crosses','Convert panoramas, cube faces and crosses.'],
+ ['trim','Trim sheet designer','Texture strips and wall UVs','Plan texture strips and test wall UVs.'],
+ ['terrain','Heightmap terrain forge','Generate, erode and paint land','Generate, erode and paint landscapes.'],
+ ['baker','Model to sprite baker','3D model → pixel sprites','Bake animated model directions into pixel sprites.'],
+ ['inspect3d','Model inspector','Triangles, textures and errors','Check meshes, texture budgets and geometry errors.'],
+ ['toon3d','Toon shader studio','Cel shading and outlines','Tune cel shading, rim light and outlines.'],
+ ['light3d','Lighting and fog lab','Time of day, fog, exposure','Preview time of day, lighting, fog and exposure.'],
+ ['camera3d','Third-person camera lab','Tune a playable follow camera','Play a test course and tune a follow camera.'],
+ ['turntable','3D model & voxel turntable','Orbit a model, bake a sheet','Orbit local models and bake transparent PNG sprite sheets.'],
+ ['lod3d','LOD lab','Simplify meshes by distance','Simplify static meshes, compare triangle counts, and preview level-of-detail switches.'],
+ ['grey3d','Greybox level blocker','Block out a level and walk it','Snap shapes to a metric grid and walk or jump through your level.'],
+ ['kit3d','Modular kit checker','Find seams and off-grid pivots','Find seams, overlaps and off-grid pivots before assembling a modular kit.'],
+ ['nav3d','Navmesh and reach previewer','Walkable areas and jump links','Check walkable surfaces, agent clearance, paths and jump links in a 3D level.'],
+ ['walker3d','Procedural creature walker','Multi-legged gaits with IK','Design a multi-legged creature, test its gait, and export two-bone IK controllers.'],
+ ['transform3d','Transform & pivot workbench','Fix scale, axes and origins','Fix model scale, up and forward axes, and prop origins before importing into an engine.'],
+ ['proxy3d','3D collision proxy builder','Boxes, capsules, convex hulls','Fit boxes, capsules, and convex hulls around props and levels.'],
+ ['repair3d','Mesh repair bench','Weld, clean and fix winding','Remove broken faces, weld matching vertices, and correct inconsistent winding.'],
+ ['package3d','GLB packaging workbench','glTF + textures → one GLB','Bundle local glTF buffers and textures into a self-contained GLB.'],
+ ['uv3d','UV & texel density inspector','Overlaps and texel density','Find UV overlaps, mirrored stacks, and inconsistent density across 3D meshes.'],
+ ['clip3d','Animation clip cutter','Trim and name animations','Mark in and out points and export named clips from an animated glTF or GLB.'],
+ ['rootmotion3d','Root motion lab','In-place clips and motion data','Measure root travel and heading, then export an in-place animation and motion curves.'],
+ ['socket3d','Socket & attachment editor','Attachment points on rigs','Place model- or bone-relative attachment points and preview them on animated rigs.']
 ];
 const TOOLS=[
  ['sheet','Sprite sheet studio','Slice, preview, export'],
@@ -10718,7 +10851,7 @@ function icRender(size,settings=iconSettings()){
   const canvas=mk(size,size),g=canvas.getContext('2d');
   if(fill){
     g.fillStyle=color;g.beginPath();
-    if(g.roundRect)g.roundRect(0,0,size,size,size*rounding);else g.rect(0,0,size,size);
+    if(g.roundRect)g.roundRect(0,0,size,size,Math.max(0,size*rounding));else g.rect(0,0,size,size);
     g.fill();
   }
   const room=size*(1-2*padding),scale=Math.min(room/source.width,room/source.height),w=source.width*scale,h=source.height*scale;
@@ -11246,7 +11379,7 @@ async function sendStoreArtToIcon(){
   if(activeWorkflow===WORKFLOWS.store)storefrontIconReady=true;
   delete drawn.icon;
   openTool('icon');
-  toast('Sent artwork to Game Icon Maker');
+  toast('Sent artwork to the game icon maker');
 }
 function stDraw(){if(!ST.art)return;$('stClearLogo').disabled=!ST.logo;$('stFxv').textContent=$('stFx').value+'%';$('stFyv').textContent=$('stFy').value+'%';$('stZv').textContent=$('stZ').value+'%';$('stLsv').textContent=$('stLs').value+'%';
  const grid=$('stGrid'),pl=$('stPlat').value;$('stThumbs').hidden=pl!=='steam';if(grid.dataset.p!==pl){grid.dataset.p=pl;grid.innerHTML=curSA().map(([id,l,W,H])=>`<figure class="${id==='hero'?'wide':''}"><canvas id="stc_${id}"></canvas><figcaption>${l} · ${W}×${H}</figcaption></figure>`).join('')}
@@ -11501,7 +11634,7 @@ function skTick(ts){const dt=Math.min(.05,(ts-(SK.last||ts))/1000);SK.last=ts;if
  g.translate(160+SK.x,90+SK.y);g.rotate(SK.a*Math.PI/180);g.scale(SK.z,SK.z);g.drawImage(shakeScene,-160,-90);g.setTransform(1,0,0,1,0,0);
  g.fillStyle='#06040c';g.fillRect(4,4,62,9);g.fillStyle='#3a3160';g.fillRect(5,5,60,7);g.fillStyle='#ffd23f';g.fillRect(5,5,Math.round(60*SK.trauma),7)}
 $('skPre').addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(!b)return;SK.p={...SKPRE[b.dataset.sk]};SK.name=b.dataset.sk;skRender();skHit()});
-$('skSl').addEventListener('input',e=>{const k=e.target.id.slice(3);if(k in SK.p){SK.p[k]=+e.target.value;SK.name='Custom';skRender()}});
+$('skSl').addEventListener('input',e=>{const k=e.target.id.slice(3);if(k in SK.p){SK.p[k]=+e.target.value;SK.name=Object.keys(SKPRE).find(n=>Object.keys(SKPRE[n]).every(q=>SKPRE[n][q]===SK.p[q]))||'Custom';skRender()}});
 $('skHit').onclick=skHit;$('skView').addEventListener('click',skHit);
 window.addEventListener('keydown',e=>{if(cur==='shake'&&e.key===' '&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();skHit()}});
 $('skFmt').addEventListener('input',()=>{$('skOut').value=skCode($('skFmt').value)});
@@ -12880,36 +13013,39 @@ names:`..........|.yyyyyyyy.|.yddddddy.|.yyyyyyyy.|..........|.wwwwwwww.|.wkkkkk
 prompt:`..........|.kkkkkkkk.|.kwwwwwwk.|.kwwkkwwk.|.kwkwwkwk.|.kwkkkkwk.|.kwkwwkwk.|.kddddddk.|.kkkkkkkk.|..........`,
 uikit:`kkkkkkkkkk|kyyyyyyyyk|kddddddddk|kdkkkkkkdk|kdkccccdk.|kdkkkkkkdk|kdddrrrddk|kddrrrrrdk|kkkkkkkkkk|..........`,
 steam:`kkkkkkkkkk|kbbbbbbbbk|kbbbbbyybk|kbbbbbyybk|kbbpbbbbbk|kbpppbbpbk|kppppppppk|kkkkkkkkkk|..k....k..|.kkk..kkk.`};
-ICONS.turntable=ICONS.baker;
-ICONS.transform3d=ICONS.pivot;
-ICONS.proxy3d=ICONS.coll;
-ICONS.repair3d=ICONS.inspect3d;
-ICONS.package3d=ICONS.pack;
-ICONS.uv3d=ICONS.trim;
-ICONS.clip3d=ICONS.anim;
-ICONS.rootmotion3d=ICONS.jump;
-ICONS.socket3d=ICONS.gates;
-ICONS.lod3d=ICONS.inspect3d;
-ICONS.grey3d=ICONS.level;
-ICONS.kit3d=ICONS.trim;
-ICONS.nav3d=ICONS.gates;
-ICONS.walker3d=ICONS.adaptive;
+Object.assign(ICONS,{
+turntable:'....cc....|..cccccc..|..bccccp..|..bbccpp..|..bbbppp..|...bbpp...|y...bp...y|yy......yy|.yyyyyyyy.|...yyyy...',
+transform3d:'...g......|..ggg.....|...g......|...g......|...g......|...g...r..|...wrrrrr.|..b....r..|.b........|bb........',
+proxy3d:'gg.gg.gg.g|g........g|...nnnn...|g..nyyn..g|g..nyyn..g|...nnnn...|g..nnnn..g|g........g|..........|g.gg.gg.gg',
+repair3d:'......ss..|.....ss...|.....s..s.|.....ssss.|....ssss..|...sss....|..sss..g..|.sss..ggg.|.ss....g..|..........',
+package3d:'..........|.nnnyynnn.|.nnnyynnn.|.kkkyykkk.|.nnnyynnn.|.nnnnnnnn.|.nnnnnnnn.|.nnnnnwwn.|.nnnnnnnn.|..........',
+uv3d:'ccwwccwwcc|ccwwccwwcc|wwccrwccww|wwcrrrccww|ccwrwrwwcc|ccrwcwrwcc|wwrrrrrrww|wwccwwccww|ccwwccwwcc|ccwwccwwcc',
+clip3d:'..........|yy......yy|y.kkkkkk.y|y.kggbbk.y|y.kggbbk.y|y.kggbbk.y|y.kkkkkk.y|yy......yy|....r.....|..rrrrrr..',
+rootmotion3d:'.......r..|.......rr.|..rrrrrrrr|.rr....rr.|.r.....r..|.r........|.r..w.w...|.rr.......|..rr.w.w..|..........',
+socket3d:'..........|.....ccc..|....c...c.|kkkkc.y.c.|ssssc...c.|ssss.ccc..|ssss......|ssss......|kkkk......|..........',
+lod3d:'..........|.ccc......|ccwcc.....|cwccc.....|ccccc.bb..|.ccc.bbbb.|.....bbbb.|......bb.p|........pp|..........',
+grey3d:'..........|.......ww.|.......sd.|....wwwsd.|....ssdsd.|.wwwssdsd.|.ssdssdsd.|.ssdssdsd.|.ssdssdsd.|gggggggggg',
+kit3d:'..........|.bbbb.cccc|.bbbb..ccc|.bbbbb.ccc|.bbbb..ccc|.bbbb.cccc|..........|.yyyyyyyyy|.yyyyyyyyy|..........',
+nav3d:'......rr..|......rrr.|......w...|..ggggwggg|.ggggyyggg|.gggyggggg|ggyyggggg.|gyggggggg.|ggggggggg.|..........',
+walker3d:'..........|.p.p..p.p.|p.p.pp.p.p|p..pppp..p|...pwwp...|p..pppp..p|p.p.pp.p.p|.p.p..p.p.|..........|..........'
+});
 const ICON={};for(const id in ICONS){const c=mk(10,10),g=cx(c);ICONS[id].split('|').forEach((r,y)=>[...r].slice(0,10).forEach((ch,x)=>{if(PAL[ch]){g.fillStyle=PAL[ch];g.fillRect(x,y,1,1)}}));ICON[id]=c.toDataURL()}
+/* name, colour and icon of each colour group; a tool takes the group of its library category */
 const CATS=[
-  ['Sprites & animation','var(--cat0)','sprites',['sheet','anim','vfx','stack','juice','hit','pivot','read','pack','fx','normal','coll']],
-  ['Pixel art','var(--cat1)','pixel',['fix','scale','rot','palette','swap','lut','ramp','font']],
-  ['Levels & maps','var(--cat2)','layers',['level','dungeon','gates','wfc','heat','auto','tiles','para','seamless','viewport']],
-  ['Game design','var(--cat3)','design',['xp','encounter','economy','loot','dice','pity','names','jump','ease','shake']],
-  ['UI & audio','var(--cat4)','audio',['uikit','prompt','dead','haptics','subs','nine','sfx','music','adaptive']],
-  ['Publishing','var(--cat5)','ship',['steam','icon','press','ach','build','loc']],
-  ['3D','var(--cat6)','pixel',TOOLS3D.map(tool=>tool[0])]
+  ['Sprites & animation','var(--cat0)','sprites'],
+  ['Pixel art','var(--cat1)','pixel'],
+  ['Levels & maps','var(--cat2)','layers'],
+  ['Game design','var(--cat3)','design'],
+  ['UI & audio','var(--cat4)','audio'],
+  ['Publishing','var(--cat5)','ship'],
+  ['3D','var(--cat6)','pixel']
 ];
 const NAV_CATEGORIES=[
   ['sprites','Sprites & Animation','sprites',0,['sheet','anim','vfx','pack','scale','fix','rot','fx','hit','pivot','read','stack','juice']],
-  ['palettes','Palettes & Shaders','pixel',1,['palette','swap','lut','ramp','normal']],
+  ['palettes','Palettes & Shaders','palette',1,['palette','swap','lut','ramp','normal']],
   ['levels','Levels & Worldbuilding','layers',2,['level','dungeon','gates','wfc','heat','auto','tiles','para','seamless','viewport']],
-  ['ui','UI & Fonts','design',4,['nine','uikit','prompt','font','subs','loc']],
-  ['physics','Physics, Math & Balance','design',3,['coll','dead','xp','loot','dice','pity','names','jump','ease','shake','encounter','economy']],
+  ['ui','UI & Fonts','panel',4,['nine','uikit','prompt','font','subs','loc']],
+  ['physics','Physics, Math & Balance','graph',3,['coll','dead','xp','loot','dice','pity','names','jump','ease','shake','encounter','economy']],
   ['audio','Audio & Haptics','audio',4,['sfx','music','haptics','adaptive']],
   ['3d','3D Tools','pixel',6,[...TOOLS3D.map(([id])=>id),'stack']],
   ['publishing','Publishing & Shipping','ship',5,['steam','icon','press','build','ach']]
@@ -12928,7 +13064,7 @@ const EX={transform3d:'GLB · OBJ · Units · Axis conversion · Origin · Trans
   socket3d:'GLB · glTF · Bones · Skeleton · Attachments · Socket coordinates · JSON',
   lod3d:'GLB · LODGroup · Godot visibility ranges · Unity',grey3d:'GLB · OBJ · Godot scene · Unity · Navmesh',
   kit3d:'GLB · glTF · OBJ · Modular grid · Godot · Unity · CSV',nav3d:'GLB · glTF · NavMesh · Godot · Unity · PNG and JSON reports',
-  walker3d:'Spider · Crab · Mech · Inverse kinematics · Godot · Unity',turntable:'GLB · glTF · OBJ · VOX · PNG turntable sheet', baker:'GLB · glTF · OBJ · Direction sheets · GIF',inspect3d:'Triangles · Texture memory · HTML · CSV',toon3d:'Ramps · Godot shader · Unity URP',light3d:'Exposure · Fog · Godot Environment · Unity',camera3d:'SpringArm3D · Unity · Playable test course',voxel:'.vox · OBJ · GLB · Sprite Stack Studio',pbr:'Normals · Unity mask · Godot ORM · Unreal ORM',skybox:'Godot panorama · Unity faces · Cross layouts',trim:'PNG template · UV guide · OBJ test wall',terrain:'16-bit PNG · Unity RAW · Godot collision · GLB',juice:'Motion layers · PNG · GIF · Tween scripts',wfc:'Learn neighbouring tiles · Pins · Godot · Tiled',heat:'CSV · Hotspots · Player paths · Godot',economy:'Sources · Sinks · Upgrades · CSV',adaptive:'Audio stems · BPM sync · Godot · Unity',stack:'.vox · PNG slices · Godot · Unity',gates:'Softlocks · DOT · Mermaid · Godot · Unity',encounter:'Time to kill · Wave budgets · CSV · JSON',haptics:'4 motor tracks · From audio · Godot · Unity · SDL',subs:'Contrast · Colour vision · SRT · WebVTT',swap:'Variants · Palette texture · Godot and Unity shaders',read:'Silhouette · Values · Colour blindness · Report card',pity:'PRD · Shuffle bag · Pity timer · Godot · Unity · JS',build:'Folder or zip · Duplicates · Compare builds · CSV',ach:'Icons · Locked states · CSV · JSON · Godot · Unity',dungeon:'Rooms · Caves · Tiled · Level painter',loc:'JSON · CSV · .po · Overflow check',lut:'Unity · Godot · Unreal · .cube',jump:'Coyote time · Jump buffer · Godot · Unity',dead:'Real controller · Drift test · Godot · Unity',press:'Hostable page · Images zip · Fact sheet',names:'9 kinds · 7 sounds · Godot · Unity',prompt:'Keyboard · Xbox · PlayStation · Godot · Unity',uikit:'Godot theme · 9-slice PNGs',pivot:'Pixel origin · Unity · Godot',dice:'Exact counts · CSV',viewport:'Integer fit · Letterbox · JSON',sheet:'Godot · Unity · GameMaker · GIF',pack:'JSON atlas · Godot textures',scale:'Nearest · Scale2x · Scale3x',fix:'AI art → true 1× pixels',palette:'.gpl · .pal · .hex',fx:'Outline · flash · shadow',normal:'Godot and Unity lighting',coll:'Godot scene · Unity C#',tiles:'Tiled .tmj · CSV',auto:'Godot TileSet · RPG Maker A2',seamless:'Find seams before players do',font:'BMFont .fnt for Godot',sfx:'WAV · 7 presets',steam:'Steam · itch.io · Google Play',anim:'GIF · WebP · MP4 → PNG sheet',nine:'Godot · Unity · GameMaker · CSS',ramp:'Hue shifting · .gpl · .hex',rot:'RotSprite · 8/16/32 directions',para:'Godot Parallax2D · Unity',icon:'PNG · Windows .ico · macOS .icns',xp:'GDScript · C# · GML · CSV',loot:'Drop odds · GDScript · C# · GML',level:'Godot TileMapLayer · Tiled',music:'Chiptune · seamless WAV loops',hit:'Startup · active · recovery',vfx:'9 effects · sheet · GIF',ease:'Bézier · GDScript · C# · CSS',shake:'Godot Camera2D · Unity · 9 languages'};
+  walker3d:'Spider · Crab · Mech · Inverse kinematics · Godot · Unity',turntable:'GLB · glTF · OBJ · VOX · PNG turntable sheet', baker:'GLB · glTF · OBJ · Direction sheets · GIF',inspect3d:'Triangles · Texture memory · HTML · CSV',toon3d:'Ramps · Godot shader · Unity URP',light3d:'Exposure · Fog · Godot Environment · Unity',camera3d:'SpringArm3D · Unity · Playable test course',voxel:'.vox · OBJ · GLB · Sprite stack studio',pbr:'Normals · Unity mask · Godot ORM · Unreal ORM',skybox:'Godot panorama · Unity faces · Cross layouts',trim:'PNG template · UV guide · OBJ test wall',terrain:'16-bit PNG · Unity RAW · Godot collision · GLB',juice:'Motion layers · PNG · GIF · Tween scripts',wfc:'Learn neighbouring tiles · Pins · Godot · Tiled',heat:'CSV · Hotspots · Player paths · Godot',economy:'Sources · Sinks · Upgrades · CSV',adaptive:'Audio stems · BPM sync · Godot · Unity',stack:'.vox · PNG slices · Godot · Unity',gates:'Softlocks · DOT · Mermaid · Godot · Unity',encounter:'Time to kill · Wave budgets · CSV · JSON',haptics:'4 motor tracks · From audio · Godot · Unity · SDL',subs:'Contrast · Colour vision · SRT · WebVTT',swap:'Variants · Palette texture · Godot and Unity shaders',read:'Silhouette · Values · Colour blindness · Report card',pity:'PRD · Shuffle bag · Pity timer · Godot · Unity · JS',build:'Folder or zip · Duplicates · Compare builds · CSV',ach:'Icons · Locked states · CSV · JSON · Godot · Unity',dungeon:'Rooms · Caves · Tiled · Level painter',loc:'JSON · CSV · .po · Overflow check',lut:'Unity · Godot · Unreal · .cube',jump:'Coyote time · Jump buffer · Godot · Unity',dead:'Real controller · Drift test · Godot · Unity',press:'Hostable page · Images zip · Fact sheet',names:'9 kinds · 7 sounds · Godot · Unity',prompt:'Keyboard · Xbox · PlayStation · Godot · Unity',uikit:'Godot theme · 9-slice PNGs',pivot:'Pixel origin · Unity · Godot',dice:'Exact counts · CSV',viewport:'Integer fit · Letterbox · JSON',sheet:'Godot · Unity · GameMaker · GIF',pack:'JSON atlas · Godot textures',scale:'Nearest · Scale2x · Scale3x',fix:'AI art → true 1× pixels',palette:'.gpl · .pal · .hex',fx:'Outline · flash · shadow',normal:'Godot and Unity lighting',coll:'Godot scene · Unity C#',tiles:'Tiled .tmj · CSV',auto:'Godot TileSet · RPG Maker A2',seamless:'Find seams before players do',font:'BMFont .fnt for Godot',sfx:'WAV · 7 presets',steam:'Steam · itch.io · Google Play',anim:'GIF · WebP · MP4 → PNG sheet',nine:'Godot · Unity · GameMaker · CSS',ramp:'Hue shifting · .gpl · .hex',rot:'RotSprite · 8/16/32 directions',para:'Godot Parallax2D · Unity',icon:'PNG · Windows .ico · macOS .icns',xp:'GDScript · C# · GML · CSV',loot:'Drop odds · GDScript · C# · GML',level:'Godot TileMapLayer · Tiled',music:'Chiptune · seamless WAV loops',hit:'Startup · active · recovery',vfx:'9 effects · sheet · GIF',ease:'Bézier · GDScript · C# · CSS',shake:'Godot Camera2D · Unity · 9 languages'};
 const FEATURED={
   sheet:'Slice and animate a sprite sheet',
   fix:'Restore a crisp pixel grid',
@@ -12937,7 +13073,7 @@ const FEATURED={
 };
 const TN=Object.fromEntries(TOOLS.map(tool=>[tool[0],tool]));
 const CATI={};
-CATS.forEach(([, , , ids],i)=>ids.forEach(id=>{CATI[id]=i}));
+for(const [slug,,,group,ids] of NAV_CATEGORIES)for(const id of ids)if(PRIMARY_CATEGORY.get(id)===slug)CATI[id]=group;
 const CATC=Object.fromEntries(TOOLS.map(([id])=>[id,CATS[CATI[id]][1]]));
 /* canvases cannot read CSS variables: CATX is the bright accent for dark game screens, catNow() the accent of the current theme */
 const CATHEX=['#ff957e','#bb9dff','#76db97','#ffb877','#76dbe8','#f3d675','#aabfff'],CATX=Object.fromEntries(TOOLS.map(([id])=>[id,CATHEX[CATI[id]]]));
@@ -12963,6 +13099,9 @@ const GLYPHS={
   layers:'m12 3 9 5-9 5-9-5 9-5zM3 12l9 5 9-5M3 16l9 5 9-5',
   design:'M12 3v4m0 10v4M3 12h4m10 0h4m-3 0a6 6 0 1 1-12 0 6 6 0 0 1 12 0z',
   audio:'M3 11v2m4-6v10m5-14v18m5-14v10m4-6v2',
+  palette:'M12 3a9 9 0 1 0 0 18c1.900 0 2.200-1.300 1.600-2.500-.6-1.400.2-2.800 1.900-2.800H18a3 3 0 0 0 3-3C21 7.200 17 3 12 3zM7.500 12h.01M9.500 7.800h.01M14.500 7.800h.01',
+  panel:'M3 5h18v14H3zM3 9h18M7 13h5M7 16h8',
+  graph:'M4 4v16h16M7 15l4-5 3 2.500 5-6.500',
   ship:'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4m-9 4v10M7.5 5l9 4v4'
 };
 function glyph(name){
@@ -13034,14 +13173,73 @@ addEventListener('resize',()=>requestAnimationFrame(sizePanes));
 function onControls(sec,type,fn){
   sec.querySelector('.work').addEventListener(type,e=>{if(e.target.closest('.ctl'))fn(e);});
 }
+/* Sprite and map previews: fit to the pane or zoom in, over a backdrop you choose */
+const ZOOMABLE={sheet:'shAnim shView',anim:'anPrev anSheet',vfx:'vxPrev vxSheet',pack:'pkView',scale:'scIn scOut',fix:'fxIn fxOut',fx:'efIn efOut',
+  rot:'roOut roNaive roDirs',palette:'plIn plOut',normal:'nmOut nmLit',coll:'coView',hit:'hbC',tiles:'rpTs rpMap',auto:'atPaint atSheet atSrc',para:'paView',
+  level:'lvC',seamless:'smView',nine:'nsSrc nsPrev nsDemo',uikit:'ukDemo ukSheet',prompt:'ipDemo ipAtlasC',font:'fnPreview fnAtlas',pivot:'pvCanvas',
+  dungeon:'dgView',stack:'xsView',juice:'ijView'};
+const ZOOM_STEPS=[.5,1,1.5,2,3,4,6,8],BACKDROPS=[['checker','Checkerboard'],['dark','Dark'],['grey','Mid grey'],['light','Light']];
+function setBackdrop(name,remember){
+  if(!BACKDROPS.some(([key])=>key===name))name='checker';
+  document.body.dataset.backdrop=name;
+  for(const swatch of document.querySelectorAll('[data-backdrop-set]'))swatch.setAttribute('aria-pressed',String(swatch.dataset.backdropSet===name));
+  if(remember)try{localStorage.setItem('kbBackdrop',name);}catch{}
+}
+function addPreviewTools(id,head,stage){
+  const canvases=ZOOMABLE[id].split(' ').map($);
+  canvases.forEach(canvas=>canvas.classList.add('zoomable'));
+  stage.classList.add('sprite-stage');
+  const tools=document.createElement('div');
+  tools.className='view-tools';
+  tools.innerHTML=`<div class="backdrops" role="group" aria-label="Preview backdrop">${BACKDROPS.map(([key,name])=>
+    `<button type="button" data-backdrop-set="${key}" aria-label="${name} backdrop" title="${name} backdrop"></button>`).join('')}</div>
+    <div class="zoomer" role="group" aria-label="Preview zoom"><button type="button" data-zoom="-1" aria-label="Zoom out" title="Zoom out">−</button><button type="button" data-zoom="0" class="zoom-value" title="Switch between fit and actual size">Fit</button><button type="button" data-zoom="1" aria-label="Zoom in" title="Zoom in (Ctrl + scroll)">+</button></div>`;
+  head.append(tools);
+  const label=tools.querySelector('.zoom-value');
+  let zoom=0;
+  function apply(next){
+    zoom=next;
+    stage.classList.toggle('zoomed',!!zoom);
+    if(zoom)stage.style.setProperty('--zoom',zoom);
+    label.textContent=zoom?Math.round(zoom*100)+'%':'Fit';
+    label.setAttribute('aria-label',zoom?`Zoom ${Math.round(zoom*100)}%. Fit to the preview`:'Fitted to the preview. Show actual size');
+    tools.querySelector('[data-zoom="-1"]').disabled=zoom===ZOOM_STEPS[0];
+    tools.querySelector('[data-zoom="1"]').disabled=zoom===ZOOM_STEPS.at(-1);
+  }
+  function step(direction){
+    const main=canvases.find(canvas=>canvas.getClientRects().length)||canvases[0];
+    const now=zoom||main.getBoundingClientRect().width/main.width||1;
+    const next=direction>0?ZOOM_STEPS.find(value=>value>now+.01):ZOOM_STEPS.findLast(value=>value<now-.01);
+    if(next)apply(next);
+  }
+  tools.addEventListener('click',e=>{
+    const button=e.target.closest('button');
+    if(!button)return;
+    if(button.dataset.backdropSet)return setBackdrop(button.dataset.backdropSet,true);
+    const direction=+button.dataset.zoom;
+    if(direction)step(direction);else apply(zoom?0:1);
+  });
+  let wheel=0;
+  stage.addEventListener('wheel',e=>{
+    if(!e.ctrlKey&&!e.metaKey)return;
+    e.preventDefault();
+    wheel+=e.deltaY;
+    if(Math.abs(wheel)<40)return;
+    step(wheel<0?1:-1);
+    wheel=0;
+  },{passive:false});
+  apply(0);
+}
 const FOLDED_GROUPS=new Set(['sheet:Every engine','ease:Built-in equivalents']);
-const EXPORT_GROUP=/^(Export|Level bundle|Launch bundle)/;
+const EXPORT_GROUP=/^(Export|Icon exports|Engine export|Compare and export|Self-contained export|Turntable sheet|Path and report|Report$)/;
+/* 3D tools fill their controls when they first open, so open3D() calls this again */
 function arrangeWorkspace(sec){
   const work=sec.querySelector(':scope>.work'),ctl=work?.querySelector(':scope>.ctl'),viewport=work?.querySelector(':scope>.viewport');
   if(!ctl||!viewport||sec.querySelector('[data-start-3d]'))return;
-  const id=sec.id.slice(2),groups=[];
+  const id=sec.id.slice(2),groups=[],bundles=[];
   for(const node of [...ctl.childNodes]){
     if(node.nodeName==='H3')groups.push({title:node,nodes:[]});
+    else if(node.matches?.('.export-package,.level-individual'))bundles.push(node);
     else if(groups.length)groups.at(-1).nodes.push(node);
   }
   const column=document.createElement('div');
@@ -13049,13 +13247,27 @@ function arrangeWorkspace(sec){
   viewport.before(column);
   column.append(viewport);
   let docked=false;
+  if(bundles.length&&!groups.some(group=>EXPORT_GROUP.test(group.title.textContent.trim()))){
+    const title=document.createElement('h3');
+    title.textContent='Export';
+    title.tabIndex=-1;
+    groups.push({title,nodes:[]});
+  }
   for(const {title,nodes} of groups){
     const name=title.textContent.trim();
     if(!docked&&EXPORT_GROUP.test(name)){
       const dock=document.createElement('section');
       dock.className='ctl export-dock';
       dock.setAttribute('aria-label',name);
-      dock.append(title,...nodes);
+      const code=nodes.find(node=>node.nodeName==='TEXTAREA');
+      if(code){
+        const side=document.createElement('div');
+        side.className='dock-side';
+        const hints=nodes.filter(node=>node.matches?.('.hint'));
+        side.append(...nodes.filter(node=>node!==code&&!hints.includes(node)));
+        dock.classList.add('has-code');
+        dock.append(title,side,code,...hints);
+      }else dock.append(title,...bundles,...nodes);
       column.append(dock);
       docked=true;
       continue;
@@ -13079,8 +13291,8 @@ function engineBadges(names,compact=false){
   }
   return `<span class="engine-badges">${badges.join('')}</span>`;
 }
-$('t-adaptive').insertAdjacentHTML('afterend',TOOLS3D.map(([id,name,description])=>
-  `<section class="tool" id="t-${id}"><header><h2>${id==='turntable'?'3D Model &amp; Voxel Turntable':name}</h2><p>${description}</p></header>
+$('t-adaptive').insertAdjacentHTML('afterend',TOOLS3D.map(([id,name,,description])=>
+  `<section class="tool" id="t-${id}"><header><h2>${name.replace('&','&amp;')}</h2><p>${description}</p></header>
     <div class="work"><div class="ctl"><h3>Controls</h3><button class="btn three-start" type="button" data-start-3d="${id}">Open 3D workspace</button></div><div class="stage"><p class="cap" role="status">Open the workspace to load its preview.</p></div></div>
   </section>`).join(''));
 document.querySelectorAll('.tool').forEach(sec=>{
@@ -13118,10 +13330,47 @@ document.querySelectorAll('.tool').forEach(sec=>{
   previewTitle.append(stage.dataset.previewLabel||'Preview');
   previewTitle.tabIndex=-1;
   sec.querySelector('.ctl > h3').tabIndex=-1;
+  const previewHead=document.createElement('div');
+  previewHead.className='viewport-head';
+  previewHead.append(previewTitle);
   stage.before(viewport);
-  viewport.append(previewTitle,stage);
+  viewport.append(previewHead,stage);
+  if(ZOOMABLE[id])addPreviewTools(id,previewHead,stage);
   arrangeWorkspace(sec);
 });
+{let saved;try{saved=localStorage.getItem('kbBackdrop');}catch{}setBackdrop(saved);}
+/* Number fields and sliders behave the same in every tool */
+{
+  const fire=(field,...types)=>{for(const type of types)field.dispatchEvent(new Event(type,{bubbles:true}));};
+  const inRange=(field,value)=>field.min!==''&&+value<+field.min?field.min:field.max!==''&&+value>+field.max?field.max:value;
+  /* leaving a field empty or out of range shows the value the tool really uses; a placeholder means empty is allowed */
+  $('tv').addEventListener('change',e=>{
+    const field=e.target;
+    if(field.type!=='number')return;
+    if(field.value===''&&(field.placeholder||field.defaultValue===''))return;
+    const value=inRange(field,field.value===''?field.defaultValue:field.value);
+    if(value===field.value)return;
+    field.value=value;
+    fire(field,'input');
+  },true);
+  const resetSlider=field=>{
+    if(!field.hasAttribute('value')||field.value===field.defaultValue)return;
+    field.value=field.defaultValue;
+    fire(field,'input','change');
+  };
+  $('tv').addEventListener('dblclick',e=>{if(e.target.type==='range')resetSlider(e.target);});
+  $('tv').addEventListener('pointerover',e=>{
+    if(e.target.type==='range'&&e.target.hasAttribute('value')&&!e.target.title)e.target.title='Double-click to reset';
+  });
+  $('tv').addEventListener('keydown',e=>{
+    const field=e.target;
+    if(field.type==='range'&&(e.key==='Backspace'||e.key==='Delete')){e.preventDefault();resetSlider(field);return;}
+    if(field.type!=='number'||!e.shiftKey||e.key!=='ArrowUp'&&e.key!=='ArrowDown'||field.step==='any'||field.readOnly)return;
+    e.preventDefault();
+    if(e.key==='ArrowUp')field.stepUp(10);else field.stepDown(10);
+    fire(field,'input','change');
+  });
+}
 $('toolCount').textContent=TOOLS.length;
 $('feat').innerHTML=Object.keys(FEATURED).map(id=>card(id,true)).join('');
 $('directory-results').append($('library'));
@@ -13224,7 +13473,7 @@ topbar.addEventListener('keydown',e=>{
     setPreferences(false,true);
   }
 });
-const compactHeader=matchMedia('(max-width: 680px)');
+const compactHeader=matchMedia('(max-width: 960px)');
 compactHeader.addEventListener('change',()=>setPreferences(false));
 
 document.addEventListener('pointerdown',e=>{
@@ -13258,7 +13507,34 @@ function updateNav(){
     if(activeTool&&selectedCategory)button.setAttribute('aria-current','true');
     else button.removeAttribute('aria-current');
   }
+  showSiblings(activeTool,selected);
 }
+/* Inside a tool, the sidebar lists the rest of its category so you can hop between tools */
+const siblings=document.createElement('nav');
+siblings.className='side-tools';
+function showSiblings(id,slug){
+  if(!id)return siblings.remove();
+  if(siblings.dataset.category!==slug||!siblings.isConnected){
+    const [,name,,color,ids]=categoryRecord(slug);
+    siblings.dataset.category=slug;
+    siblings.setAttribute('aria-label',name+' tools');
+    siblings.style.setProperty('--c',`var(--cat${color})`);
+    siblings.innerHTML=ids.map(tool=>`<a href="#${sections.get(tool).dataset.tool}" data-sibling="${tool}"><img src="${ICON[tool]}" alt="" width="18" height="18"><span>${TN[tool][1]}</span></a>`).join('');
+    document.querySelector(`#hot [data-c="${slug}"]`).after(siblings);
+  }
+  for(const link of siblings.children){
+    if(link.dataset.sibling!==id){link.removeAttribute('aria-current');continue;}
+    link.setAttribute('aria-current','page');
+    const top=link.offsetTop,view=siblings.clientHeight;
+    if(top<siblings.scrollTop||top+link.offsetHeight>siblings.scrollTop+view)siblings.scrollTop=top-view/2+link.offsetHeight/2;
+  }
+}
+siblings.addEventListener('click',e=>{
+  const link=e.target.closest('[data-sibling]');
+  if(!link||e.metaKey||e.ctrlKey||e.shiftKey)return;
+  e.preventDefault();
+  openTool(link.dataset.sibling);
+});
 function updateWorkspacePin(){
   const pinned=pinnedTools.has(cur);
   $('toolPin').setAttribute('aria-pressed',String(pinned));
@@ -13318,6 +13594,7 @@ document.querySelector('.editor-jumps').addEventListener('click',e=>{
   const button=e.target.closest('[data-jump]');
   if(!button)return;
   const panel=$('t-'+cur).querySelector('.'+button.dataset.jump);
+  if(!panel)return;
   panel.querySelector('h3').focus({preventScroll:true});
   panel.scrollIntoView({block:'start'});
 });
@@ -13327,7 +13604,7 @@ const WORKFLOWS={
     title:'Make a VFX sprite sheet',
     summary:'Create pixel effects and export them for your engine.',
     steps:['vfx','sheet'],
-    nextLabel:'Send effect to Sprite Sheet Studio',
+    nextLabel:'Send effect to sprite sheet studio',
     next:sendVfxToSheet
   },
   map:{
@@ -13341,7 +13618,7 @@ const WORKFLOWS={
     title:'Prepare store artwork',
     summary:'Make storefront images and a matching game icon.',
     steps:['steam','icon'],
-    nextLabel:'Send artwork to Game Icon Maker',
+    nextLabel:'Send artwork to the game icon maker',
     next:sendStoreArtToIcon
   }
 };
@@ -13415,7 +13692,7 @@ function updateLaunchPanel(){
   const storefrontSize=PLAT[platform].length+(platform==='steam'&&ST.logo?1:0);
   $('launchStatus').textContent=ready
     ?`${storefrontSize} storefront ${storefrontSize===1?'image':'images'} · ${ICON_SIZES.length+2} icon files`
-    :'Send your artwork from Store Page Art to prepare the bundle.';
+    :'Send your artwork from the store page art tool to prepare the bundle.';
   const labels=[
     `Storefront PNGs for ${$('launchTarget').selectedOptions[0].textContent}`,
     'Game icon PNGs from 16 to 1024 px',
@@ -13528,7 +13805,7 @@ function captureEffect(){
 }
 function captureVfxProject(name){
   const compatible=vfxSheet?.source===S.src;
-  if(cur==='sheet'&&!compatible)throw new Error('Send an effect from Pixel VFX Maker to save this step.');
+  if(cur==='sheet'&&!compatible)throw new Error('Send an effect from the pixel VFX maker to save this step.');
   const fields={};
   if(compatible){
     for(const id of [...sheetSelects,...Object.keys(sheetRanges),'shRes'])fields[id]=$(id).value;
@@ -13650,7 +13927,7 @@ function projectCard(name,stage,icon,resume,erase){
 }
 function renderVfxProjects(){
   const cards=readVfxProjects().map(record=>projectCard(
-    record.project.name,record.project.step==='vfx'?'Pixel VFX Maker':'Sprite Sheet Studio','sprites',
+    record.project.name,record.project.step==='vfx'?'Pixel VFX maker':'Sprite sheet studio','sprites',
     ()=>resumeVfxProject(record),
     ()=>{
       localStorage.setItem(projectStorageKey,JSON.stringify(readVfxProjects().filter(row=>row.id!==record.id)));
@@ -13910,7 +14187,7 @@ async function renderLevelProjects(){
     const rows=await workspaceTransaction('readonly',store=>store.getAll(),'levels');
     if(read!==levelProjectReads)return;
     const cards=rows.sort((a,b)=>b.updated-a.updated).map(record=>projectCard(
-      record.project.name,record.project.step==='auto'?'Autotile Builder':'Level Painter','layers',
+      record.project.name,record.project.step==='auto'?'Autotile builder':'Level painter','layers',
       async()=>{
         try {
           const project=validateLevelProject(record.project);
@@ -13975,7 +14252,9 @@ function updateLibrary(){
   $('librarySummary').textContent=matched.length?
     matched.length+(matched.length===1?' tool':' tools')+(query&&categoryName?' in '+categoryName:''):'No matching tools';
   $('searchResults').hidden=!matched.length;
-  $('searchResults').innerHTML=matched.map(id=>card(id)).join('');
+  $('searchResults').innerHTML=filtered?matched.map(id=>card(id)).join(''):NAV_CATEGORIES.map(([slug,name,icon,color,ids])=>
+    `<h3 class="library-group" style="--c:var(--cat${color})">${glyph(icon)}${name.replace('&','&amp;')}</h3>`+
+    ids.filter(id=>PRIMARY_CATEGORY.get(id)===slug).map(id=>card(id)).join('')).join('');
   $('clearSearch').hidden=!navSearch.value;
   $('resetFilters').hidden=!filtered;
   $('noHit').hidden=!!matched.length;
@@ -14019,7 +14298,22 @@ $('libraryCategories').addEventListener('click',e=>{
 $('resetFilters').addEventListener('click',()=>showLibrary(null,true));
 $('noHitClear').addEventListener('click',()=>showLibrary(null,true));
 $('noHitAll').addEventListener('click',()=>{category=null;updateLibrary();navSearch.focus();});
-$('back').addEventListener('click',()=>showLibrary(null,true));
+/* Back returns to the list this tool was opened from: same category, same search, same place on the page */
+const backTarget={category:null,query:'',scroll:0};
+function backCategory(){
+  const slug=backTarget.category;
+  return slug&&categoryRecord(slug)[4].includes(cur)?slug:null;
+}
+function updateBack(){
+  const slug=backCategory();
+  $('back').textContent=backTarget.query?'← Search results':'← '+(slug?categoryRecord(slug)[1]:'All tools');
+}
+$('back').addEventListener('click',()=>{
+  const {query,scroll}=backTarget,slug=query?backTarget.category:backCategory(),same=slug===backTarget.category;
+  showLibrary(slug,true);
+  if(query){navSearch.value=query;updateLibrary();}
+  if(same)window.scrollTo(0,scroll);
+});
 document.addEventListener('click',e=>{
   if(e.target.closest('.skip')){
     e.preventDefault();
@@ -14250,7 +14544,7 @@ const assets3D={
   },
   stack(layers,name){
     xs.layers=layers;xs.sheet=null;xs.name=name;$('xsSlices').value=layers.length;
-    openTool('stack');xsDraw();toast('Voxel slices loaded in Sprite Stack Studio');
+    openTool('stack');xsDraw();toast('Voxel slices loaded in the sprite stack studio');
   },
   seams(image,name){
     SM.src=image;SM.name=name;openTool('seamless');doSeam();
@@ -14266,14 +14560,14 @@ function openTurntable(root){
   const {Viewer,setup,heading,row,buttons,btn,select,check,sampleRobot,statusBar}=window.GamekitViewer;
   const ui=setup(root,
     heading('Model and preview')+
-    '<label class="btn g3-upload">Open local model<input class="sr-only" type="file" id="$id-model" multiple accept=".glb,.gltf,.obj,.vox,.fbx,.bin,.mtl,image/*"></label>'+
+    '<label class="btn pri g3-upload">Open local model<input class="sr-only" type="file" id="$id-model" multiple accept=".glb,.gltf,.obj,.vox,.fbx,.bin,.mtl,image/*"></label>'+
     '<p class="hint">GLB, glTF, OBJ or MagicaVoxel VOX. Select local textures, BIN or MTL files with the model.</p>'+
     buttons(btn('sample','Load sample'),btn('fit','Fit model'))+
     row(check('wire','Wireframe'),check('flat','Flat shading'))+
     heading('Turntable sheet')+
     row(select('frames','Angles',[[8,'8'],[4,'4'],[12,'12'],[16,'16'],[24,'24']]),
       select('size','Frame size',[[96,'96 px'],[64,'64 px'],[128,'128 px'],[256,'256 px']]))+
-    buttons(btn('bake','Download PNG sheet',true),btn('send','Open in Sprite Sheet Studio'))+
+    buttons(btn('bake','Download PNG sheet',true),btn('send','Open in sprite sheet studio'))+
     '<p class="hint">A full rotation with a transparent background. The preview’s horizontal angle sets the first frame.</p>',
     statusBar+'<div id="$id-sheet" hidden></div>',assets3D,'Orbit the turntable model');
   const viewer=new Viewer(ui);
@@ -14501,6 +14795,7 @@ async function open3D(id){
     if(id==='turntable')openTurntable(root);
     else if(SCENE_EDITORS.has(id))window.GamekitWave3.open(id,root,assets3D);
     else (one?window.Gamekit3D:window.GamekitWave2).open(id,root,assets3D,ENG);
+    if(!root.querySelector('.ctl-group'))arrangeWorkspace(root);
     return true;
   }catch(error){
     if(cur!==id)return false;
@@ -14554,11 +14849,65 @@ function openHash(){
 }
 window.addEventListener('hashchange',openHash);
 
-function showToolPreview(id){
-  if(!drawn[id]){
-    drawn[id]=1;
-    return render(id);
+/* Tools that are all settings remember them on this device, so your numbers are still there next time */
+const KEEPS=new Set(['xp','dice','pity','names','jump','ease','shake','dungeon','viewport','dead']);
+const keptDefaults=new Map();
+let keepTimer;
+const keptFields=id=>[...$('t-'+id).querySelectorAll('.ctl :is(input,select,[data-keep])[id]:not([type=file],[data-engsel])')];
+/* data-keep marks a row of buttons where one is pressed */
+const keptValue=field=>'keep' in field.dataset?field.querySelector('[aria-pressed=true]').dataset.m:field.type==='checkbox'?field.checked:field.value;
+const keptValues=id=>Object.fromEntries(keptFields(id).map(field=>[field.id,keptValue(field)]));
+function savedSettings(){
+  try{return JSON.parse(localStorage.getItem('kbSettings'))||{};}catch{return {};}
+}
+function applySettings(id,values){
+  /* twice, because choosing a preset can overwrite the fields after it */
+  for(let pass=0;pass<2;pass++)for(const field of keptFields(id)){
+    const value=values[field.id];
+    if(value===undefined||value===keptValue(field))continue;
+    if('keep' in field.dataset){[...field.children].find(button=>button.dataset.m===value)?.click();continue;}
+    if(field.type==='checkbox')field.checked=value;else field.value=value;
+    for(const type of ['input','change'])field.dispatchEvent(new Event(type,{bubbles:true}));
   }
+}
+function changedSettings(id){
+  const defaults=keptDefaults.get(id);
+  return defaults?Object.fromEntries(Object.entries(keptValues(id)).filter(([key,value])=>value!==defaults[key])):{};
+}
+function updateReset(){
+  $('toolReset').hidden=!KEEPS.has(cur)||!Object.keys(changedSettings(cur)).length;
+}
+function keepSettings(id){
+  const all=savedSettings(),changed=changedSettings(id);
+  if(Object.keys(changed).length)all[id]=changed;else delete all[id];
+  try{localStorage.setItem('kbSettings',JSON.stringify(all));}catch{}
+  updateReset();
+}
+function firstRender(id){
+  drawn[id]=1;
+  const result=render(id);
+  if(KEEPS.has(id)&&!keptDefaults.has(id)){
+    keptDefaults.set(id,keptValues(id));
+    const saved=savedSettings()[id];
+    if(saved)applySettings(id,saved);
+  }
+  return result;
+}
+for(const type of ['input','change','click'])$('tv').addEventListener(type,e=>{
+  const id=e.target.closest('.tool')?.id.slice(2);
+  if(!KEEPS.has(id)||!keptDefaults.has(id))return;
+  clearTimeout(keepTimer);
+  keepTimer=setTimeout(keepSettings,250,id);
+});
+addEventListener('pagehide',()=>{if(KEEPS.has(cur)&&keptDefaults.has(cur))keepSettings(cur);});
+$('toolReset').addEventListener('click',()=>{
+  applySettings(cur,keptDefaults.get(cur));
+  keepSettings(cur);
+  $('toolPin').focus();
+  toast('Settings are back to their defaults');
+});
+function showToolPreview(id){
+  if(!drawn[id])return firstRender(id);
   if(id==='hit')hbDraw();
   else if(id==='adaptive')amOpen();
   else if(id==='haptics')hpOpen();
@@ -14568,10 +14917,7 @@ const classicObserver=new IntersectionObserver(entries=>{
   if(viewMode!=='classic')return;
   for(const {isIntersecting,target} of entries){
     const id=toolID(target.dataset.tool);
-    if(isIntersecting&&!drawn[id]&&CATI[id]!==6){
-      drawn[id]=1;
-      render(id);
-    }
+    if(isIntersecting&&!drawn[id]&&CATI[id]!==6)firstRender(id);
   }
 },{rootMargin:'120px 0px'});
 for(const section of sections.values())classicObserver.observe(section);
@@ -14589,6 +14935,7 @@ function go(t,push,{navigate=push,inPlace=false}={}){
   if(changed&&cur==='adaptive')amStop(false);
   if(changed&&cur==='wfc')wfPauseReplay();
   if(changed&&t==='juice')IJ.t0=null;
+  if(changed&&cur==='home')Object.assign(backTarget,{category,query:navSearch.value.trim(),scroll:window.scrollY});
   cur=t;
   if(!home&&$('sparkDialog').open)$('sparkDialog').close();
   if(changed)setPreferences(false);
@@ -14621,9 +14968,14 @@ function go(t,push,{navigate=push,inPlace=false}={}){
       $('tv').firstElementChild.after($('workflowTrail'),$('editorJumps'));
     }
     $('workspaceToolTitle').textContent=catalogue.get(t).title;
+    $('workspaceToolNote').textContent=$('workspaceToolNote').title=catalogue.get(t).description;
+    $('workspaceToolIcon').src=ICON[t];
+    document.querySelector('.tool-utilities').style.setProperty('--c',CATC[t]);
+    updateBack();
     requestAnimationFrame(sizePanes);
     updateNav();
     updateWorkspacePin();
+    queueMicrotask(updateReset);
     if(navigate){
       if(classic)section.scrollIntoView({block:'start'});
       else window.scrollTo(0,0);
@@ -15861,7 +16213,7 @@ const defaultVoxPalette=[
   0xffbbbbbb,0xffaaaaaa,0xff888888,0xff777777,0xff555555,0xff444444,0xff222222,0xff111111
 ];
 
-/* ---------- Sprite Stack Studio ---------- */
+/* ---------- Sprite stack studio ---------- */
 const xs={layers:null,sheet:null,name:'stack_crate',playing:false,clock:0,angle:40};
 function xsSample(){
   return Array.from({length:12},(_,z)=>{
@@ -17542,7 +17894,7 @@ $('wfAuto').onclick=()=>{
 };
 $('wfRip').onclick=()=>{
   const result=RP.res;
-  if(!result?.n)return toast('Open a map in Tileset Ripper first.');
+  if(!result?.n)return toast('Open a map in the tileset ripper first.');
   const {tw,th,n,cols,rows,map,ts,tsC}=result;
   if(tw!==th||tw>48||n>96)return toast('Use up to 96 square tiles of 48 pixels or smaller.');
   const empty=mk(tw,th);
@@ -18441,7 +18793,7 @@ $('amExport').onclick=async()=>{
   finally{button.disabled=false;button.textContent='Engine ZIP'}
 };
 
-/* ---------- editable WFC maps in Level Painter ---------- */
+/* ---------- editable WFC maps in level painter ---------- */
 function wfLevelControls(editing){
   $('lvWfcBrush').hidden=$('lvReturnTerrain').hidden=!editing;
   $('lvGenerators').hidden=$('lvTerrainHint').hidden=editing;

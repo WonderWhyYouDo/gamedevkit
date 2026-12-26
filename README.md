@@ -2,7 +2,9 @@
 
 79 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and the page makes no requests to any other site: fonts are bundled, and there are no analytics or trackers.
 
-Launcher opens one tool at a time and gives you a searchable directory, pinned tools and recent files. Switch to Classic to scroll through all the editors. The Simple and Retro styles are independent of light, dark and system colors. Share a tool directly with a hash link such as `#sprite-sheet-studio`.
+Launcher opens one tool at a time and gives you a searchable directory, pinned tools and recent files. The sidebar lists the other tools in the same category, and Back returns to the list you came from. Switch to Classic to scroll through all the editors. The Simple and Retro styles are independent of light, dark and system colors. Share a tool directly with a hash link such as `#sprite-sheet-studio`.
+
+Useful everywhere: sprite and map previews zoom with the buttons or Ctrl + scroll and can sit on a checkerboard, dark, grey or light backdrop. Double-click a slider (or press Delete on it) to reset it, and hold Shift with the arrow keys to step a number by 10. The XP, dice, pity, name, jump, easing, shake, dungeon, viewport and deadzone tools remember their settings in this browser until you press Reset.
 
 Open `index.html` in a browser or serve it from any static host. The app, editors and fonts are bundled in the page. Keep `three.min.js` beside it for the model viewers. When hosted, the service worker caches the app on the first visit and the 3D runtime when you first open a model viewer.
 
@@ -11,8 +13,8 @@ Open `index.html` in a browser or serve it from any static host. The app, editor
 **Sprites and animation**
 - **Sprite sheet studio**: slice a sheet, preview the animation, export frames, a GameMaker strip, a Godot SpriteFrames, a Unity sliced `.meta`, an animated GIF, or files for 13 engines
 - **GIF and video to sprite sheet**: split an animated GIF, WebP or video clip into a sheet, with background keying and trimming
-- **Sprite stack studio**: rotate MagicaVoxel `.vox` models or horizontal PNG slices, adjust spacing and tilt, and bake 8, 16, or 32 directions. Send the result to Sprite Sheet Studio or export a Godot or Unity runtime stack. Loaded and rotated sample slices in Godot 4.7.2. Unity import is unverified.
-- **Idle and juice animator**: stack breathing, bobs, squash, wobble, sway, hit flash, and dissolve. Bake a GIF or pixel-safe sheet, edit it in Sprite Sheet Studio, or export Godot and Unity tween scripts.
+- **Sprite stack studio**: rotate MagicaVoxel `.vox` models or horizontal PNG slices, adjust spacing and tilt, and bake 8, 16, or 32 directions. Send the result to the sprite sheet studio or export a Godot or Unity runtime stack. Loaded and rotated sample slices in Godot 4.7.2. Unity import is unverified.
+- **Idle and juice animator**: stack breathing, bobs, squash, wobble, sway, hit flash, and dissolve. Bake a GIF or pixel-safe sheet, edit it in the sprite sheet studio, or export Godot and Unity tween scripts.
 - **Pixel VFX maker**: bake explosions, hit sparks, smoke, fire, dust, pickups, heals, magic and zaps into pixel-art sprite sheets, as one-shot bursts or seamless loops, with dithered colour ramps and outlines; export a sheet, GIF or frames, or send it to the sprite sheet studio for any engine
 - **Hitbox and frame data editor**: draw hurtboxes, hitboxes and pushboxes per frame, see startup, active and recovery frames, export JSON plus a Godot or Unity script
 - **Sprite pivot editor**: place a sprite origin and export pixel coordinates, a Unity pivot and a Godot Sprite2D offset as JSON
@@ -36,7 +38,7 @@ Open `index.html` in a browser or serve it from any static host. The app, editor
 - **Level painter**: paint or generate caves, islands and platformer layouts with your autotiles, export a Godot scene, a Tiled map or a PNG
 - **Dungeon generator**: rooms and corridors, caves or ruins from a seed, with a start, an exit, treasure in dead ends and enemies away from the start, exported for Tiled, as PNG, CSV or JSON, or sent to the level painter
 - **Metroidvania gate planner**: map rooms, one-way doors, abilities and spendable keys. Check reachability, softlocks and skipped pickups, then export JSON, Graphviz DOT, Mermaid or an engine loader. Tested pickup tracking and key consumption with the generated loader in Godot 4.7.2. Unity import is unverified.
-- **Wave function collapse**: paint an example with built-in or imported tiles, pin specific output cells, and replay contradictions. Edit the result in Level Painter or export a Godot scene, Unity Tilemap helper, or Tiled map.
+- **Wave function collapse**: paint an example with built-in or imported tiles, pin specific output cells, and replay contradictions. Edit the result in the level painter or export a Godot scene, Unity Tilemap helper, or Tiled map.
 - **Playtest heatmap**: align a position log to a screenshot, filter deaths and other events by player or time, show flow lines, and export hotspot CSV, PNG, and Godot or Unity markers.
 - **Autotile builder**: 2×3 RPG Maker A2 autotile to a 47-tile set and a Godot 4 TileSet with terrain bits filled in
 - **Tileset ripper**: map screenshot to unique tiles, CSV and Tiled `.tmj`
@@ -77,34 +79,34 @@ Open `index.html` in a browser or serve it from any static host. The app, editor
 
 **3D**
 
-- **Voxel Modeller** builds and paints block models with mirroring, fill and undo. Export MagicaVoxel, GLB, OBJ with materials or horizontal PNG slices, or send the model directly to Sprite Stack Studio.
-- **PBR Material Maker** derives normal, height, roughness and occlusion maps from a texture. It previews a sphere, cube or plane and exports Godot and Unreal ORM, Unity masks, or separate PNGs. Open its source texture in Seamless Checker for an edge check.
-- **Skybox Converter** converts panoramas, six named faces and both cross layouts. Paint a new sky with a sun and stars, look around inside it and export Unity face textures or a Godot Sky resource.
-- **Trim Sheet Designer** lays out power-of-two texture strips at a chosen texel density and previews their tiling on a wall. Export a texture template, UV guide, JSON and a textured OBJ.
-- **Heightmap Terrain Forge** generates four types of landscapes, runs hydraulic or thermal erosion in a worker, and paints elevation or splat maps. Export a 16-bit heightmap, RGBA splat map, Godot mesh and collision scene, or Unity RAW with a C# terrain helper.
-- **Model to Sprite Baker** renders GLB, glTF and OBJ to orthographic direction sheets with flat or toon colours, optional palette lock, a one-pixel outline and glTF animation frames. Download a PNG with frame metadata, a GIF or send it to Sprite Sheet Studio.
-- **Model Inspector** checks imported meshes against mobile, handheld and desktop budgets. It estimates texture memory and draw calls, reports missing UVs and topology issues, and downloads CSV and HTML reports.
-- **Toon Shader Studio** previews discrete light bands, rim and specular effects and outlines under a moving light. Export a ramp and matching shader for Godot 4 or Unity URP.
-- **Lighting and Fog Lab** previews sun, exposure, ambient light and distance fog on the sample ruins or an imported model. Export a Godot Environment and sun scene, a Unity helper or JSON.
-- **Third-Person Camera Lab** tunes distance, shoulder offset, damping, camera collision and sprint FOV on a playable course. It can use the jump tuning settings and exports Godot SpringArm3D or Unity camera code.
+- **Voxel modeller** builds and paints block models with mirroring, fill and undo. Export MagicaVoxel, GLB, OBJ with materials or horizontal PNG slices, or send the model directly to the sprite stack studio.
+- **PBR material maker** derives normal, height, roughness and occlusion maps from a texture. It previews a sphere, cube or plane and exports Godot and Unreal ORM, Unity masks, or separate PNGs. Open its source texture in the seamless tile checker for an edge check.
+- **Skybox converter** converts panoramas, six named faces and both cross layouts. Paint a new sky with a sun and stars, look around inside it and export Unity face textures or a Godot Sky resource.
+- **Trim sheet designer** lays out power-of-two texture strips at a chosen texel density and previews their tiling on a wall. Export a texture template, UV guide, JSON and a textured OBJ.
+- **Heightmap terrain forge** generates four types of landscapes, runs hydraulic or thermal erosion in a worker, and paints elevation or splat maps. Export a 16-bit heightmap, RGBA splat map, Godot mesh and collision scene, or Unity RAW with a C# terrain helper.
+- **Model to sprite baker** renders GLB, glTF and OBJ to orthographic direction sheets with flat or toon colours, optional palette lock, a one-pixel outline and glTF animation frames. Download a PNG with frame metadata, a GIF or send it to the sprite sheet studio.
+- **Model inspector** checks imported meshes against mobile, handheld and desktop budgets. It estimates texture memory and draw calls, reports missing UVs and topology issues, and downloads CSV and HTML reports.
+- **Toon shader studio** previews discrete light bands, rim and specular effects and outlines under a moving light. Export a ramp and matching shader for Godot 4 or Unity URP.
+- **Lighting and fog lab** previews sun, exposure, ambient light and distance fog on the sample ruins or an imported model. Export a Godot Environment and sun scene, a Unity helper or JSON.
+- **Third-person camera lab** tunes distance, shoulder offset, damping, camera collision and sprint FOV on a playable course. It can use the jump tuning settings and exports Godot SpringArm3D or Unity camera code.
 
-- **3D Model & Voxel Turntable** orbits local GLB, glTF, OBJ and MagicaVoxel VOX models with wireframe and flat shading. Bake transparent PNG direction sheets or send them to Sprite Sheet Studio. Gamekit recognizes FBX on drop and directs you to convert it to GLB or OBJ.
+- **3D model & voxel turntable** orbits local GLB, glTF, OBJ and MagicaVoxel VOX models with wireframe and flat shading. Bake transparent PNG direction sheets or send them to the sprite sheet studio. Gamekit recognizes FBX on drop and directs you to convert it to GLB or OBJ.
 
-- **LOD Lab** simplifies a static model with protected seams, compares the original with up to three lower-detail meshes, and tests distance switches. Export a named GLB with Godot and Unity setup notes.
-- **Greybox Level Blocker** snaps boxes, ramps, stairs, cylinders and doorways to a metric grid. Check capsule clearance and jump reach, walk the scene, or send it to Navmesh and Reach Previewer. Export GLB, OBJ, a Godot scene with collision shapes, and editable JSON.
-- **Modular Kit Checker** compares dimensions, pivots and border vertices for up to 12 pieces. Preview a test room and selected seams, then download millimetre measurements and engine-specific pivot notes.
-- **Navmesh and Reach Previewer** rasterizes a static model or Greybox level into navigation layers. Tune agent clearance, slope and steps, preview jump links and routes, and export a PNG, region JSON, and Godot and Unity settings.
-- **Procedural Creature Walker** tunes two to eight legs and three gaits on uneven terrain. Export matching Godot GDScript and Unity C# two-bone IK controllers.
+- **LOD lab** simplifies a static model with protected seams, compares the original with up to three lower-detail meshes, and tests distance switches. Export a named GLB with Godot and Unity setup notes.
+- **Greybox level blocker** snaps boxes, ramps, stairs, cylinders and doorways to a metric grid. Check capsule clearance and jump reach, walk the scene, or send it to the navmesh and reach previewer. Export GLB, OBJ, a Godot scene with collision shapes, and editable JSON.
+- **Modular kit checker** compares dimensions, pivots and border vertices for up to 12 pieces. Preview a test room and selected seams, then download millimetre measurements and engine-specific pivot notes.
+- **Navmesh and reach previewer** rasterizes a static model or Greybox level into navigation layers. Tune agent clearance, slope and steps, preview jump links and routes, and export a PNG, region JSON, and Godot and Unity settings.
+- **Procedural creature walker** tunes two to eight legs and three gaits on uneven terrain. Export matching Godot GDScript and Unity C# two-bone IK controllers.
 
-- **Transform & Pivot Workbench** converts model units and axes, places a prop’s origin, and exports a GLB with a transform log. glTF and GLB animation, materials and texture data stay in the file. OBJ conversion supports static geometry and base-color textures.
-- **3D Collision Proxy Builder** fits and edits compound boxes, capsules and convex hulls against a reference model. Download Godot collision scenes, a Unity runtime component and portable JSON.
-- **Mesh Repair Bench** previews duplicate-face removal, degenerate cleanup, attribute-aware vertex welding and consistent triangle winding. Patch a static GLB while retaining its UV and normal splits, or send it to Transform & Pivot.
-- **GLB Packaging Workbench** resolves local glTF buffers and textures into one GLB while retaining original scene, material and animation data. It reports missing dependencies together.
+- **Transform & pivot workbench** converts model units and axes, places a prop’s origin, and exports a GLB with a transform log. glTF and GLB animation, materials and texture data stay in the file. OBJ conversion supports static geometry and base-color textures.
+- **3D collision proxy builder** fits and edits compound boxes, capsules and convex hulls against a reference model. Download Godot collision scenes, a Unity runtime component and portable JSON.
+- **Mesh repair bench** previews duplicate-face removal, degenerate cleanup, attribute-aware vertex welding and consistent triangle winding. Patch a static GLB while retaining its UV and normal splits, or send it to Transform & Pivot.
+- **GLB packaging workbench** resolves local glTF buffers and textures into one GLB while retaining original scene, material and animation data. It reports missing dependencies together.
 
-- **UV & Texel Density Inspector** compares UV sets, flags exact mirrored stacks separately from overlaps, and links chart selections to the model. Export the UV overlay and a per-mesh CSV with density in pixels per metre.
-- **Animation Clip Cutter** trims and names multiple glTF or GLB animations in one export. Preview the selected time span and optionally keep the original clips. Cubic rotation cuts require existing rotation key times.
-- **Root Motion Lab** measures horizontal travel and yaw on a selected node. It exports an in-place GLB and a parent-local motion report, retaining vertical motion and untouched channels. Optional yaw removal supports linear and stepped rotation tracks.
-- **Socket & Attachment Editor** attaches named points to nodes or bones, supports surface picking and an optional local accessory preview, and exports GLB and socket JSON.
+- **UV & texel density inspector** compares UV sets, flags exact mirrored stacks separately from overlaps, and links chart selections to the model. Export the UV overlay and a per-mesh CSV with density in pixels per metre.
+- **Animation clip cutter** trims and names multiple glTF or GLB animations in one export. Preview the selected time span and optionally keep the original clips. Cubic rotation cuts require existing rotation key times.
+- **Root motion lab** measures horizontal travel and yaw on a selected node. It exports an in-place GLB and a parent-local motion report, retaining vertical motion and untouched channels. Optional yaw removal supports linear and stepped rotation tracks.
+- **Socket & attachment editor** attaches named points to nodes or bones, supports surface picking and an optional local accessory preview, and exports GLB and socket JSON.
 
 Gamekit loads the local Three.js runtime on demand for viewers that need it. To open a model with external dependencies, select its textures, BIN or MTL files together with the model. Use a self-contained, uncompressed GLB when possible. Remote texture URLs and Draco, Meshopt and KTX2 decoders are outside this build.
 
@@ -125,7 +127,7 @@ Godot, Unity, GameMaker, Defold, Phaser, LÖVE, Bevy, Unreal, MonoGame, pygame, 
 - **pygame**: the animation module was run in real pygame.
 - **Palette swap studio**: the palette texture and index map were decoded the same way the shaders read them, and matched the recoloured sheets pixel for pixel for every variant, including semi-transparent pixels.
 - **Pity tuner and achievement designer**: the C# and JavaScript code was compiled and run. Each system hit its target rate over 200,000 rolls with dry spells no longer than the tool predicts, and the achievement class unlocked by name and by stat.
-- **Wave 3**: Godot 4.7.2 ran the idle animator with flash and dissolve, loaded a generated WFC map and kept the tile edited in Level Painter, loaded the heatmap markers, ran the economy wallet helpers, and exercised the adaptive mixer's stem loops and stinger queue. Tiled files were checked for tile IDs and layer dimensions. Unity imports and audible playback in Godot are unverified.
+- **Wave 3**: Godot 4.7.2 ran the idle animator with flash and dissolve, loaded a generated WFC map and kept the tile edited in the level painter, loaded the heatmap markers, ran the economy wallet helpers, and exercised the adaptive mixer's stem loops and stinger queue. Tiled files were checked for tile IDs and layer dimensions. Unity imports and audible playback in Godot are unverified.
 - **Not yet tested in the real engine**: Unity `.meta` imports, Defold tile sources and collision shapes, Unreal Paper2D import, the Pixel UI kit's Godot theme, the Godot and Unity scripts from the input prompt, name, jump and deadzone tools, the colour grading LUTs, the palette swap shaders, and the GDScript from the pity tuner and achievement designer.
 
 ## Hosting
