@@ -172,7 +172,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 label.f{display:grid;gap:4px;font-size:13px;font-weight:500;color:var(--mute)}
 input[type=number],input[type=text],input[type=search],select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg2);border:0;border-radius:6px;padding:8px 10px;min-height:42px;width:100%;box-shadow:0 0 0 1px var(--line)}
-input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0;box-shadow:0 0 0 2px var(--gold)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 textarea{min-height:80px;resize:vertical;font-size:14px}
 input[type=range]{width:100%;accent-color:var(--gold)}
 input[type=color]{width:56px;height:42px;border:0;border-radius:6px;background:var(--bg2);padding:4px;box-shadow:0 0 0 1px var(--line)}
@@ -470,7 +470,7 @@ body.dragging .drop { border-color:var(--gold); color:var(--gold) }
   .spark-demo { grid-template-columns:minmax(0,1fr) }
   .spark-display { border-right:0; border-bottom:1px solid var(--line) }
 }
-.tool label.btn:focus-within { outline:2px solid var(--gold); outline-offset:3px }
+.tool label.btn:has(:focus-visible) { outline:2px solid var(--gold); outline-offset:3px }
 .odds-plot,.viewport-diagram { width:min(100%,680px); background:var(--bg2); border:1px solid var(--line); border-radius:6px }
 .stage .odds-plot { image-rendering:auto }
 .pick-list{display:flex;flex-direction:column;gap:2px;max-height:250px;overflow:auto;border:1px solid var(--line);background:var(--panel);padding:3px;width:100%;box-sizing:border-box}
@@ -910,7 +910,6 @@ body[data-browsing=true] .library { margin-top:0; padding-top:0; border-top:0 }
   width:min(100%, 800px);
   aspect-ratio:8 / 5;
   border:1px solid var(--line);
-  border-radius:8px;
   cursor:grab;
   touch-action:none;
 }
@@ -1075,7 +1074,6 @@ body { --workspace-top:var(--topbar); --tool-scroll:calc(var(--workspace-top) + 
 .directory-intro h1 { font-family:var(--pixel); font-size:clamp(2rem,4.2vw,3.6rem); letter-spacing:-.045em; font-weight:750 }
 .theme-retro .directory-intro h1 { font-weight:400; letter-spacing:0 }
 .directory-intro p { margin:6px 0 0; color:var(--mute); font-size:.94rem }
-.directory-support { margin:0; white-space:nowrap }
 .discover-actions { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:12px }
 .discover-actions .searchbox { width:100%; max-width:none }
 .discover-actions .searchbox > [data-icon] { left:15px }
@@ -1207,7 +1205,6 @@ canvas[id$="-uv"] { cursor:crosshair }
   #workspace-search-slot .search-clear { width:23px; right:0 }
   #directory-home #searchResults { grid-template-columns:1fr }
   #searchResults .card { min-height:94px }
-  .directory-support { display:none }
   .discover-actions { grid-template-columns:1fr; gap:7px }
   .launcher-history { gap:7px; margin-block:10px }
   .launcher-history .shelf { padding:7px }
@@ -1222,6 +1219,136 @@ canvas[id$="-uv"] { cursor:crosshair }
   #workspaceToolTitle { font-size:.83rem }
   #tv .tool-utilities button { padding-inline:6px; font-size:.74rem }
 }
+/* Polish, step 1: hero and trust badge, sticky category bar, scannable cards, tactile controls */
+.theme-simple { --ui:Inter,system-ui,-apple-system,sans-serif }
+body { --hi:rgba(255,255,255,.05) }
+:root[data-theme=light] body { --hi:rgba(255,255,255,.85) }
+.directory-intro { display:block; margin:6px 0 20px }
+.directory-intro h1,.theme-retro .directory-intro h1 { font:400 54px/1 "Jersey 15",var(--ui,system-ui),sans-serif; letter-spacing:0 }
+.hero-sub { margin:10px 0 0; color:var(--mute); font-size:1rem; max-width:56ch }
+.hero-sub #toolCount { font:600 1em var(--mono); color:var(--ink) }
+.trust { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:16px }
+.trust-badge { display:inline-flex; align-items:center; gap:10px; margin:0; padding:8px 14px 8px 10px; color:var(--ink); font-size:.9rem; font-weight:600;
+  background:color-mix(in srgb,var(--ok) 11%,var(--panel)); border:1px solid color-mix(in srgb,var(--ok) 60%,var(--line)); border-radius:8px; box-shadow:inset 0 1px 0 var(--hi) }
+.trust-badge > [data-icon] { display:inline-flex; color:var(--ok) }
+.trust-badge > [data-icon] svg { width:20px; height:20px }
+.trust-badge b { font:400 16px/1 Silkscreen,var(--mono); letter-spacing:0 }
+.trust-sep { margin:0 8px; color:var(--mute) }
+.trust-badge > span:last-child { display:flex; flex-wrap:wrap; align-items:center; row-gap:4px }
+.quick-actions { margin-top:14px }
+.trust-detail { margin:0; color:var(--mute); font-size:.82rem; max-width:44ch }
+.discover-actions .searchbox #navQ,#discover-drop #drop { box-shadow:inset 0 1px 0 var(--hi) }
+.launcher-history { grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr)) }
+.launcher-history:not(:has(> :not([hidden]))) { display:none }
+.category-bar { position:sticky; top:var(--workspace-top); z-index:12; display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:0 0 14px; padding:9px 0; background:var(--bg); border-bottom:1px solid var(--line) }
+.category-bar::-webkit-scrollbar { display:none }
+.category-bar .nav-item { flex:none; width:auto; min-height:34px; gap:7px; padding:4px 10px 4px 9px; color:var(--ink); font-size:.8rem; background:var(--panel); border:1px solid var(--line); border-radius:7px; box-shadow:inset 0 1px 0 var(--hi) }
+.category-bar .nav-item > span:first-child { display:none }
+.category-bar .nav-item::before { content:""; flex:none; width:8px; height:8px; border-radius:2px; background:var(--c) }
+.category-bar .nav-item small { margin-left:1px; font:600 .72rem/1 var(--mono) }
+.category-bar .nav-item:hover { border-color:var(--hover-line); background:var(--panel2) }
+.category-bar .nav-item[aria-pressed=true] { border-color:var(--c); background:color-mix(in srgb,var(--c) 13%,var(--panel)); box-shadow:inset 0 -2px 0 var(--c) }
+#directory-home #libraryTitle,.theme-retro #directory-home #libraryTitle { font:400 27px/1 "Jersey 15",var(--ui,system-ui),sans-serif; letter-spacing:0 }
+#librarySummary { font-family:var(--mono) }
+:is(.theme-simple,.theme-retro) #searchResults .card { min-height:0; padding:12px 40px 12px 14px; gap:12px; grid-template-columns:40px minmax(0,1fr); background:var(--bg2); border:1px solid var(--line); border-radius:9px;
+  box-shadow:inset 3px 0 0 var(--c),inset 0 1px 0 var(--hi) }
+:is(.theme-simple,.theme-retro) #searchResults .card:hover { border-color:color-mix(in srgb,var(--c) 60%,var(--line)); background:color-mix(in srgb,var(--c) 6%,var(--bg2)) }
+#searchResults .card .ic { width:40px; height:40px; margin-top:0 }
+#searchResults .card .ic img { width:30px; height:30px }
+#searchResults .card .cd { display:block; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; -webkit-line-clamp:unset }
+#searchResults .engine-badges { margin-top:8px }
+.engine-badges > span { font:600 .66rem/1.35 var(--mono); letter-spacing:.01em }
+#hot .nav-item > small { font-family:var(--mono) }
+.sidebar .local { margin-top:4px; padding:10px; border:1px solid color-mix(in srgb,var(--ok) 45%,var(--line)); border-radius:8px; background:color-mix(in srgb,var(--ok) 7%,transparent) }
+.sidebar .local [data-icon] { color:var(--ok) }
+:is(.btn,.action,.text-button,.segmented button,.card,.pin-tool,#quick-actions-list button,.category-bar .nav-item,.support-link,.follow-x):active:not(:disabled) { transform:translateY(1px) }
+:is(.btn,.action,.text-button,#quick-actions-list button) { box-shadow:inset 0 1px 0 var(--hi) }
+
+/* Polish, step 2: split-pane tool workspace */
+.preview-col { display:flex; flex-direction:column; gap:14px; min-width:0 }
+.ctl-group { min-width:0 }
+.ctl-group + .ctl-group { padding-top:11px; border-top:1px solid var(--line) }
+.ctl-group > summary { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:32px; list-style:none; cursor:pointer; border-radius:6px }
+.ctl-group > summary::-webkit-details-marker { display:none }
+.ctl-group > summary::after { content:""; flex:none; width:7px; height:7px; margin-right:6px; border-right:2px solid var(--mute); border-bottom:2px solid var(--mute); transform:translateY(-2px) rotate(45deg); transition:transform .12s }
+.ctl-group:not([open]) > summary::after { transform:rotate(-45deg) }
+.ctl-group > summary:hover::after { border-color:var(--ink) }
+.ctl-group > summary:focus-visible { outline:2px solid var(--gold); outline-offset:2px }
+.ctl .ctl-group > summary h3 { margin:0; padding:0; border:0 }
+.ctl-body { display:grid; gap:11px; min-width:0; padding-top:10px }
+.export-dock { box-shadow:inset 0 2px 0 var(--c) }
+.theme-simple .export-dock { gap:9px; padding-block:14px }
+.export-dock > h3:first-child { display:flex; align-items:center; gap:8px }
+.export-dock > h3:first-child::before { content:""; width:8px; height:8px; border-radius:2px; background:var(--c) }
+@media(min-width:941px) {
+  .work { grid-template-columns:clamp(290px,30%,340px) minmax(0,1fr) }
+  body.mode-launcher .tool > header { gap:12px; padding:2px 0 12px; margin-bottom:14px; align-items:center }
+  body.mode-launcher .tool > header img.hi { width:44px; height:44px; padding:7px }
+  body.mode-launcher .tool h2,.theme-retro.mode-launcher .tool h2 { font:400 27px/1 "Jersey 15",var(--ui,system-ui),sans-serif }
+  body.mode-launcher .tool > header p { margin-top:4px; font-size:.875rem }
+  body.mode-launcher .work { --pane-h:calc(100dvh - var(--tool-scroll) - 22px) }
+  body.mode-launcher .work > .ctl { max-height:var(--pane-h); overflow-y:auto; scrollbar-width:thin; scrollbar-gutter:stable }
+  body.mode-launcher .work > :is(.preview-col,.viewport) { max-height:var(--pane-h) }
+  body.mode-launcher .work > .viewport { overflow:auto }
+  body.mode-launcher .preview-col > .viewport { flex:1 1 auto; min-height:calc(var(--pane-h) * .42); overflow:auto; scrollbar-width:thin }
+  body.mode-launcher .preview-col > .export-dock { flex:0 0 auto; max-height:calc(var(--pane-h) * .55); overflow-y:auto; scrollbar-width:thin }
+  body.mode-launcher .export-dock > .btns:has(.btn.pri) { position:sticky; bottom:-14px; z-index:1; margin-bottom:-14px; padding-block:6px 14px; background:var(--panel) }
+  body.mode-launcher .export-dock > .btn.pri { position:sticky; bottom:0; z-index:1; box-shadow:0 -8px 0 var(--panel),0 14px 0 var(--panel) }
+  body.mode-launcher .work .viewport > h3 { position:sticky; top:0; z-index:2; background:var(--panel) }
+}
+@media(max-width:940px) { .preview-col { display:contents } .work > .ctl { order:0 } .export-dock { order:1 } }
+@media(max-width:850px) { .category-bar { display:none } }
+@media(max-width:560px) {
+  .directory-intro h1,.theme-retro .directory-intro h1 { font-size:27px }
+  .trust-badge { font-size:.82rem; padding:7px 10px 7px 8px }
+  .trust-sep { display:none }
+  .trust-badge b { flex-basis:100% }
+}
+/* Polish, step 3: fields, sliders, focus, disabled and empty states */
+body { --field-line:color-mix(in srgb,var(--mute) 62%,var(--panel)); --track:color-mix(in srgb,var(--mute) 45%,var(--panel)) }
+:is(.theme-simple,.theme-retro) :is(.tool,dialog) :is(input:not([type=range],[type=checkbox],[type=radio],[type=color],[type=file]),select,textarea) { box-shadow:inset 0 0 0 1px var(--field-line) }
+:is(.theme-simple,.theme-retro) :is(.tool,dialog) :is(input:not([type=range],[type=checkbox],[type=radio],[type=color],[type=file]),select,textarea):hover:not(:disabled) { box-shadow:inset 0 0 0 1px var(--mute) }
+/* phones keep 16px text: anything smaller makes iOS zoom in on focus */
+@media(min-width:941px) { :is(.theme-simple,.theme-retro) .tool .ctl :is(input[type=number],input[type=text],select) { min-height:38px; font-size:.9375rem } }
+:is(.theme-simple,.theme-retro) .tool input[type=number] { font-family:var(--mono); font-variant-numeric:tabular-nums }
+:is(.theme-simple,.theme-retro) input[type=color] { box-shadow:inset 0 0 0 1px var(--field-line); cursor:pointer }
+input[type=color]:hover:not(:disabled) { box-shadow:inset 0 0 0 1px var(--mute) }
+input[type=color]::-webkit-color-swatch-wrapper { padding:0 }
+input[type=color]::-webkit-color-swatch { border:0; border-radius:3px }
+input[type=color]::-moz-color-swatch { border:0; border-radius:3px }
+label.ck { cursor:pointer }
+label.ck input { flex:none; cursor:pointer }
+/* label on the left, live value on the right, slider underneath */
+label.f:has(> input[type=range]) { grid-template-columns:minmax(0,1fr) fit-content(60%); column-gap:10px; align-items:baseline }
+label.f > input[type=range] { grid-column:1/-1; min-height:0 }
+:is(.theme-simple,.theme-retro) .tool label:has(> input[type=range]) > :is(output,span:last-of-type) { color:var(--ink); font-family:var(--mono); font-size:.8125rem; font-variant-numeric:tabular-nums; text-align:right }
+/* One thumb draws the whole track, so the filled part always follows the value, even when code sets it */
+@media(forced-colors:none) {
+  input[type=range] { --fill:var(--gold); --rail:4px; appearance:none; height:24px; margin:0; background:none; border-radius:5px; overflow:hidden; cursor:pointer }
+  input[type=range]::-webkit-slider-runnable-track { height:24px; display:flex; align-items:center }
+  input[type=range]::-webkit-slider-thumb { appearance:none; flex:none; box-sizing:border-box; width:12px; height:20px; border:0 solid; border-radius:0; background:linear-gradient(90deg,transparent 5px,color-mix(in srgb,var(--fill) 45%,#000) 0 7px,transparent 0) 50%/100% 8px no-repeat var(--fill);
+    border-image:linear-gradient(90deg,var(--fill) 50%,var(--track) 0) 1/0 100vw/0 100vw;
+    clip-path:polygon(0 calc(50% + var(--rail)/2),-100vw calc(50% + var(--rail)/2),-100vw calc(50% - var(--rail)/2),0 calc(50% - var(--rail)/2),0 2px,2px 0,calc(100% - 2px) 0,100% 2px,100% calc(50% - var(--rail)/2),100vw calc(50% - var(--rail)/2),100vw calc(50% + var(--rail)/2),100% calc(50% + var(--rail)/2),100% calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,0 calc(100% - 2px)) }
+  input[type=range]::-moz-range-thumb { box-sizing:border-box; width:12px; height:20px; border:0 solid; border-radius:0; background:linear-gradient(90deg,transparent 5px,color-mix(in srgb,var(--fill) 45%,#000) 0 7px,transparent 0) 50%/100% 8px no-repeat var(--fill);
+    border-image:linear-gradient(90deg,var(--fill) 50%,var(--track) 0) 1/0 100vw/0 100vw;
+    clip-path:polygon(0 calc(50% + var(--rail)/2),-100vw calc(50% + var(--rail)/2),-100vw calc(50% - var(--rail)/2),0 calc(50% - var(--rail)/2),0 2px,2px 0,calc(100% - 2px) 0,100% 2px,100% calc(50% - var(--rail)/2),100vw calc(50% - var(--rail)/2),100vw calc(50% + var(--rail)/2),100% calc(50% + var(--rail)/2),100% calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,0 calc(100% - 2px)) }
+  input[type=range]:hover:not(:disabled) { --rail:6px }
+  .spark-range input[type=range] { --fill:var(--spark-color) }
+}
+:is(.btn,.action,.text-button,input,select,textarea):disabled { opacity:.5; cursor:not-allowed }
+/* these buttons reset every style, which also removed their focus ring; --ink sets it apart from the --gold "selected" ring */
+:is(.sw,.hstrip) button:focus-visible { outline:2px solid var(--ink); outline-offset:3px }
+dialog h2,#sparkDialog #sparkDemo h2 { font:400 27px/1 "Jersey 15",var(--ui,system-ui),sans-serif; letter-spacing:0 }
+#sparkDialog h3 { font:600 1rem/1.3 Inter,system-ui,sans-serif }
+.ctl-group > summary:hover h3 { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:4px }
+.nohit { display:flex; align-items:center; gap:18px; padding:26px 22px; background:var(--bg2); border:1px dashed var(--field-line); border-radius:9px }
+.nohit[hidden] { display:none }
+.nohit p { margin:0 }
+.nohit .nohit-title { margin-bottom:4px; color:var(--ink); font-size:1rem; font-weight:600; overflow-wrap:anywhere }
+.nohit-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px }
+/* an empty inventory slot, drawn on the same 3px pixel grid as the tool icons */
+.nohit-art { flex:none; width:54px; height:54px; background:linear-gradient(var(--mute) 0 0) 50%/6px 6px no-repeat,var(--panel2); clip-path:polygon(6px 0,48px 0,48px 6px,54px 6px,54px 48px,48px 48px,48px 54px,6px 54px,6px 48px,0 48px,0 6px,6px 6px) }
+@media(max-width:560px) { .nohit { align-items:flex-start; padding:18px 14px } }
 </style>
 </head>
 <body class="mode-launcher theme-simple">
@@ -1275,8 +1402,12 @@ canvas[id$="-uv"] { cursor:crosshair }
   <section id="home" aria-label="Gamekit tools">
     <div id="directory-home">
       <div class="directory-intro">
-        <div><h1 id="heroTitle" tabindex="-1">Game dev toolbox</h1><p><span id="toolCount"></span> tools for making games. Files stay on your device.</p></div>
-        <a class="support-link directory-support" href="https://buymeacoffee.com/OldSchoolPeng" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🍔</span>Buy me a burger</a>
+        <h1 id="heroTitle" tabindex="-1">Game dev toolbox</h1>
+        <p class="hero-sub"><span id="toolCount"></span> free tools for sprites, levels, sound, balance and shipping.</p>
+        <div class="trust">
+          <p class="trust-badge"><span data-icon="shield"></span><span><b>Runs locally</b><span class="trust-sep" aria-hidden="true">·</span>Files stay on your device</span></p>
+          <p class="trust-detail">No uploads, no account and nothing loaded from other sites. Works offline once loaded.</p>
+        </div>
       </div>
       <div class="discover-actions">
         <div id="directory-search-slot"></div>
@@ -1364,8 +1495,16 @@ canvas[id$="-uv"] { cursor:crosshair }
           <button class="text-button" id="resetFilters" type="button" hidden>Clear filters</button>
         </div>
       </div>
+      <nav class="category-bar" id="libraryCategories" aria-label="Filter tools by category"></nav>
       <div class="cards" id="searchResults" aria-label="Matching tools" hidden></div>
-      <p class="nohit" id="noHit" hidden>Try a tool name, an engine, or a file type.</p>
+      <div class="nohit" id="noHit" hidden>
+        <span class="nohit-art" aria-hidden="true"></span>
+        <div>
+          <p class="nohit-title" id="noHitTitle"></p>
+          <p>Try a tool name, an engine, or a file type.</p>
+          <div class="nohit-actions"><button class="action" type="button" id="noHitAll" hidden></button><button class="text-button" type="button" id="noHitClear">Show all tools</button></div>
+        </div>
+      </div>
     </section>
   </section>
   <dialog id="sparkDialog" aria-labelledby="sparkTitle">
@@ -11220,7 +11359,7 @@ function vxBuild(){
 function vxShow(){const W=VX.p.size,v=$('vxPrev'),z=fit(W,Math.min(stageW('vxPrev'),360),10);if(v.width!==W*z){v.width=v.height=W*z}const g=cx(v);g.clearRect(0,0,v.width,v.height);const f=VX.frames[VX.i];if(f)g.drawImage(f,0,0,v.width,v.height);$('vxPv').textContent=`Frame ${VX.i+1} of ${VX.frames.length} · ${VX.p.fps} fps`}
 function vxTick(ts){if(!VX.frames.length||ts-VX.t<1000/VX.p.fps)return;VX.t=ts;VX.i=(VX.i+1)%VX.frames.length;vxShow()}
 $('vxPre').addEventListener('click',e=>{const b=e.target.closest('[data-vx]');if(b)vxLoad(b.dataset.vx)});
-$('t-vfx').querySelector('.ctl').addEventListener('input',e=>{const t=e.target;if(!t.id||!VX.p)return;if(t.id==='vxPal'&&t.value!=='custom')$('vxCols').value=VXP[t.value];if(t.id==='vxCols')$('vxPal').value=Object.keys(VXP).find(k=>VXP[k]===t.value.trim())||'custom';vxRead();vxBuild()});
+onControls($('t-vfx'),'input',e=>{const t=e.target;if(!t.id||!VX.p)return;if(t.id==='vxPal'&&t.value!=='custom')$('vxCols').value=VXP[t.value];if(t.id==='vxCols')$('vxPal').value=Object.keys(VXP).find(k=>VXP[k]===t.value.trim())||'custom';vxRead();vxBuild()});
 $('vxSeed').onclick=()=>{VX.seed=(Math.random()*1e6)|0;vxBuild()};$('vxFit').onclick=vxFit;
 $('vxMut').onclick=()=>{const p=VX.p;VXS.forEach(([k,,a,b,s])=>{if(k==='emY'||Math.random()<.45)return;const v=p[k]+(Math.random()*2-1)*(b-a)*.12;p[k]=Math.max(a,Math.min(b,Math.round(v/s)*s))});VX.name=VX.name.replace(/( mutant)?$/,' mutant');vxUI();vxBuild()};
 const vxBase=()=>'vfx_'+base(VX.name);
@@ -12858,6 +12997,7 @@ const categoryButtons=categoryOptions.map(([slug,name,icon,color,ids])=>
   `<button class="nav-item" type="button" data-c="${slug}" aria-pressed="false" style="--c:${color===null?'var(--gold)':`var(--cat${color})`}"><span>${glyph(icon)}</span><span>${name}</span><small aria-label="${ids.length} tools">${ids.length}</small></button>`).join('');
 $('hot').innerHTML=categoryButtons;
 $('gk-mobile-categories').innerHTML=categoryButtons;
+$('libraryCategories').innerHTML=categoryButtons;
 
 function readPins(){
   try {
@@ -12872,13 +13012,63 @@ let pinnedTools=readPins();
 function card(id,featured=false){
   const icon=`<span class="ic"><img src="${ICON[id]}" alt=""></span>`;
   const tool=catalogue.get(id);
-  const copy=`<span><b>${tool.title}</b><span class="cd">${featured?FEATURED[id]:tool.description}</span>${featured?'':engineBadges(tool.engines,true)}</span>`;
+  const copy=`<span><b>${tool.title}</b><span class="cd">${featured?FEATURED[id]:TN[id][2]}</span>${featured?'':engineBadges(tool.engines,true)}</span>`;
   return `<div class="tool-tile${featured?' tile-featured':''}" style="--c:${CATC[id]}">
-    <button type="button" class="card${featured?' fcard':''}" data-t="${id}">${featured
+    <button type="button" class="card${featured?' fcard':''}" data-t="${id}"${featured?'':` title="${tool.description.replace(/"/g,'&quot;')}"`}>${featured
     ?`<canvas id="pv_${id}" width="240" height="135" aria-hidden="true"></canvas><span class="fl">${icon}${copy}</span>`
     :icon+copy}</button>
     <button type="button" class="pin-tool" data-pin="${id}" aria-label="Pin ${TN[id][1]}" title="Pin or unpin tool" aria-pressed="${pinnedTools.has(id)}">${glyph('bookmark')}</button>
   </div>`;
+}
+
+/* Tool workspace: settings groups fold like an inspector, and the export group sits under the preview.
+   Listeners that used to sit on .ctl go through onControls so they also hear the export group. */
+/* Fit both panes to the window so settings and preview scroll on their own and the preview never leaves view */
+function sizePanes(){
+  const work=document.querySelector('#tv .tool.is-active>.work');
+  if(!work)return;
+  const top=work.getBoundingClientRect().top+window.scrollY;
+  work.style.setProperty('--pane-h',Math.max(460,innerHeight-top-16)+'px');
+}
+addEventListener('resize',()=>requestAnimationFrame(sizePanes));
+function onControls(sec,type,fn){
+  sec.querySelector('.work').addEventListener(type,e=>{if(e.target.closest('.ctl'))fn(e);});
+}
+const FOLDED_GROUPS=new Set(['sheet:Every engine','ease:Built-in equivalents']);
+const EXPORT_GROUP=/^(Export|Level bundle|Launch bundle)/;
+function arrangeWorkspace(sec){
+  const work=sec.querySelector(':scope>.work'),ctl=work?.querySelector(':scope>.ctl'),viewport=work?.querySelector(':scope>.viewport');
+  if(!ctl||!viewport||sec.querySelector('[data-start-3d]'))return;
+  const id=sec.id.slice(2),groups=[];
+  for(const node of [...ctl.childNodes]){
+    if(node.nodeName==='H3')groups.push({title:node,nodes:[]});
+    else if(groups.length)groups.at(-1).nodes.push(node);
+  }
+  const column=document.createElement('div');
+  column.className='preview-col';
+  viewport.before(column);
+  column.append(viewport);
+  let docked=false;
+  for(const {title,nodes} of groups){
+    const name=title.textContent.trim();
+    if(!docked&&EXPORT_GROUP.test(name)){
+      const dock=document.createElement('section');
+      dock.className='ctl export-dock';
+      dock.setAttribute('aria-label',name);
+      dock.append(title,...nodes);
+      column.append(dock);
+      docked=true;
+      continue;
+    }
+    const group=document.createElement('details'),summary=document.createElement('summary'),body=document.createElement('div');
+    group.className='ctl-group';
+    group.open=!FOLDED_GROUPS.has(id+':'+name);
+    body.className='ctl-body';
+    title.before(group);
+    summary.append(title);
+    body.append(...nodes);
+    group.append(summary,body);
+  }
 }
 function engineBadges(names,compact=false){
   if(!names.length)return '';
@@ -12930,6 +13120,7 @@ document.querySelectorAll('.tool').forEach(sec=>{
   sec.querySelector('.ctl > h3').tabIndex=-1;
   stage.before(viewport);
   viewport.append(previewTitle,stage);
+  arrangeWorkspace(sec);
 });
 $('toolCount').textContent=TOOLS.length;
 $('feat').innerHTML=Object.keys(FEATURED).map(id=>card(id,true)).join('');
@@ -13015,7 +13206,7 @@ const toolSearch=Object.fromEntries(TOOLS.map(([id,...text])=>[id,
   toolWords([id,sections.get(id).dataset.tool,...text,EX[id],catalogue.get(id).description,
     ...catalogue.get(id).engines,...NAV_CATEGORIES.filter(([, , , ,ids])=>ids.includes(id)).map(([,name])=>name)].join(' '))
 ]));
-const buttons=[...document.querySelectorAll('#hot [data-c], #gk-mobile-categories [data-c]')];
+const buttons=[...document.querySelectorAll('#hot [data-c], #gk-mobile-categories [data-c], #libraryCategories [data-c]')];
 const navSearch=$('navQ');
 const preferencesToggle=$('settingsToggle');
 const topbar=preferencesToggle.closest('.topbar');
@@ -13074,7 +13265,7 @@ function updateWorkspacePin(){
   $('toolPin').lastElementChild.textContent=pinned?'Pinned':'Pin';
 }
 function showPins(){
-  $('pinWrap').hidden=false;
+  $('pinWrap').hidden=!pinnedTools.size;
   $('pinList').innerHTML=pinnedTools.size?[...pinnedTools].map(id=>card(id)).join(''):
     '<p class="launcher-empty">Pin tools to keep them here.</p>';
   $('pinnedNav').hidden=!pinnedTools.size;
@@ -13742,18 +13933,17 @@ for(const id of ['lvC','atPaint']){
     $(id).addEventListener(event,autosaveLevelProject);
   }
 }
-$('t-auto').querySelector('.ctl').addEventListener('input',autosaveLevelProject);
-$('t-auto').querySelector('.ctl').addEventListener('click',e=>{
+onControls($('t-auto'),'input',autosaveLevelProject);
+onControls($('t-auto'),'click',e=>{
   if(e.target.closest('#atClear,#atRand'))autosaveLevelProject();
 });
-const levelControls=$('t-level').querySelector('.ctl');
-levelControls.addEventListener('input',e=>{
+onControls($('t-level'),'input',e=>{
   if(e.target.id!=='lvW'&&e.target.id!=='lvH')autosaveLevelProject();
 });
-levelControls.addEventListener('change',e=>{
+onControls($('t-level'),'change',e=>{
   if(e.target.id==='lvW'||e.target.id==='lvH')autosaveLevelProject();
 });
-levelControls.addEventListener('click',e=>{
+onControls($('t-level'),'click',e=>{
   if(e.target.closest('#lvClear,#lvUndo,[data-lt]'))autosaveLevelProject();
 });
 $('t-level').addEventListener('click',e=>{
@@ -13789,6 +13979,12 @@ function updateLibrary(){
   $('clearSearch').hidden=!navSearch.value;
   $('resetFilters').hidden=!filtered;
   $('noHit').hidden=!!matched.length;
+  if(!matched.length){
+    const elsewhere=category!==null?matchingTools(query,null).length:0;
+    $('noHitTitle').textContent=`No tools match “${navSearch.value.trim()}”${categoryName?' in '+categoryName:''}`;
+    $('noHitAll').hidden=!elsewhere;
+    $('noHitAll').textContent=`Search all categories (${elsewhere})`;
+  }
   renderRecent(false);
   updateRecentAssetVisibility();
   showPins();
@@ -13810,7 +14006,19 @@ for(const rail of [$('hot'),$('gk-mobile-categories')]){
     if(button)showLibrary(button.dataset.c||null,true);
   });
 }
+/* the sticky bar above the grid filters in place: keep the grid in view instead of jumping to the top */
+$('libraryCategories').addEventListener('click',e=>{
+  const button=e.target.closest('[data-c]');
+  if(!button)return;
+  const bar=$('libraryCategories'),stuck=bar.getBoundingClientRect().top<=parseFloat(getComputedStyle(bar).top)+1;
+  const slug=button.dataset.c||null;
+  showLibrary(slug,true);
+  if(stuck)window.scrollTo(0,$('library').getBoundingClientRect().top+window.scrollY-parseFloat(getComputedStyle(bar).top)+1);
+  bar.querySelector(`[data-c="${slug||''}"]`)?.focus({preventScroll:true});
+});
 $('resetFilters').addEventListener('click',()=>showLibrary(null,true));
+$('noHitClear').addEventListener('click',()=>showLibrary(null,true));
+$('noHitAll').addEventListener('click',()=>{category=null;updateLibrary();navSearch.focus();});
 $('back').addEventListener('click',()=>showLibrary(null,true));
 document.addEventListener('click',e=>{
   if(e.target.closest('.skip')){
@@ -14413,6 +14621,7 @@ function go(t,push,{navigate=push,inPlace=false}={}){
       $('tv').firstElementChild.after($('workflowTrail'),$('editorJumps'));
     }
     $('workspaceToolTitle').textContent=catalogue.get(t).title;
+    requestAnimationFrame(sizePanes);
     updateNav();
     updateWorkspacePin();
     if(navigate){
@@ -14674,7 +14883,7 @@ async function rememberAssets(files,previews=[],companions=[]){
 
 function updateRecentAssetVisibility(){
   $('recentAssetNav').hidden=!recentAssets.length;
-  $('recentAssetShelf').hidden=false;
+  $('recentAssetShelf').hidden=!recentAssets.length;
   $('clearRecentAssets').hidden=!recentAssets.length;
   if(!recentAssets.length)$('recentAssetList').innerHTML='<p class="launcher-empty">Files you open appear here.</p>';
 }
@@ -14889,7 +15098,7 @@ function drawDice(){
     `<tr data-success="${row.success}"><td>${row.result}</td><td>${row.ways}</td><td>${percentage(row.ways,total)}</td></tr>`).join('');
   dicePlot(rows);
 }
-$('t-dice').querySelector('.ctl').addEventListener('input',drawDice);
+onControls($('t-dice'),'input',drawDice);
 $('dcExport').onclick=()=>{
   const {rows,total}=diceProbability();
   const csv=['total,ways,possible_rolls,meets_condition',...rows.map(row=>`${row.result},${row.ways},${total},${row.success}`)].join('\n')+'\n';
@@ -15146,7 +15355,7 @@ function ptDraw(){const c=ptConfig();PT.cfg=c;const sims={};['true','prd','bag',
 function ptFeel(){const f=PT.feel.slice(-40);let best=0,run=0;PT.feel.forEach(h=>{run=h?0:run+1;best=Math.max(best,run)});
  $('ptFeel').innerHTML=`<div class="pt-strip">${f.map(h=>`<span class="${h?'hit':''}" title="${h?'Hit':'Miss'}"></span>`).join('')}</div><p class="cap">${PT.feel.length?`${PT.feel.length} rolls, ${PT.feel.filter(Boolean).length} hits. Longest dry spell: ${best} misses.`:'Roll to feel the system. Filled squares are hits.'}</p>`}
 function ptRoll(n){if(!PT.gen||PT.sys!==$('ptSys').value){PT.sys=$('ptSys').value;PT.gen=ptMake(PT.sys,PT.cfg||ptConfig(),Math.random)}for(let i=0;i<n;i++)PT.feel.push(PT.gen());if(PT.feel.length>400)PT.feel=PT.feel.slice(-400);ptFeel()}
-$('t-pity').querySelector('.ctl').addEventListener('input',e=>{if(e.target.id==='ptLang')return;PT.gen=null;if(e.target.id==='ptSys')PT.feel=[];ptDraw()});
+onControls($('t-pity'),'input',e=>{if(e.target.id==='ptLang')return;PT.gen=null;if(e.target.id==='ptSys')PT.feel=[];ptDraw()});
 $('ptRoll').onclick=()=>ptRoll(1);$('ptRoll10').onclick=()=>ptRoll(10);$('ptClear').onclick=()=>{PT.feel=[];PT.gen=null;ptFeel()};
 function ptCode(sys,lang){const c=PT.cfg||ptConfig(),pc=(c.p*100).toFixed(0),f=v=>(+v.toFixed(6)).toString(),fl=v=>{const s=f(v);return s.includes('.')?s:s+'.0'},
  head=`${PTNAME[sys]} from Gamekit, tuned for a ${pc}% chance per roll.`;
@@ -15316,7 +15525,7 @@ function acIcon(a,locked){const key=[a.glyph,a.frame,a.col,a.ink,locked,!!a.img]
 function acScaled(a,locked,size){const src=acIcon(a,locked),c=mk(size,size),g=c.getContext('2d');g.imageSmoothingEnabled=!!a.img;g.imageSmoothingQuality='high';g.drawImage(src,0,0,size,size);return c}
 function acList(){$('acList').innerHTML=AC.list.map((a,i)=>`<button type="button" role="option" aria-selected="${i===AC.sel}" data-i="${i}">${ngEsc(a.name)}<small>${a.at}%</small></button>`).join('')}
 function acFields(){const a=AC.list[AC.sel],none=!a;['acName','acDesc','acApi','acHidden','acStat','acTarget','acAt','acGlyph','acFrame','acCol','acInk','acImg','acImgOff','acUp','acDel'].forEach(id=>$(id).disabled=none);if(none)return;
- $('acName').value=a.name;$('acDesc').value=a.desc;$('acApi').value=a.api;$('acHidden').checked=a.hidden;$('acStat').value=a.stat;$('acTarget').value=a.target;$('acAt').value=a.at;$('acAtv').textContent=a.at+'% of the way through';
+ $('acName').value=a.name;$('acDesc').value=a.desc;$('acApi').value=a.api;$('acHidden').checked=a.hidden;$('acStat').value=a.stat;$('acTarget').value=a.target;$('acAt').value=a.at;$('acAtv').textContent=a.at+'% through';
  $('acGlyph').value=a.glyph;$('acFrame').value=a.frame;$('acCol').value=a.col;$('acInk').value=a.ink;$('acImgOff').disabled=!a.img;$('acUp').disabled=AC.sel===0}
 function acGrid(){$('acGrid').innerHTML=AC.list.map((a,i)=>`<button type="button" class="ac-card${i===AC.sel?' on':''}" data-i="${i}" aria-label="${ngEsc(a.name)}"><span class="ac-ic"><canvas></canvas><canvas></canvas></span><b>${ngEsc(a.hidden?a.name+' (hidden)':a.name)}</b><small>${ngEsc(a.desc)}${a.stat?` · ${ngEsc(a.stat)} ${a.target}`:''}</small></button>`).join('');
  [...$('acGrid').children].forEach((b,i)=>{const[u,l]=b.querySelectorAll('canvas');show(u,acScaled(AC.list[i],false,32),2);show(l,acScaled(AC.list[i],true,32),2)})}
@@ -15346,11 +15555,11 @@ $('acGlyph').innerHTML=Object.keys(ACG).map(k=>`<option value="${k}">${ACNAME[k]
 $('acList').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)acSel(+b.dataset.i)});
 $('acList').addEventListener('keydown',e=>{const k={ArrowDown:1,ArrowUp:-1}[e.key];if(!k)return;e.preventDefault();acSel(AC.sel+k);$('acList').querySelector(`[data-i="${AC.sel}"]`)?.focus()});
 $('acGrid').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)acSel(+b.dataset.i)});
-$('t-ach').querySelector('.ctl').addEventListener('input',e=>{const a=AC.list[AC.sel],id=e.target.id;if(!a||!id||['acFont','acImg'].includes(id))return;
+onControls($('t-ach'),'input',e=>{const a=AC.list[AC.sel],id=e.target.id;if(!a||!id||['acFont','acImg'].includes(id))return;
  if(id==='acApi'){a.api=acApi($('acApi').value)||a.api;a.apiAuto=false}
  Object.assign(a,{name:$('acName').value.trim()||'Achievement',desc:$('acDesc').value,hidden:$('acHidden').checked,stat:$('acStat').value.trim().replace(/[^\w]/g,'_'),target:Math.max(1,Math.round(num('acTarget',1))),at:Math.round(num('acAt',10)),glyph:$('acGlyph').value,frame:$('acFrame').value,col:$('acCol').value,ink:$('acInk').value});
  if(a.apiAuto&&id==='acName'){a.api=acApi(a.name);$('acApi').value=a.api}
- $('acAtv').textContent=a.at+'% of the way through';acList();acGrid();acPace();acToastDraw(performance.now())});
+ $('acAtv').textContent=a.at+'% through';acList();acGrid();acPace();acToastDraw(performance.now())});
 $('acAdd').onclick=()=>{AC.list.splice(AC.sel+1,0,acNew('New achievement','Describe how to earn it.',Math.min(100,(AC.list[AC.sel]?.at??0)+5),'star'));AC.sel++;acRender();$('acName').select()};
 $('acDel').onclick=()=>{if(!AC.list.length)return;AC.list.splice(AC.sel,1);AC.sel=Math.max(0,AC.sel-1);acRender()};
 $('acUp').onclick=()=>{const i=AC.sel;if(i<1)return;[AC.list[i-1],AC.list[i]]=[AC.list[i],AC.list[i-1]];AC.sel--;acRender()};
@@ -15528,7 +15737,7 @@ function drawViewport(){
     :plan.mode==='fill'?`Crop · ${pixels(crop)}`:`Letterbox · ${pixels(bars)}`;
   viewportDiagram(plan);
 }
-$('t-viewport').querySelector('.ctl').addEventListener('input',drawViewport);
+onControls($('t-viewport'),'input',drawViewport);
 $('vpExport').onclick=()=>save('pixel-viewport.json',JSON.stringify(viewportPlan(),null,2));
 
 const sparkDemo={
@@ -15765,7 +15974,7 @@ function xsBake(){
   return {sheet,cols,rows,...opt};
 }
 $('xsFile').addEventListener('change',e=>{const file=e.target.files[0];e.target.value='';if(file)xsLoadFile(file)});
-$('t-stack').querySelector('.ctl').addEventListener('input',e=>{
+onControls($('t-stack'),'input',e=>{
   if(e.target.id==='xsAngle')xs.angle=Number(e.target.value);
   if(e.target.id==='xsSlices'&&xs.sheet){
     try {xs.layers=xsSplit(xs.sheet)}catch(error){toast(error.message);return}
