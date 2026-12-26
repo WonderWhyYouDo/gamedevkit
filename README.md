@@ -2,11 +2,11 @@
 
 79 free game dev tools that run entirely in your browser. Slice it, light it, tile it, ship it. Nothing uploads, there's no account, and the page makes no requests to any other site: fonts are bundled, and there are no analytics or trackers.
 
-Launcher opens one tool at a time and gives you a searchable directory, pinned tools and recent files. The sidebar lists the other tools in the same category, and Back returns to the list you came from. Switch to Classic to scroll through all the editors. The Simple and Retro styles are independent of light, dark and system colors. Share a tool directly with a hash link such as `#sprite-sheet-studio`.
+The home page is a gallery: every tool has a picture made from its own output, grouped by category, with search always in the top bar. Pinned tools, recently opened tools and recent files sit above it. The sidebar lists the other tools in the same category, and Back returns to the list you came from. The Settings menu holds the colour theme (light, dark or system), the Simple or Retro style, the default export engine, and a Classic view that puts all the editors on one page. Share a tool directly with a hash link such as `#sprite-sheet-studio`.
 
 Useful everywhere: sprite and map previews zoom with the buttons or Ctrl + scroll and can sit on a checkerboard, dark, grey or light backdrop. Double-click a slider (or press Delete on it) to reset it, and hold Shift with the arrow keys to step a number by 10. The XP, dice, pity, name, jump, easing, shake, dungeon, viewport and deadzone tools remember their settings in this browser until you press Reset.
 
-Open `index.html` in a browser or serve it from any static host. The app, editors and fonts are bundled in the page. Keep `three.min.js` beside it for the model viewers. When hosted, the service worker caches the app on the first visit and the 3D runtime when you first open a model viewer.
+Open `index.html` in a browser or serve it from any static host. The app, editors and fonts are bundled in the page. Keep `three.min.js` beside it for the model viewers and the `thumbs` folder for the gallery pictures (without it, tools show their icons). When hosted, the service worker caches the app and the pictures on the first visit and the 3D runtime when you first open a model viewer.
 
 ## Tools
 
@@ -136,6 +136,7 @@ Upload these files to any static host, all in the same folder:
 
 - `index.html`: the app
 - `three.min.js`: local runtime for model viewers
+- `thumbs/`: the gallery pictures, one 4:3 WebP per tool named after its id in `index.html` (`thumbs/sheet.webp`). A new tool without one shows its icon until you add it
 - `sw.js`: offline support (optional; the app works without it)
 - `og.png`: the picture shown when someone shares a link
 - `apple-touch-icon.png`: the icon for "Add to Home Screen"
