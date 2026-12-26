@@ -1037,6 +1037,8 @@ body.mode-classic .tool-heading p { display:none }
 .hero-credits button { min-height:24px; padding:0; color:#fff; background:none; border:0; font:500 .78rem/1.2 var(--ui,Inter),system-ui,sans-serif; cursor:pointer }
 .hero-credits button:hover { text-decoration:underline; text-underline-offset:4px }
 .hero-credits button:focus-visible { outline-color:#dbfc67 }
+.hero-credits #sceneToggle { display:grid; place-items:center; width:26px; height:26px; margin-right:-6px }
+#sceneToggle .icon { width:16px; height:16px; stroke-width:2.4 }
 
 .quick-actions { display:flex; align-items:center; gap:16px; margin:16px 0 0; padding:0 2px; overflow-x:auto; scrollbar-width:none }
 .quick-actions > *,#quick-actions-list button { flex:none; white-space:nowrap }
@@ -1157,19 +1159,26 @@ body.mode-classic #workspaceToolIcon { display:none }
 .more-row { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:26px 20px }
 body.mode-classic #moreTools { display:none }
 
-.site-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 24px; padding:20px var(--gutter) 26px; color:var(--mute); font-size:.8125rem }
-.site-footer p { margin:0; max-width:64ch }
-.site-footer b { margin-right:8px; color:var(--ink) }
+.site-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px 32px; box-sizing:border-box; max-width:var(--content-width); margin:0 auto; padding:20px var(--gutter) 26px; color:var(--mute); font-size:.8125rem }
+.site-footer p { margin:0; max-width:84ch }
+@media(min-width:1041px) { .site-footer { flex-wrap:nowrap } .footer-links { flex:none } }
+.footer-title { display:none }
+/* the home page ends as it starts, on a night-coloured panel */
+body[data-v=home] .site-footer { width:min(100% - 2*var(--gutter),var(--content-width) - 2*var(--gutter)); margin:0 auto 28px; padding:34px 42px; color:#cfc7ea; background:#1c1238; border-radius:14px; font-size:.9375rem }
+body[data-v=home] .footer-title { display:block; margin-bottom:9px; color:#fff; font:400 27px/1.05 var(--display) }
+body[data-v=home] .site-footer .follow-x { color:#fff; border-color:#6b5d96 }
+body[data-v=home] .site-footer :is(.follow-x,.support-link) { min-height:42px; padding-inline:16px; font-size:.875rem }
+body[data-v=home] .site-footer :is(.follow-x,.support-link):focus-visible { outline-color:#dbfc67 }
 .footer-links { display:flex; flex-wrap:wrap; gap:8px }
 #gk-mobile-categories { display:none }
 
 /* Retro: the same gallery with pixel type and stepped corners */
 .theme-retro { --step:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px)) }
-.theme-retro :is(.frame,.hero-scene,#workspaceToolIcon,.tool-chip,.tool-chip .shot) { border-radius:0; clip-path:var(--step) }
+.theme-retro :is(.frame,.hero-scene,.site-footer,#workspaceToolIcon,.tool-chip,.tool-chip .shot) { border-radius:0; clip-path:var(--step) }
 .theme-retro .tool-tile b { margin-top:12px; font:400 27px/.95 var(--display) }
 .theme-retro .lead b { font-size:54px }
 .theme-retro .card:focus-visible .frame::after { box-shadow:inset 0 0 0 6px var(--gold) }
-.theme-retro .nav-item { font:400 19px/1.05 var(--display) }
+.theme-retro .nav-item { gap:10px; font:400 18px/1.05 var(--display) }
 .theme-retro :is(.quick-actions h2,#quick-actions-list button,.launcher-history .section-head h3,.tool-chip b) { font:400 20px/1.2 var(--display) }
 
 @media(max-width:1120px) {
@@ -1211,7 +1220,10 @@ body.mode-classic #moreTools { display:none }
   .trust-badge { font-size:.875rem; padding-right:12px }
   .trust-sep { display:none }
   .trust-badge b { flex-basis:100% }
-  .hero-credits,#workspaceToolIcon { display:none }
+  .hero-credits > :not(#sceneToggle),#workspaceToolIcon { display:none }
+  .hero-credits { padding:3px }
+  .hero-credits:has(> #sceneToggle[hidden]) { display:none }
+  .hero-credits #sceneToggle { width:34px; height:34px; margin:0 }
   .quick-actions { gap:18px; margin-inline:calc(-1*var(--gutter)); padding-inline:var(--gutter) }
   #quick-actions-list button { min-height:40px }
   #directory-home #library { margin-top:24px }
@@ -1229,6 +1241,7 @@ body.mode-classic #moreTools { display:none }
   #library #libraryTitle,body.mode-classic .tool > header h2 { font-size:27px }
   body[data-filtered] #directory-home #library { margin-top:4px }
   .site-footer { padding-block:18px 26px }
+  body[data-v=home] .site-footer { margin-bottom:14px; padding:24px 20px }
 }
 @media(prefers-reduced-motion:reduce) {
   .frame .shot,.frame::after,.frame .engine-badges,.pin-tool,.nav-item::before { transition:none }
@@ -1302,11 +1315,12 @@ body.mode-classic #moreTools { display:none }
             </div>
           </div>
         </div>
-        <p class="hero-credits">In this scene
+        <p class="hero-credits"><span>In this scene</span>
           <button type="button" data-t="auto">Autotiles</button>
           <button type="button" data-t="para">Parallax</button>
           <button type="button" data-t="sheet">Sprite sheet</button>
           <button type="button" data-t="vfx">Pixel effects</button>
+          <button type="button" id="sceneToggle"></button>
         </p>
       </div>
       <div class="launcher-history" id="launcherHistory"></div>
@@ -2912,7 +2926,7 @@ Expert, 28, 2, 1.18</textarea></label>
 </div>
 </main>
 <footer class="site-footer">
-  <p><b>Gamekit</b> No uploads, no account and nothing loaded from other sites. Works offline once loaded.</p>
+  <div><p class="footer-title">Runs in your browser. Files stay on your device.</p><p>No uploads, no account and nothing loaded from other sites. Works offline once loaded.</p></div>
   <div class="footer-links">
     <a class="follow-x" href="https://x.com/intent/follow?screen_name=OldSchoolPeng" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Follow @OldSchoolPeng</a>
     <a class="support-link" href="https://buymeacoffee.com/OldSchoolPeng" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🍔</span>Buy me a burger</a>
@@ -12844,6 +12858,8 @@ const GLYPHS={
   bookmark:'M6 4h12v16l-6-4-6 4z',
   preview:'M4 5h16v14H4zM10 9l5 3-5 3z',
   search:'M16.5 16.5 21 21M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z',
+  pause:'M8.500 5v14M15.500 5v14',
+  play:'M7.500 5v14l11-7z',
   sliders:'M4 7h9m5 0h2M4 17h2m5 0h9M18 7a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0ZM11 17a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0Z',
   engine:'M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
   github:'M9 18c-4.25 1.5-4.25-2.5-6-3m12 5v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 19 2.77 5.07 5.07 0 0 0 18.91-1S17.73-1.35 15 0a13.38 13.38 0 0 0-7 0C5.27-1.35 4.09-1 4.09-1A5.07 5.07 0 0 0 4 2.77a5.44 5.44 0 0 0-1.5 3.79c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 8 16.16V20',
@@ -14198,7 +14214,7 @@ function renderRecent(filtered){
 /* ---------- home scene ---------- */
 /* A small level behind the page title, drawn from the same sample slime, autotiles and effect generator the tools use.
    Everything is worked out from the clock, so there is no state to keep in step. */
-const HERO={W:0,H:0,S:3,art:null,last:0,seen:true,span:1024,speed:16};
+const HERO={W:0,H:0,S:3,art:null,last:0,clock:21400,seen:true,paused:savedPreference('gamekit-scene','paused','')==='paused',span:1024,speed:16};
 const HERO_SKY=['#110a29','#181037','#211546','#2e1b57','#412467','#592d73','#783a7a','#9d4877','#c45c6b','#e27a5b'];
 const HERO_LAND=[[9,0],[5,1],[4,2],[6,1],[8,0],[3,1],[7,0],[6,1],[5,2],[5,1],[6,0]].flatMap(([n,h])=>Array(n).fill(h));
 const heroLand=tx=>HERO_LAND[(tx%64+64)%64];
@@ -14295,10 +14311,10 @@ function heroSize(){
   if(tall||!HERO.art)heroArt();
   heroDraw();
 }
-function heroDraw(now=21400){
+function heroDraw(){
   const {W,H,art,span,speed}=HERO;
   if(!art)return;
-  const g=cx($('heroCanvas')),t=now/1000,cam=Math.floor(t*speed),T=16;
+  const g=cx($('heroCanvas')),t=HERO.clock/1000,cam=Math.floor(t*speed),T=16;
   const tile=(image,shift)=>{for(let x=-((shift%image.width+image.width)%image.width);x<W;x+=image.width)g.drawImage(image,x,0);};
   tile(art.sky,0);
   STARS.forEach(([x,y,phase],i)=>{
@@ -14338,10 +14354,24 @@ function heroDraw(now=21400){
   g.drawImage(SLF[Math.min(7,Math.floor(phase*8))],Math.round(heroX-cam)-16,Math.round(heroY)-28);
 }
 function heroTick(ts){
-  if(calm||!HERO.seen||ts-HERO.last<33)return;
+  if(calm||HERO.paused||!HERO.seen||ts-HERO.last<33)return;
+  HERO.clock+=Math.min(100,ts-HERO.last);
   HERO.last=ts;
-  heroDraw(ts+20000);
+  heroDraw();
 }
+function showSceneToggle(){
+  const button=$('sceneToggle'),label=HERO.paused?'Play the scene':'Pause the scene';
+  button.innerHTML=glyph(HERO.paused?'play':'pause');
+  button.title=label;
+  button.setAttribute('aria-label',label);
+}
+$('sceneToggle').hidden=calm;
+$('sceneToggle').onclick=()=>{
+  HERO.paused=!HERO.paused;
+  try{localStorage.setItem('gamekit-scene',HERO.paused?'paused':'playing');}catch{}
+  showSceneToggle();
+};
+showSceneToggle();
 new ResizeObserver(heroSize).observe($('heroScene'));
 new IntersectionObserver(([entry])=>{HERO.seen=entry.isIntersecting;}).observe($('heroScene'));
 
